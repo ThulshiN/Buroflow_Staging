@@ -121,15 +121,15 @@ Route::middleware([
         Route::delete('delete/{id}', 'delete')->name('delete');
     });
 
-    Route::get('/superloop/location/search', function () {
+    Route::get('/nbn/location/search', function () {
         return view('superloop.location.searchtest');
     })->name('sq.searchtest');
 
-    Route::get('/superloop/location/qualification', function () {
+    Route::get('/nbn/location/qualification', function () {
         return view('superloop.location.qualificationtest');
     })->name('sq.qualifytest');
 
-	Route::get('/superloop/orders/create', function () {
+	Route::get('/nbn/orders/create', function () {
         return view('superloop.orders.createtest');
     })->name('nbn.order.createtest');
 
@@ -254,13 +254,13 @@ Route::middleware([
     	->name('orders.nbn')
     	->whereIn('type', ['new', 'transfer']);
 
-	Route::get('/superloop/nbn-services', ListNbnServices::class)
+	Route::get('/nbn/nbn-services', ListNbnServices::class)
     ->name('superloop.nbn-services');
 
-	Route::get('/superloop/nbn-service/create', AddService::class)
+	Route::get('/nbn/nbn-service/create', AddService::class)
     ->name('superloop.create-nbn-service');
 
-	Route::get('/superloop/nbn-service/update/{card}', UpdateService::class)
+	Route::get('/nbn/nbn-service/update/{card}', UpdateService::class)
 	->name('superloop.update-nbn-service');
 
    Route::get('/unit-types', function () {
