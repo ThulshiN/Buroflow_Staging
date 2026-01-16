@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/LocationId.xsd"/>
+    <xsd:include schemaLocation="elements/AccountNumber.xsd"/>
+    <xsd:include schemaLocation="elements/EmailAddress.xsd"/>
+    <xsd:include schemaLocation="FixedTelephoneNumberRange.xsd" />
+
+    <xsd:complexType name="PortNumberValidationService">
+    	<xsd:sequence>
+        	<xsd:element name="accountNumber" type="wsg:AccountNumber">
+	            <xsd:annotation>
+	                <xsd:documentation xml:lang="en">An AAPT assigned unique identifier for each customer</xsd:documentation>
+	            </xsd:annotation>
+        	</xsd:element>
+        	<xsd:element name="customerName" type="xsd:string" >
+	            <xsd:annotation>
+	                <xsd:documentation xml:lang="en">End-customer name</xsd:documentation>
+	            </xsd:annotation>
+	        </xsd:element>
+        	<xsd:element name="caSignedDate" type="xsd:date" />
+        	<xsd:element name="mainCustomerNumber" type="wsg:FixedTelephoneNumber" />
+        	<xsd:element name="locationId" type="wsg:LocationId">
+	            <xsd:annotation>
+	                <xsd:documentation xml:lang="en">A Telstra assigned unique ID for the customer site</xsd:documentation>
+	            </xsd:annotation>
+        	</xsd:element>       
+        	<xsd:element name="pnvNumberRange" type="wsg:PNVNumberRange"  maxOccurs="unbounded"/>
+        	<xsd:element name="responseEmailAddress" type="wsg:EmailAddress" >
+	            <xsd:annotation>
+	                <xsd:documentation xml:lang="en">Speadsheet with the PNV results from the losing carrier will be sent to this email address.</xsd:documentation>
+	            </xsd:annotation>
+	        </xsd:element>    
+    	</xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="PNVNumberRange">
+	    <xsd:sequence>
+	        <xsd:element name="telephoneNumbers" type="wsg:FixedTelephoneNumberRange" maxOccurs="unbounded">
+	            <xsd:annotation>
+	                <xsd:documentation xml:lang="en">The number ranges to validate with the losing carrier</xsd:documentation>
+	            </xsd:annotation>
+	        </xsd:element>
+	        <xsd:element name="carrierAccountNumber" type="xsd:string">
+	            <xsd:annotation>
+	                <xsd:documentation xml:lang="en">The account Number of the end customer with the service provider.</xsd:documentation>
+	            </xsd:annotation>
+	        </xsd:element>
+	    </xsd:sequence>
+	</xsd:complexType>
+
+</xsd:schema>

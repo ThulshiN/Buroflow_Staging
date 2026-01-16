@@ -1,0 +1,831 @@
+<?php
+
+namespace App\Http\Livewire\Superloop\Orders;
+
+use App\Filament\Resources\QntrlCardResource\Pages\CreateQntrlCard;
+use App\Http\Controllers\Api\Auth\QntrlController;
+use App\Http\Integrations\Zoho\Requests\QntrlCreateCardRequest;
+use Closure;
+use Livewire\Component;
+use Illuminate\Support\Arr;
+use Illuminate\Support\HtmlString;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Event;
+use App\Models\ServiceQualification;
+use DateTimeImmutable;
+use Filament\Resources\Forms\Components;
+use App\Models\IMSRealms;
+use App\Models\realm;
+use App\Models\Reseller;
+use App\Models\RadiusIP;
+use App\Models\Tenant;
+use App\Models\User;
+
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Wizard;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ViewField;
+use Filament\Forms\Concerns\InteractsWithForms;
+use phpDocumentor\Reflection\Types\Integer;
+use phpDocumentor\Reflection\Types\Null_;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+
+class Create extends Component implements HasForms
+{
+    use InteractsWithForms;
+
+    public $locId;
+    public ServiceQualification $sq;
+    public $data;
+    public $realm_data;
+    public $infrastructureNTD;
+    public $infrastructureCPI;
+    public $infrastructureOptions;
+    public $buroflowReference;
+
+    public $customfield_date1;
+    public $customfield_dropdown11;
+    public $customfield_dropdown14;
+    public $customfield_dropdown20;
+    public $customfield_dropdown21;
+    public $customfield_dropdown23;
+    public $customfield_shorttext10;
+    public $customfield_shorttext11;
+    public $customfield_shorttext12;
+    public $customfield_shorttext13;
+    public $customfield_shorttext14;
+    public $customfield_shorttext15;
+    public $customfield_shorttext20;
+    public $customfield_shorttext22;
+    public $customfield_shorttext23;
+    public $customfield_shorttext24;
+    public $customfield_shorttext25;
+    public $customfield_shorttext28;
+    public $customfield_shorttext3;
+    public $customfield_shorttext40;
+    public $customfield_shorttext50;
+    public $customfield_shorttext52;
+    public $customfield_shorttext6;
+    public $customfield_shorttext7;
+    public $customfield_shorttext8;
+    public $customfield_shorttext9;
+
+    public $radiusIP_data;
+    public $radiusIP_id;
+    public $radius_password;
+    public $ip_address;
+	public $avc_id;
+
+    public $duedate;
+    public $layout_id;
+    public $record_owner;
+    public $user;
+
+    public $realm = '';
+    public $realmId = null;
+
+    public $resellerName;
+    public $resellerId;
+
+    public $ims_user;
+    public $radUser = '';
+    protected $radPass = '';
+    protected $radIP = '';
+    protected $radIPid = '';
+
+    public $newOrders = false;
+    public $ordersType = false;
+
+    public $selected_radius_ip;
+
+    public function mount(Request $request, $locId): void
+    {
+        $this->selected_radius_ip = $this->radiusIP();
+
+        $sq = ServiceQualification::on('tenant')->whereLocId($this->locId)->latest()->first();
+
+        $associated_realm = Reseller::on('tenant')->pluck('associated_realm')->first();
+        $vars = explode('|', $associated_realm);
+
+        $realm_data = realm::on('mysql')->whereIn('realm_id', $vars)->pluck('realm_name', 'realm_name');
+
+        $this->realm_data = $realm_data;
+        $this->sq = $sq;
+        $this->buroflowReference = date('ymdhis').'B';
+        $this->radius_password = Str::random(8);
+        $this->user = Auth::user();
+        $this->form->fill();
+
+    }
+
+    protected function getFormSchema(): array
+    {
+        return [
+            Wizard::make([
+                Wizard\Step::make('Customer Details')
+                    ->icon('heroicon-o-user')
+                    ->schema([
+                        Hidden::make('customfield_dropdown9')
+                            ->default('31914000000046195'),
+                        Hidden::make('user') // Logged in User to Qntrl
+                            ->default($this->user['name']),
+                        Hidden::make('user_email') // Logged in User email to Qntrl
+                            ->default($this->user['email']),
+                        TextInput::make('customfield_shorttext22')
+                            ->default(
+                                $this->buroflowReference
+                            )
+                            ->label('Buroflow Reference')
+                            ->reactive()
+                            ->afterStateUpdated(function (Closure $set, $state) {
+                                $set($this->radUser, $state);
+                            }
+                            )
+                            ->autofocus()
+                            ->maxLength(200)
+                            ->disabled()
+                            ->columnSpan(4),
+                        TextInput::make('customfield_shorttext28')
+                            ->label('Authority Date')
+                            ->default( Date('Y-m-d\TH:i:sP') )
+                            ->disabled()
+                            ->maxLength(50)
+                            ->columnSpan(4),
+                        TextInput::make('customfield_shorttext14')->required()
+                            ->default(
+                                data_get($this->sq->raw, 'locationId')
+                            )
+                            ->label('Location Id')
+                            ->disabled()
+                            ->columnSpan(3),
+
+                        // Resellers
+
+                        TextInput::make('reseller')->required()
+                            ->default(
+                                Reseller::on('tenant')->pluck('reseller_name')[0]
+                            )
+                            ->label('Reseller')
+                            ->disabled()
+                            ->columnSpan(6),
+
+                        Hidden::make('resellerId')
+                        ->default(
+                            Reseller::on('tenant')->pluck('reseller_id')[0]
+                        ), // customfield_shorttext40
+
+                        TextInput::make('customfield_shorttext7') // Reseller Phone number
+                            ->default(Reseller::on('tenant')->pluck('reseller_tel_no')[0])
+                            ->telRegex('((0|[+]61)[2,3,4,7,8]\d{8})|((1300|1800)\d{6})|((13)\d{4})|((\+)\d*)')
+                            ->maxLength(12)
+                            ->label('Reseller Phone')
+                            ->helperText('Landline area code (02, 03 etc) or mobile (04). No spaces.')
+                            ->columnSpan(2),
+                        TextInput::make('customfield_shorttext25')->email() // Reseller Email address (required)
+                            ->required()
+                            ->default(User::on('tenant')->where('id',auth()->user()->id)->first()->email)
+                            ->label('Reseller Email')
+                            ->maxLength(50)
+                            ->columnSpan(4),
+
+                        // Reseller Customer Details
+                        Placeholder::make('customer_details')
+                            ->label(new HtmlString('<h1>Reseller Customer Details</h1>'))
+
+                            ->columnSpan(12),
+                        TextInput::make('customer_name') // Reseller's Customer Name
+                            ->label('Customer Name')
+                            ->helperText('No apostrophes or single quotes allowed.')
+                            ->tel()
+                            ->telRegex('/^[^\'\"]*$/')
+                            ->maxLength(40)
+                            ->columnSpan(3),
+                        TextInput::make('customer_reference')->alphaDash() // Reseller's Customer Reference Number
+                            ->label('Customer Reference')
+                            ->maxLength(40)
+                            ->columnSpan(2),
+                        TextInput::make('retail_account')->alphaDash() // Retail Account Number
+                            ->label('Retail Account Number')
+                            ->maxLength(40)
+                            ->columnSpan(2),
+                        TextInput::make('mrc') // Monthly Recurring Charge
+                            ->label('MRC (Ex GST)')
+                            ->placeholder('0.00')
+                            ->maxLength(40)
+                            ->helperText('Retail Monthly Recurring Charge')
+                            ->columnSpan(1),
+                        TextInput::make('install_fee') // Installation Fee
+                            ->label('Install Fee $')
+                            ->placeholder('0.00')
+                            ->maxLength(40)
+                            ->helperText('Retail Installation Fee')
+                            ->columnSpan(1),
+
+                        TextInput::make('site_name') // Site Name
+                            ->label('Site Name')
+                            ->maxLength(40)
+                            ->columnSpan(3),
+                    ])
+		    ->columns(12),
+
+                // Order Details -- second page of the form
+                Wizard\Step::make('Order Details')
+                    ->icon('heroicon-o-clipboard')
+                    ->schema([
+                    	Placeholder::make('nbn-Transfer')
+                            ->label(new HtmlString('&nbsp;'))
+                            ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:red">NBN Transfers</h1>'))
+                            ->columnSpan(2),
+                        // Choose between NBN Transfers or New Orders
+                        Toggle::make('ordersType')
+                        ->label(new HtmlString('&nbsp;'))
+                        ->inline(false)
+                        ->onColor('success')
+                        ->offColor('danger')
+                        ->reactive()
+                        ->afterStateUpdated(function ($state, callable $set) {
+                            $this->ordersType = $state;
+                            $set('layout_id', $this->ordersType ? '31914000001903207' : '31914000000046029');
+
+                            // Reset the 'infrastructureId' and 'portId' when toggle state changes
+                            $set('infrastructureId', null);
+                            $set('portId', null);
+
+                            // Show or hide radius details based on ordersType state
+                            // $set('show_radius', $this->ordersType); // Assuming you want to hide this toggle when ordersType is true
+                            // $set('rad_user', $this->ordersType ? $this->buroflowReference : null);
+                            // $set('customfield_dropdown3', $this->ordersType ? '31914000000046146': null);
+                            // $set('rad_pass', $this->ordersType ? $this->radius_password : null);
+                            // $set('rad_ip', $this->ordersType ? $this->radiusIP()->ip_address : null);
+                            // $set('radiusIP_id', $this->ordersType ? $this->radiusIP()->id : null);
+                            // $set('ims_user', $this->ordersType ? null : $this->ims_user);
+
+                            // Trigger the loading of filtered options for 'infrastructureId'
+                            $this->loadFilteredOptions();
+                        })
+                        ->columnSpan(1),
+                    	Placeholder::make('nbn-NewOrders')
+                            ->label(new HtmlString('&nbsp;'))
+                            ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:green">New Orders</h1>'))
+                            ->columnSpan(3),
+                    	Placeholder::make('typeOrder')
+                            ->hidden(fn () => $this->ordersType)
+                            ->label('')
+                            ->content(new HtmlString('<div style="margin:auto; width:fit-content;" class="text-3xl font-semibold leading-tight"><h1 style="color:red">NBN Service Transfer</h1></div>'))
+                            // ->reactive()
+                            ->columnSpanFull(),
+                        Placeholder::make('typeOrder')
+                            ->hidden(fn () => !$this->ordersType)
+                            ->label('')
+                            ->content(new HtmlString('<div style="margin:auto; width:fit-content;" class="text-3xl font-semibold leading-tight"><h1 style="color:green">NEW ORDER</h1></div>'))
+                            // ->reactive()
+                            ->columnSpanFull(),
+                        // Qntrl Layout ID
+                        Hidden::make('layout_id')
+                            ->required()
+                            ->default($this->ordersType ? '31914000001903207' : '31914000000046029' ) // NBN Transfer Layout ID : NBN New Orders Layout ID
+                            ->disabled(),
+
+                        // Qntrl Customer Authority date
+                        Hidden::make('creation_date')
+                            ->default( Date('Y-m-d\TH:i:sO') )
+                            ->label('customer_auth_date')
+                            ->disabled(),
+                        // Qntrl Layout ID
+                        // Hidden::make('layout_id')->required()
+                        //     ->default('31914000000046029')
+                            //     ->disabled(),
+                        // Qntrl Order Status
+                        Hidden::make('customfield_dropdown4')
+                            ->default('31914000000046147') // Set to Error 31914000000046151 for testing. Production should be 31914000000046147 Order Submitted.
+                            ->disabled(),
+
+                        // Address Details
+                        // Unit Number
+                        Hidden::make('customfield_shorttext20')
+                            ->default(
+                                data_get($this->sq->raw, 'addressDetails.unitNumber')
+                            )
+                            ->label('unitNumber')
+			                ->disabled(),
+		    	        // Street Number
+                        Hidden::make('customfield_shorttext23')
+                            ->default(
+                                data_get($this->sq->raw, 'addressDetails.streetNumber')
+                            )
+                            ->label('streetNumber')
+                            ->disabled(),
+			            // Street Name
+                        Hidden::make('customfield_shorttext9')
+                            ->default(
+                                data_get($this->sq->raw, 'addressDetails.street')
+                            )
+                            ->label('street')
+                            ->disabled(),
+                        // Suburb
+                        Hidden::make('customfield_shorttext8')
+                            ->default(
+                                data_get($this->sq->raw, 'addressDetails.suburb')
+                            )
+                            ->label('suburb')
+                            ->disabled(),
+                        // State
+                        Hidden::make('customfield_shorttext13')
+                            ->default(
+                                // data_get($this->sq->raw, 'addressDetails.state')
+                                $this->filterStateAU()
+                            )
+                            ->label('state')
+                            ->disabled(),
+                        // Post Code
+                        Hidden::make('customfield_shorttext11')
+                            ->default(
+                                data_get($this->sq->raw, 'addressDetails.postcode')
+                            )
+                            ->label('postcode')
+                            ->disabled(),
+
+                        // Location ID, Infrastructure and Port Select, and Technology Type.
+                        // Location ID
+                        TextInput::make('customfield_shorttext14')->required()
+                            ->default(
+                                data_get($this->sq->raw, 'locationId')
+                            )
+                            ->label('locationId')
+                            ->disabled()
+			                ->columnSpan(3),
+                        // Technology Type
+                        TextInput::make('technologyType')->required()
+                            ->default(
+                                $this->technologyType()
+                            )
+                            ->label('technologyType')
+                            ->disabled()
+                            ->columnSpan(3),
+                        Hidden::make('customfield_dropdown5')
+                            ->default( $this->accessType() )
+                            ->disabled(),
+
+                        // Infrastructure
+                        Select::make('infrastructureId') // NBN Transfers
+                            ->hidden(fn () => $this->ordersType)
+                            ->required()
+                            ->label('Infrastructure Id')
+                            ->options(
+                                // data_get($this->sq->raw, 'infrastructures.*.infrastructureId')
+                                $this->getFilteredCPI()
+                            )
+                            ->reactive()
+                            ->AfterStateUpdated(function ($state, callable $set) {
+
+                                $test = data_get($this->sq->raw, 'infrastructures.*.infrastructureId');
+                                if ($test != Str::startsWith($test[0], 'NTD'))
+                                {
+                                    $set('portId', '000');
+                                }
+                            })
+                            ->placeholder("Select infrastructure")
+                            ->columnSpan(4),
+                        Select::make('infrastructureId') // NBN New Orders
+                            ->hidden(fn () => !$this->ordersType)
+                            ->required()
+                            ->label('Infrastructure Id')
+                            ->options(
+                                // data_get($this->sq->raw, 'infrastructures.*.infrastructureId')
+                                $this->getNewCPI()
+                            )
+                            ->reactive()
+                            ->AfterStateUpdated(function ($state, callable $set) {
+
+                                $test = data_get($this->sq->raw, 'infrastructures.*.infrastructureId');
+                                if ($test != Str::startsWith($test[0], 'NTD'))
+                                {
+                                    $set('portId', '000');
+                                }
+                            })
+                            ->placeholder("Select infrastructure")
+                            ->columnSpan(4),
+                        ViewField::make('portId')->required() // NBN Transfers
+                            ->label('portId')
+                            ->view('superloop.orders.components.port-select')
+                            ->hidden(fn () => $this->ordersType)
+                            ->columnSpan(12),
+                        ViewField::make('portId') // NBN New Orders
+                            ->label('portId')
+                            ->view('superloop.orders.components.new-port-select')
+                            ->hidden(fn () => !$this->ordersType)
+                            ->columnSpan(12),
+
+                        // Add Toggle
+                        Hidden::make('show_radius')
+                            ->default(true),
+
+                        // Radius User Details
+                        TextInput::make('rad_user')
+                            ->label('Radius Username')
+                            ->default($this->buroflowReference)
+                            ->columnSpan(3),
+
+                        // Realms
+                        Select::make('realm')
+                            ->label('Realm')
+                            // ->default('@nbn.buroserv.com.au')
+                            // ->requiredWith('show_radius')
+                    		->required()
+                            ->options($this->realm_data)
+                            ->searchable()
+                            ->reactive()
+                            ->afterStateUpdated(function ($state, callable $set) {
+                                $this->realm = $state ?? null;
+
+                                if ($this->realm) {
+                                    $realmModel = realm::on('mysql')->where('realm_name', $this->realm)->first();
+                                    $this->realmId = $realmModel ? $realmModel->realm_id : null;
+                                } else {
+                                    $this->realmId = null;
+                                }
+
+                                $set('realmId', $this->realmId);
+                            })
+                            ->columnSpan(3),
+                        Hidden::make('realmId')
+                            ->default(57),
+
+                        // Radius Password
+                        TextInput::make('rad_pass')
+                            ->label('Radius Password')
+                            // ->requiredWith('show_radius')
+                            ->default($this->radius_password)
+                            ->columnSpan(2),
+                        // Radius IP Address
+                        TextInput::make('rad_ip')
+                            ->label('Radius IP')
+                            // ->requiredWith('show_radius')
+                            ->default($this->selected_radius_ip->ip_address)
+                            ->disabled()
+                            ->columnSpan(2),
+                        // Radius I P S Table ID
+                        Hidden::make('radiusIP_id')
+                            ->default($this->selected_radius_ip->id),
+
+                        // Set Order to External with Radius details
+                        Hidden::make('customfield_dropdown3')
+                            ->default('31914000000046146'), // default set to external - 31914000000046146
+                    ])->columns(12),
+                Wizard\Step::make('Delivery Details')
+                    ->icon('heroicon-o-truck')
+                    ->schema([
+                        // Select NBN Speed and Contract Term
+                        // NBN SPEED
+                        Select::make('customfield_dropdown6')->required()
+                            ->label('NBN Speeds')
+                            ->options(
+                                $this->getPlanOptions()
+                            )
+                            ->columnSpan(2),
+                        // Reseller Contract Term (Buroserv contract term default zero in QNTRL.)
+                        Select::make('customfield_dropdown14')->required()
+                            ->label('Contract Term')
+                            ->options([
+                                '31914000001197934' => '0 Months',
+                                '31914000001197935' => '12 Months',
+                                '31914000001197936' => '24 Months',
+                                '31914000001197937' => '36 Months',
+                                '31914000001197938' => '48 Months'
+                            ])
+                            ->default('31914000000046215')
+				            ->columnSpan(2),
+						TextInput::make('avc_id')
+							->label('AVC ID')
+							->columnSpan(2)
+							->required(fn () => !$this->ordersType)
+							->hidden(fn () => $this->ordersType)
+							->rule('regex:/^AVC\d{12}$/')
+							->helperText('Must start with "AVC" followed by 12 digits, e.g., AVC123456789012'),
+                        // Preferred Transfer Date/Time for NBN Transfers
+                        DateTimePicker::make('duedate')->required()
+                            ->hidden(fn () => $this->ordersType)
+                            ->format('Y-m-d\TH:i:sO')
+                            ->label('Connection Date')
+                            ->minDate(today())
+                            ->maxDate(now()->addMonth(3))
+                            ->columnSpan(3),
+                        // Send now for Preferred Date for NBN New Orders.
+                        Hidden::make('duedate')
+                            ->default( date('Y-m-d\TH:i:sO') )
+                            ->hidden(fn () => !$this->ordersType),
+
+                        Hidden::make('aggregationMethod')
+                            ->default('L2TP')
+                    ])
+                    ->columns(12)
+            ])->submitAction(new HtmlString($this->loadingButton()))
+        ];
+    }
+
+    protected function getFormStatePath(): string
+    {
+        return 'data';
+    }
+
+    public function render()
+    {
+        return view('livewire.superloop.orders.create');
+    }
+
+    private function loadingButton($label = "Submit", $loadingLabel = "Loading", $colour = "indigo")
+    {
+        return "
+        <button id='submitButton' class='inline-flex btn {$colour}' wire:loading.attr=\"disabled\" type=\"submit\" >
+            <span wire:loading.remove>{$label}</span>
+            <span wire:loading>{$loadingLabel}
+                <x-loader class='inline-flex h-4 ml-3 align-middle' />
+            </span>
+        </button>";
+    }
+
+    public function submit()
+    {
+        $formState = $this->form->getState();
+
+        $this->dispatchBrowserEvent('disable-button');
+
+        $index = $formState['infrastructureId'];
+        $label = data_get($this->sq->raw, "infrastructures.{$index}.infrastructureId");
+        $formState['infrastructureId'] = $label;
+
+        // Current ISP
+        $isp = data_get($this->sq->raw, "infrastructures.{$index}");
+        $portDetails = $this->form->getState();
+        $serviceProvider = $portDetails['portId'] -1;
+
+        // Select NTD or CPI
+        $formState['ntdId'] = null;
+        $formState['cpiId'] = null;
+        if (Str::startsWith( $formState['infrastructureId'], "NTD" ))
+        {
+            $formState['ntdId'] = $formState['infrastructureId'];
+            $providerName = data_get($isp, "ntdPorts.{$serviceProvider}.referencedData.serviceProviderName");
+        }
+        elseif (Str::startsWith( $formState['infrastructureId'], "CPI" ))
+        {
+            $formState['cpiId'] = $formState['infrastructureId'];
+            $providerName = data_get($isp, 'referencedData.serviceProviderName');
+        }
+
+        // Set Service Provider Name
+        $formState['serviceProviderName'] = $providerName;
+
+        // dd($formState);
+
+        // Submit form to QntrlController
+        $request = new QntrlController();
+        $data = $request->store($formState);
+
+    }
+
+    protected function getProductOptions()
+    {
+        $plans = isset($this->sq) ? data_get($this->sq->raw, 'availableProducts.*.options') : [];
+        $options = [];
+        foreach (Arr::flatten($plans) as $key => $plan) {
+            $options[$plan] = $plan;
+        }
+        return $options ?? [];
+    }
+
+    protected function getPlanOptions()
+    {
+        $type = isset($this->sq) ? data_get($this->sq->raw, 'technologyType') : [];
+        switch($type)
+        {
+ 			case 'FTTP':
+                return ['31914000000046201' => '12Mbps/1Mbps', '31914000000046202' => '25Mbps/5Mbps', '31914000000046205' => '25Mbps/10Mbps', '31914000000046206' => '50Mbps/20Mbps', '31914000000046209' => '100Mbps/40Mbps', '31914000000046210' => '250Mbps/25Mbps', '31914000000046212' => '250Mbps/100Mbps','31914000011832277' => '500Mbps/50Mbps', '31914000000046211' => '500Mbps/200Mbps', '31914000011832278' => '750Mbps/50Mbps','31914000000046214' => '1000Mbps/50Mbps','31914000011832279' => '1000Mbps/100Mbps', '31914000000046213' => '1000Mbps/400Mbps'];
+                break;
+            case 'FTTN':
+                return ['31914000000046201' => '12Mbps/1Mbps', '31914000000046202' => '25Mbps/5Mbps', '31914000000046203' => '25Mbps/5-10Mbps', '31914000000046204' => '25-50Mbps/5-20Mbps', '31914000000046207' => '100Mbps/20Mbps', '31914000000046208' => '25-100Mbps/5-40Mbps'];
+                break;
+            case 'FTTC':
+                return ['31914000000046201' => '12Mbps/1Mbps', '31914000000046202' => '25Mbps/5Mbps', '31914000000046205' => '25Mbps/10Mbps', '31914000000046206' => '50Mbps/20Mbps', '31914000000046207' => '100Mbps/20Mbps', '31914000009361996' => '50-100Mbps/20-40Mbps'];
+                break;
+            case 'FTTB':
+                return ['31914000000046201' => '12Mbps/1Mbps', '31914000000046202' => '25Mbps/5Mbps', '31914000000046203' => '25Mbps/5-10Mbps', '31914000000046204' => '25-50Mbps/5-20Mbps', '31914000000046207' => '100Mbps/20Mbps', '31914000000046208' => '25-100Mbps/5-40Mbps'];
+                break;
+            case 'HFC':
+                return ['31914000000046201' => '12Mbps/1Mbps', '31914000000046202' => '25Mbps/5Mbps', '31914000000046205' => '25Mbps/10Mbps', '31914000000046206' => '50Mbps/20Mbps','31914000000046209' => '100Mbps/40Mbps', '31914000000046210' => '250Mbps/25Mbps','31914000011832277' => '500Mbps/50Mbps','31914000011832278' => '750Mbps/50Mbps', '31914000000046214' => '1000Mbps/50Mbps', '31914000011832279' => '1000Mbps/100Mbps','31914000011832282' => '2000Mbps/100Mbps'];
+                break;
+            case 'FW':
+                return ['31914000000046201' => '12Mbps/1Mbps', '31914000000046202' => '25Mbps/5Mbps', '31914000000046216' => 'FW Plus','31914000011832280' => '200-250Mbps/8-20Mbps','31914000011832281' => '400Mbps/10-40Mbps'];
+                break;
+        }
+    }
+
+    protected function technologyType()
+    {
+        $type = isset($this->sq) ? data_get($this->sq->raw, 'technologyType') : [];
+        switch($type)
+        {
+            case 'FTTP':
+                return 'NFAS';
+                break;
+            case 'FTTN':
+                return 'NCAS';
+                break;
+            case 'FTTC':
+                return 'NCAS';
+                break;
+            case 'FTTB':
+                return 'NCAS';
+                break;
+            case 'HFC':
+                return 'NHAS';
+                break;
+            case 'FW':
+                return 'NWAS';
+                break;
+        }
+    }
+
+    protected function accessType()
+    {
+        $type = isset($this->sq) ? data_get($this->sq->raw, 'technologyType') : [];
+        switch($type)
+        {
+            case 'FTTP':
+                return '31914000000046198';
+                break;
+
+            case 'FTTN':
+                return '31914000000046197';
+                break;
+
+            case 'FTTC':
+                return '31914000000046197';
+                break;
+
+            case 'FTTB':
+                return '31914000000046197';
+                break;
+
+            case 'HFC':
+                return '31914000000046200';
+                break;
+            case 'FW':
+                return '31914000000046199';
+                break;
+        }
+    }
+
+    protected function radiusIP()
+    {
+
+        $this->radiusIP_data = RadiusIP::on('mysql')->where('buroflow_reference','')
+                                                    ->whereNull('status')
+                                                    ->first();
+
+
+        if ($this->radiusIP_data) {
+            $this->radiusIP_data->status = 'Reserved';
+            $this->radiusIP_data->save();
+        }
+
+        return $this->radiusIP_data;
+    }
+
+    // protected function getRestorationSLAs()
+    // {
+    //     $slas = isset($this->sq) ? data_get($this->sq->raw, 'restorationSlas.*.sla') : [];
+    //     $options = [];
+    //     foreach (Arr::flatten($slas) as $key => $sla) {
+    //         $options[$sla] = $sla;
+    //     }
+
+    //     return $options ?? [];
+    // }
+
+    protected function getPorts()
+    {
+        $ports = isset($this->sq) ? data_get($this->sq->raw, 'infrastructures.*.ntdPorts') : [];
+
+        $options = [];
+        foreach (Arr::flatten($ports) as $key => $port) {
+            $options[$port] = $port;
+        }
+
+        return $options ?? [];
+        // return $ports;
+    }
+
+    protected function getFilteredCPI()
+    {
+        $infrastructures = data_get($this->sq->raw, 'infrastructures');
+
+        $filterCriteria = function ($item) {
+            // Check if "infrastructureId" starts with "CPI"
+            if (str_starts_with($item['infrastructureId'], 'CPI')) {
+                // Check if "serviceStatus" is NULL or "referencedData.serviceProviderName" is "AAPT Limited"
+                if ($item['serviceStatus'] === null || $item['serviceStatus'] === "Line Not In Use" || (Arr::has($item, 'referencedData.serviceProviderName') && $item['referencedData']['serviceProviderName'] === 'AAPT Limited')) {
+                    return false;
+                }
+            }
+
+            // Return true for non-"CPI" arrays or "CPI" arrays that passed the filtering criteria
+            return true;
+        };
+
+        $filteredArray = Arr::where($infrastructures, $filterCriteria);
+
+        $options = [];
+        foreach ($filteredArray as $key => $item) {
+            // Add the "infrastructureId" as a key-value pair to the options array
+            $options[$key] = $item['infrastructureId'];
+        }
+
+        return $options;
+    }
+
+    protected function getNewCPI()
+    {
+        $infrastructures = data_get($this->sq->raw, 'infrastructures');
+
+        $filterCriteria = function ($item) {
+            // Check if "infrastructureId" starts with "CPI"
+            if (str_starts_with($item['infrastructureId'], 'CPI')) {
+                // Check if "serviceStatus" is NULL or "referencedData.serviceProviderName" is "AAPT Limited"
+                if ($item['serviceabilityClass'] != '13' || $item['serviceStatus'] === "Line In Use" || (Arr::has($item, 'referencedData.serviceProviderName') && $item['referencedData']['serviceProviderName'] === 'AAPT Limited')) {
+                    return false;
+                }
+            }
+
+            // Return true for non-"CPI" arrays or "CPI" arrays that passed the filtering criteria
+            return true;
+        };
+
+        $filteredArray = Arr::where($infrastructures, $filterCriteria);
+
+        $options = [];
+        foreach ($filteredArray as $key => $item) {
+            // Add the "infrastructureId" as a key-value pair to the options array
+            $options[$key] = $item['infrastructureId'];
+        }
+
+        return $options;
+    }
+
+    public function loadFilteredOptions()
+    {
+        if ($this->ordersType) {
+            $this->infrastructureOptions = $this->getNewCPI();
+        } else {
+            $this->infrastructureOptions = $this->getFilteredCPI();
+        }
+    }
+
+    protected function filterStateAU()
+    {
+        $auState = isset($this->sq) ? data_get($this->sq->raw, 'addressDetails.state') : [];
+        switch($auState)
+        {
+            case 'Australian Capital Territory':
+                return 'ACT';
+                break;
+
+            case 'New South Wales':
+                return 'NSW';
+                break;
+
+            case 'Northern Territory':
+                return 'NT';
+                break;
+
+            case 'Queensland':
+                return 'QLD';
+                break;
+
+            case 'South Australia':
+                return 'SA';
+                break;
+
+            case 'Tasmania':
+                return 'TAS';
+                break;
+
+            case 'Victoria':
+                return 'VIC';
+                break;
+
+            case 'Western Australia':
+                return 'WA';
+                break;
+        }
+    }
+}

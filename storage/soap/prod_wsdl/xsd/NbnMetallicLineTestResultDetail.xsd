@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+	<xsd:include schemaLocation="NameValuePairList.xsd"/>
+
+    <xsd:complexType name="NbnMetallicLineTestResultDetail">
+        <xsd:sequence>
+            <xsd:element name="copperPairDetails" type="wsg:AVCCopperPairDetails" minOccurs="0" />
+            <xsd:element name="cableDetails" type="wsg:AVCCableDetails" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="AVCCopperPairDetails">
+        <xsd:sequence>
+            <xsd:element name="details" type="wsg:NameValuePairList" minOccurs="0" />
+            <xsd:element name="performance" type="wsg:NameValuePairList" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="AVCCableDetails">
+        <xsd:sequence>
+            <xsd:element name="details" type="wsg:NameValuePairList" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+</xsd:schema>

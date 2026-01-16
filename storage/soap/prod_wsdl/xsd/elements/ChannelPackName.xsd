@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+			xmlns="http://www.w3.org/2001/XMLSchema"
+			xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <xsd:simpleType name="ChannelPackName">
+        <xsd:restriction base="xsd:string">
+	        <xsd:enumeration value="Ultimate"/>
+			<xsd:enumeration value="Kids"/>
+			<xsd:enumeration value="Knowledge"/>
+			<xsd:enumeration value="Variety"/>
+			<xsd:enumeration value="Vibe"/>
+			<xsd:enumeration value="beIN Sports"/>
+			<xsd:enumeration value="Chinese (The Great Wall)"/>
+			<xsd:enumeration value="Pinoy"/>
+			<xsd:enumeration value="Italian"/>
+			<xsd:enumeration value="Korean"/>
+			<xsd:enumeration value="Taj Mahal"/>
+			<xsd:enumeration value="TVB Cantonese and Korean"/>
+			<xsd:enumeration value="Entertainment Plus"/>
+			<xsd:enumeration value="Hillsong + ACCTV"/>
+			<xsd:enumeration value="Internal Movie Box"/>
+			<xsd:enumeration value="10 All Access Trial"/>
+			<xsd:enumeration value="10 All Access"/>
+			<xsd:enumeration value="Free Ultimate Seed"/>
+			<xsd:enumeration value="Free Ultimate (Month 1)"/>
+			<xsd:enumeration value="Free Ultimate (Months 2-6)"/>
+			<xsd:enumeration value="Eurosport"/>
+			<xsd:enumeration value="Paramount+"/>
+        </xsd:restriction>
+    </xsd:simpleType>
+</xsd:schema>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+			xmlns="http://www.w3.org/2001/XMLSchema"
+			xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <xsd:simpleType name="PrimaryMemberRating">
+        <xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Unclassified" />
+			<xsd:enumeration value="Preschool Children's (P)" />
+			<xsd:enumeration value="Children's (C)" />
+			<xsd:enumeration value="General (G)" />
+			<xsd:enumeration value="Parental Guidance Recommended (PG)" />
+			<xsd:enumeration value="Mature (M)" />
+			<xsd:enumeration value="Mature Audience (MA)" />
+			<xsd:enumeration value="Adult Violence (AV)" />
+        </xsd:restriction>
+    </xsd:simpleType>
+</xsd:schema>

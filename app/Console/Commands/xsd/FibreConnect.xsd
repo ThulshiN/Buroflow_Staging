@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/ServiceID.xsd" />
+    <xsd:include schemaLocation="elements/NumberOfDaysBeforeServiceDisconnection.xsd" />
+
+    <xsd:complexType name="FibreConnect">
+        <xsd:sequence>
+            <xsd:element name="newService" type="xsd:boolean">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">True if for new service (no existing NCAS service), False if there is an existing NCAS service.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="existingServiceOrderID" type="wsg:ServiceID" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Existing NWB Link Service ID</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="numberOfDaysBeforeServiceDisconnection" type="wsg:NumberOfDaysBeforeServiceDisconnection" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Number of days before disconnecting existing NCAS service. Value of zero will disconnect the service immediately once the new service is complete.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+    
+</xsd:schema>

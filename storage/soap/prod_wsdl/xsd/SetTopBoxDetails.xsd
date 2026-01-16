@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/SetTopBoxName.xsd"/>
+    <xsd:include schemaLocation="elements/SetTopBoxType.xsd"/>
+    <xsd:include schemaLocation="elements/SerialNumber.xsd"/>
+
+    <xsd:complexType name="SetTopBoxDetails">
+        <xsd:sequence>
+            <xsd:element name="setTopBoxType" type="wsg:SetTopBoxType"/>
+            <xsd:element name="setTopBoxName" type="wsg:SetTopBoxName" minOccurs="0" />
+            <xsd:element name="serialNumber" type="wsg:SerialNumber" minOccurs="0"/>
+            <xsd:element name="activationDate" type="xsd:dateTime" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Activation date of the Set Top Box. Returned in a service enquiry response, if the Set Top Box was activated before the service enquiry date.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="setTopBoxUuid" type="xsd:string" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">FetchTV allocated unique ID for the Set Top Box. Returned in a service enquiry response.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="macAddress" type="xsd:string" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">MAC Address of the Set Top Box. Returned in a service enquiry response.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="activationCode" type="xsd:string" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Code used to activate the Set Top Box. Returned in a service enquiry response.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="inSubscriptionTerm" type="xsd:boolean" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Is the the Set Top Box in use. Returned in a service enquiry response.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="ownershipType" type="xsd:string" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Ownership Type of the Set Top Box. Returned in a service enquiry response.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

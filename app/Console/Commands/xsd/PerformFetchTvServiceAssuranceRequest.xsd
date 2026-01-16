@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+	        xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	        xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+	        elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="ActivateSetTopBox.xsd"/>
+    <xsd:include schemaLocation="UpdateSetTopBox.xsd"/>
+    <xsd:include schemaLocation="UpdatePrimaryMemberDetail.xsd"/>
+    <xsd:include schemaLocation="elements/ServiceID.xsd"/>
+
+	<xsd:include schemaLocation="AdditionalTestParameters.xsd" />
+
+    <xsd:element name="PerformFetchTvServiceAssuranceRequest" type="wsg:PerformFetchTvServiceAssuranceRequest" />
+
+    <xsd:complexType name="PerformFetchTvServiceAssuranceRequest">
+        <xsd:sequence>
+            <xsd:element name="serviceOrderID" type="wsg:ServiceID" >
+        	  	<xsd:annotation>
+                    <xsd:documentation xml:lang="en">An AAPT assigned unique identifier for each service order.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:choice>
+            	<xsd:element name="activateSetTopBox" type="wsg:ActivateSetTopBox" >
+	            	<xsd:annotation>
+	                        <xsd:documentation xml:lang="en">Activate new set top box</xsd:documentation>
+	                </xsd:annotation>
+                </xsd:element>
+            	<xsd:element name="updatePrimaryMemberDetail" type="wsg:UpdatePrimaryMemberDetail" >
+	            	<xsd:annotation>
+	                        <xsd:documentation xml:lang="en">Update primary member detail</xsd:documentation>
+	                </xsd:annotation>
+                </xsd:element>
+            </xsd:choice>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

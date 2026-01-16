@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:simpleType name="BizPhoneDevice"> 
+       <xsd:restriction base="xsd:string"> 
+            <xsd:enumeration value="Yealink-T48S" /> 
+			<xsd:enumeration value="EXP40" /> 
+			<xsd:enumeration value="Yealink-T42S" /> 
+			<xsd:enumeration value="Yealink_W56P" /> 
+			<xsd:enumeration value="Yealink-CP860" /> 
+			<xsd:enumeration value="CPE80" /> 
+			<xsd:enumeration value="YHS32" /> 
+        </xsd:restriction> 
+    </xsd:simpleType> 
+    
+</xsd:schema>

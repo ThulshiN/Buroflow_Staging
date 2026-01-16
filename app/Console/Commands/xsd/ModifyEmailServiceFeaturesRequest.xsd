@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns="http://www.w3.org/2001/XMLSchema" 
+        xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+        xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd" 
+        targetNamespace="http://www.aapt.com.au/FrontierLink/xsd" 
+        elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/AccountNumber.xsd" />
+    <xsd:include schemaLocation="elements/EmailAddress.xsd" />
+    <xsd:include schemaLocation="elements/UserName.xsd" />
+    <xsd:include schemaLocation="elements/AntiSpamOption.xsd" />
+    <xsd:include schemaLocation="elements/EnableDisable.xsd" />
+    
+    <xsd:include schemaLocation="MailForwarding.xsd" />
+    <xsd:include schemaLocation="VacationMessage.xsd" />
+
+    <xsd:element name="ModifyEmailServiceFeaturesRequest" type="wsg:ModifyEmailServiceFeaturesRequest" />
+
+    <xsd:complexType name="ModifyEmailServiceFeaturesRequest">
+        <xsd:sequence>
+            <xsd:element name="emailAddress" type="wsg:EmailAddress">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">The email Address.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="password" type="xsd:string" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">New password for the mailbox.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="userDisplayName" type="xsd:string" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">New display name for the mailbox.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="antiSpamOption" type="wsg:AntiSpamOption" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">New display name for the mailbox.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="softQuota" type="xsd:long" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Update soft quota.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="hardQuota" type="xsd:long" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Update soft quota.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+			<xsd:element name="isAntiVirusOn" type="xsd:boolean" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Update anti virus to be enabled/disabled.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+			<xsd:element name="vacationMessage" type="wsg:VacationMessage" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Set vacation messages.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+			<xsd:element name="mailForwarding" type="wsg:MailForwarding" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Set email forwarding.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="enableDisableMail" type="wsg:EnableDisable" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Add/Remove mail account from a user</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="transferTo" type="xsd:boolean" minOccurs="0" >
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Transfer control of an existing mailbox</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

@@ -1,0 +1,142 @@
+[90m= [39m{#7134
+    +"[1maccountNumber[22m": "[32m2000007021[39m",
+    +"[1msiteAddress[22m": {#7135
+      +"[1msubAddressType[22m": "[32mUNIT[39m",
+      +"[1msubAddressNumber[22m": "[32m3[39m",
+      +"[1mstreetNumber[22m": "[32m10[39m",
+      +"[1mstreetName[22m": "[32mCAPITAL[39m",
+      +"[1mstreetType[22m": "[32mDRIVE[39m",
+      +"[1msuburb[22m": "[32mGROVEDALE[39m",
+      +"[1mstate[22m": "[32mVIC[39m",
+      +"[1mpostcode[22m": "[32m3216[39m",
+    },
+    +"[1mserviceDetails[22m": {#7136
+      +"[1mnationalWholesaleBroadbandService[22m": {#7137
+        +"[1maccountNumber[22m": "[32m2000007021[39m",
+        +"[1mqualificationID[22m": [35m0[39m,
+        +"[1mnbnLocationID[22m": "[32mLOC000124285643[39m",
+        +"[1maccessMethod[22m": "[32mNBN[39m",
+        +"[1maccessType[22m": "[32mNCAS[39m",
+        +"[1mserviceSpeed[22m": "[32m25-100Mbps/5-40Mbps[39m",
+        +"[1mnetworkConnectionServiceId[22m": "[32m8104329[39m",
+        +"[1mcontractTerm[22m": "[32m0[39m",
+      },
+    },
+    +"[1mserviceOrderDetails[22m": [
+      {#7138
+        +"[1mserviceOrderID[22m": "[32m500839830[39m",
+        +"[1mserviceOrderType[22m": "[32mNWB Link[39m",
+        +"[1mserviceStatus[22m": "[32mIn Provisioning[39m",
+        +"[1mProductOrderDetails[22m": {#7139
+          +"[1mproductOrderID[22m": [35m294500468[39m,
+          +"[1mcustomerContact[22m": {#7132
+            +"[1mname[22m": "[32mBuroserv Provisioing Team[39m",
+            +"[1mphone[22m": "[32m1300726210[39m",
+            +"[1memail[22m": "[32mprovisioning@buroserv.com.au[39m",
+          },
+          +"[1mproductOrderActivities[22m": [
+            {#7131
+              +"[1mactivityType[22m": "[32mOrder Submission[39m",
+              +"[1mscheduledStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mscheduledStartDateTime[22m": "[32m2025-08-27T14:00:00.000Z[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mactualEndDate[22m": "[32m2025-08-28[39m",
+            },
+            {#7130
+              +"[1mactivityType[22m": "[32mOrder Acceptance[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mactualEndDate[22m": "[32m2025-08-28[39m",
+            },
+            {#7126
+              +"[1mactivityType[22m": "[32mOrder Provisioning[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+            },
+            {#7127
+              +"[1mactivityType[22m": "[32mOrder Completion[39m",
+              +"[1mscheduledStartDate[22m": "[32m2025-08-29[39m",
+              +"[1mscheduledStartDateTime[22m": "[32m2025-08-29T00:00:00.000Z[39m",
+            },
+          ],
+          +"[1mserviceOrderActivities[22m": [
+            {#7129
+              +"[1mactivityType[22m": "[32mDesign Service[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mactualEndDate[22m": "[32m2025-08-28[39m",
+            },
+            {#7151
+              +"[1mactivityType[22m": "[32mBuild Service[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mactualEndDate[22m": "[32m2025-08-28[39m",
+            },
+          ],
+        },
+      },
+      {#7152
+        +"[1mserviceOrderID[22m": "[32m100932236[39m",
+        +"[1mserviceOrderType[22m": "[32mStandard Access[39m",
+        +"[1mserviceStatus[22m": "[32mIn Provisioning[39m",
+        +"[1mProductOrderDetails[22m": {#7153
+          +"[1mproductOrderID[22m": [35m294500468[39m,
+          +"[1mcustomerContact[22m": {#7154
+            +"[1mname[22m": "[32mBuroserv Provisioing Team[39m",
+            +"[1mphone[22m": "[32m1300726210[39m",
+            +"[1memail[22m": "[32mprovisioning@buroserv.com.au[39m",
+          },
+          +"[1mproductOrderActivities[22m": [
+            {#7155
+              +"[1mactivityType[22m": "[32mOrder Submission[39m",
+              +"[1mscheduledStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mscheduledStartDateTime[22m": "[32m2025-08-27T14:00:00.000Z[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mactualEndDate[22m": "[32m2025-08-28[39m",
+            },
+            {#7156
+              +"[1mactivityType[22m": "[32mOrder Acceptance[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mactualEndDate[22m": "[32m2025-08-28[39m",
+            },
+            {#7157
+              +"[1mactivityType[22m": "[32mOrder Provisioning[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+            },
+            {#7158
+              +"[1mactivityType[22m": "[32mOrder Completion[39m",
+              +"[1mscheduledStartDate[22m": "[32m2025-08-29[39m",
+              +"[1mscheduledStartDateTime[22m": "[32m2025-08-29T00:00:00.000Z[39m",
+            },
+          ],
+          +"[1mserviceOrderActivities[22m": [
+            {#7159
+              +"[1mactivityType[22m": "[32mDesign Service[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mactualEndDate[22m": "[32m2025-08-28[39m",
+              +"[1mactivityNoteList[22m": {#7160
+                +"[1mactivityNote[22m": {#7161
+                  +"[1mnotes[22m": "[32mAVC ID:100932236_AVC[39m",
+                  +"[1mcreationDate[22m": "[32m2025-08-28[39m",
+                },
+              },
+            },
+            {#7162
+              +"[1mactivityType[22m": "[32mAccess Service Confirmation[39m",
+              +"[1mactualStartDate[22m": "[32m2025-08-28[39m",
+              +"[1mactivityNoteList[22m": {#7163
+                +"[1mactivityNote[22m": {#7164
+                  +"[1mnotes[22m": "[32mCVC-D ID:CVC000000454889[39m",
+                  +"[1mcreationDate[22m": "[32m2025-08-28[39m",
+                },
+              },
+            },
+            {#7165
+              +"[1mactivityType[22m": "[32mBuild Service[39m",
+            },
+            {#7166
+              +"[1mactivityType[22m": "[32mAccess Service Delivery[39m",
+            },
+          ],
+        },
+      },
+    ],
+    +"[1mcustomerReference[22m": "[32m250828123941B[39m",
+  }
+

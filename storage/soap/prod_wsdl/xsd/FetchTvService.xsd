@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/AccountNumber.xsd"/>
+    <xsd:include schemaLocation="ChannelPackList.xsd" />
+    <xsd:include schemaLocation="PrimaryMemberDetails.xsd"/>
+    <xsd:include schemaLocation="SetTopBoxList.xsd" />
+    <xsd:include schemaLocation="CpeDelivery.xsd" />
+    <xsd:include schemaLocation="ChannelPackSubscriptionDetailList.xsd" />
+    <xsd:include schemaLocation="FetchTvPurchaseDetailList.xsd" />
+
+    <xsd:complexType name="FetchTvService">
+        <xsd:sequence>
+            <xsd:element name="accountNumber" type="wsg:AccountNumber"/>
+            <xsd:element name="primaryMemberDetails" type="wsg:PrimaryMemberDetails" minOccurs="0" />
+            <xsd:element name="setTopBoxList" type="wsg:SetTopBoxList" minOccurs="0" />
+            <xsd:element name="channelPackList" type="wsg:ChannelPackList" minOccurs="0"/>
+            <xsd:element name="setTopBoxDeliveryInfo" type="wsg:CpeDelivery" minOccurs="0" />
+            <xsd:element name="isMigrationService" type="xsd:boolean" minOccurs="0"/>
+            <xsd:element name="householdUuid" type="xsd:string" minOccurs="0">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">FetchTV allocated unique ID for the service. Used in a service migration request or in an enquiry response.</xsd:documentation>
+                    </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="status" type="xsd:string" minOccurs="0">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">Status of the FetchTV service. Returned in a service enquiry response.</xsd:documentation>
+                    </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="channelPackSubscriptionDetailList" type="wsg:ChannelPackSubscriptionDetailList" minOccurs="0">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">List of channel pack subscription detail. Returned in a service enquiry response.</xsd:documentation>
+                    </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="purchaseHistoryList" type="wsg:FetchTvPurchaseDetailList" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">List of purchased VOD detail. Returned in a service enquiry response.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+
+</xsd:schema>

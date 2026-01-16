@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+	        xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	        xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+	        elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/ServiceID.xsd" />
+    <xsd:include schemaLocation="ChannelPackList.xsd" />
+    <xsd:include schemaLocation="SetTopBoxList.xsd"/>
+    <xsd:include schemaLocation="RemoveChannelPacks.xsd"/>
+    <xsd:include schemaLocation="RemoveSetTopBoxList.xsd"/>
+    <xsd:include schemaLocation="ReplaceSetTopBoxDetails.xsd"/>
+
+    <xsd:complexType name="ModifyFetchTvService">
+        <xsd:sequence>
+            <xsd:element name="serviceOrderID" type="wsg:ServiceID">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">An AAPT assigned unique identifier for each service order</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:choice>
+	            <xsd:element name="addChannelPackList" type="wsg:ChannelPackList">
+	                <xsd:annotation>
+	                    <xsd:documentation xml:lang="en">Subscribe new Channel Packs</xsd:documentation>
+	                </xsd:annotation>
+	            </xsd:element>
+	            <xsd:element name="addSetTopBoxList" type="wsg:SetTopBoxList">
+	                <xsd:annotation>
+	                    <xsd:documentation xml:lang="en">Add new set top box</xsd:documentation>
+	                </xsd:annotation>
+	            </xsd:element>
+	            <xsd:element name="removeChannelPacks" type="wsg:RemoveChannelPacks">
+	                <xsd:annotation>
+	                    <xsd:documentation xml:lang="en">Unsubscribe Channel Packs</xsd:documentation>
+	                </xsd:annotation>
+	            </xsd:element>
+	            <xsd:element name="removeSetTopBoxList" type="wsg:RemoveSetTopBoxList">
+	                <xsd:annotation>
+	                    <xsd:documentation xml:lang="en">Remove set top box</xsd:documentation>
+	                </xsd:annotation>
+	            </xsd:element>
+				<xsd:element name="replaceSetTopBox" type="wsg:ReplaceSetTopBoxDetails">
+				  	<xsd:annotation>
+                        <xsd:documentation xml:lang="en"> Replace existing Set Top Box.</xsd:documentation>
+                    </xsd:annotation>
+                </xsd:element>
+            </xsd:choice>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+			xmlns="http://www.w3.org/2001/XMLSchema"
+			xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+   <xsd:simpleType name="NBNServiceAssuranceActions">
+        <xsd:restriction base="xsd:string">
+        	<xsd:enumeration value="retrieveResponse"/>
+            <xsd:enumeration value="lineState"/>
+            <xsd:enumeration value="dpuStatus"/>
+            <xsd:enumeration value="dpuPortStatus"/>
+            <xsd:enumeration value="ncdUNIDStatus"/>
+            <xsd:enumeration value="ncdReset"/>
+            <xsd:enumeration value="ncdPortReset"/>
+            <xsd:enumeration value="loopbackTest"/>
+            <xsd:enumeration value="portReset"/>
+            <xsd:enumeration value="ntdReset"/>
+            <xsd:enumeration value="ntdStatus"/>
+            <xsd:enumeration value="uniDStatus"/>
+            <xsd:enumeration value="uniVStatus"/>
+            <xsd:enumeration value="lineQualityDiagnostic"/>
+            <xsd:enumeration value="singleEndLineTest"/>
+            <xsd:enumeration value="metallicLineTest"/>
+            <xsd:enumeration value="performanceTest"/>
+        </xsd:restriction>        
+	</xsd:simpleType>
+</xsd:schema>
+
+
+			
+            
+            
+            
+            
+            

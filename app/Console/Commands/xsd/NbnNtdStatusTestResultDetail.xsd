@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="NbnPhysicalPortList.xsd"/>
+    <xsd:include schemaLocation="NameValuePairList.xsd"/>
+
+	<xsd:include schemaLocation="elements/YesNo.xsd"/>
+
+    <xsd:complexType name="NbnNtdStatusTestResultDetail">
+        <xsd:sequence>
+        	<xsd:element name="ntdMacAddress" type="xsd:string" minOccurs="0" />
+            <xsd:element name="ntdSerialNumber" type="xsd:string" minOccurs="0" />
+            <xsd:element name="ntdCurrentOperationalState" type="xsd:string" minOccurs="0" />
+            <xsd:element name="ntdReportingState" type="xsd:string" minOccurs="0" />
+            <xsd:element name="cVLAN" type="xsd:int" minOccurs="0" />
+            <xsd:element name="sVLAN" type="xsd:int" minOccurs="0" />
+            <xsd:element name="powerType" type="xsd:string" minOccurs="0" />
+            <xsd:element name="batteryFailStatus" type="wsg:YesNo" minOccurs="0" />
+            <xsd:element name="batteryMissingStatus" type="wsg:YesNo" minOccurs="0" />
+            <xsd:element name="batteryInstallDate" type="xsd:date" minOccurs="0" />
+            <xsd:element name="cpeLinkType" type="xsd:string" minOccurs="0" />
+            <xsd:element name="cpeLinkState" type="xsd:string" minOccurs="0" />
+            <xsd:element name="cableModemUptimeInSeconds" type="xsd:double" minOccurs="0" />
+            <xsd:element name="totalFlaps" type="xsd:string" minOccurs="0" />
+            <xsd:element name="lastFlapTime" type="xsd:string" minOccurs="0" />
+            <xsd:element name="revisionTimestamp" type="xsd:string" minOccurs="0" />
+            <xsd:element name="timeSinceRegistration" type="xsd:string" minOccurs="0" />
+            <xsd:element name="interfaceMode" type="xsd:string" minOccurs="0" />
+            <xsd:element name="operationalState" type="xsd:string" minOccurs="0" />
+            <xsd:element name="iduSerialNumber" type="xsd:string" minOccurs="0" />
+            <xsd:element name="oduHoursOfOperation" type="xsd:string" minOccurs="0" />
+            <xsd:element name="oduTemperature" type="xsd:string" minOccurs="0" />
+            <xsd:element name="oduSerialNumber" type="xsd:string" minOccurs="0" />
+            <xsd:element name="ntdRevisionTimestamp" type="xsd:string" minOccurs="0" />
+            <xsd:element name="uniBandwidth" type="xsd:string" minOccurs="0" />
+            <xsd:element name="uniLinkState" type="xsd:string" minOccurs="0" />
+            <xsd:element name="uniDuplexConfig" type="xsd:string" minOccurs="0" />
+            <xsd:element name="tpepConfiguration" type="xsd:string" minOccurs="0" />
+            <xsd:element name="rxPowerLevel" type="xsd:string" minOccurs="0" />
+            <xsd:element name="txPowerLevel" type="xsd:string" minOccurs="0" />
+            <xsd:element name="ntdState" type="xsd:string" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+</xsd:schema>

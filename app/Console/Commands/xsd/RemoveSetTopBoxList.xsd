@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+	<xsd:include schemaLocation="elements/SetTopBoxName.xsd"/>
+    <xsd:complexType name="RemoveSetTopBoxList">
+        <xsd:sequence>
+			<xsd:element name="setTopBoxName" type="wsg:SetTopBoxName" maxOccurs="2"/>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

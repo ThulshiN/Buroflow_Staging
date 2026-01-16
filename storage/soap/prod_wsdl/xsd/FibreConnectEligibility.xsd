@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:complexType name="FibreConnectEligibility">
+        <xsd:sequence>
+            <xsd:element name="eligible" type="xsd:boolean">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Set to true if eligible for NBN Fibre Connect</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="plannedAvailabilityDate" type="xsd:string" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Planned Availability Date</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="technologyStatus" type="xsd:string" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">FibreConnect Technology Status</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="technologyStatusReason" type="xsd:string" minOccurs="0">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Reason for FibreConnect Technology Status</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+    
+</xsd:schema>

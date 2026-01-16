@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="NbnPhysicalPortList.xsd"/>
+    <xsd:include schemaLocation="NameValuePairList.xsd"/>
+
+    <xsd:complexType name="NbnDpuStatusResultDetail">
+        <xsd:sequence>
+            <xsd:element name="enniDetails" type="wsg:NameValuePairList" minOccurs="0" />
+            <xsd:element name="resourceStateHistory" type="wsg:NameValuePairList" minOccurs="0" />
+            <xsd:element name="physicalPorts" type="wsg:NbnPhysicalPortList" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

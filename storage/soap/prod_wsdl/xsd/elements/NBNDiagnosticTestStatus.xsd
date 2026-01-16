@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <xsd:simpleType name="NBNDiagnosticTestStatus">
+        <xsd:restriction base="xsd:string">
+            <xsd:enumeration value="In Progress With NBN" />
+            <xsd:enumeration value="Completed" />
+            <xsd:enumeration value="Rejected" />
+            <xsd:enumeration value="Cancelled" />
+            <xsd:enumeration value="TimedOut" />
+            <xsd:enumeration value="Error" />
+        </xsd:restriction>
+    </xsd:simpleType>
+</xsd:schema>

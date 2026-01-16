@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+			xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+			xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <xsd:include schemaLocation="elements/Postcode.xsd"/>
+    <xsd:include schemaLocation="elements/PrimaryMemberPin.xsd"/>
+    <xsd:include schemaLocation="elements/State.xsd"/>
+
+    <xsd:complexType name="UpdatePrimaryMemberDetail">
+        <xsd:sequence>
+            <xsd:element name="channelScanPin" type="wsg:PrimaryMemberPin" minOccurs="0" />
+            <xsd:element name="postcode" type="wsg:Postcode" minOccurs="0" />
+            <xsd:element name="state" type="wsg:State" minOccurs="0" />
+            <xsd:element name="ispCustomerRef" type="xsd:string" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

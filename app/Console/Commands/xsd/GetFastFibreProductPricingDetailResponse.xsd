@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="PriceInfoList.xsd" />
+
+    <xsd:element name="GetFastFibreProductPricingDetailResponse" type="wsg:GetFastFibreProductPricingDetailResponse" />
+
+    <xsd:complexType name="GetFastFibreProductPricingDetailResponse">
+        <xsd:sequence>
+                <xsd:element name="priceList" type="wsg:PriceInfoList" minOccurs="0">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">List of pricing information</xsd:documentation>
+                    </xsd:annotation>
+                </xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

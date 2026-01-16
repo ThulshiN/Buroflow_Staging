@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+	        xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	        xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+	        elementFormDefault="qualified">
+
+	<xsd:include schemaLocation="NBNDiagnosticTestDetail.xsd" />
+	<xsd:include schemaLocation="NBNLineStateTestResultDetail.xsd" />
+    <xsd:include schemaLocation="NbnDpuStatusResultDetail.xsd" />
+    <xsd:include schemaLocation="NbnDpuPortStatusResultDetail.xsd" />
+    <xsd:include schemaLocation="NbnNcdUniDStatusResultDetail.xsd" />
+	<xsd:include schemaLocation="NbnNtdStatusTestResultDetail.xsd" />
+	<xsd:include schemaLocation="NbnUniDStatusTestResultDetail.xsd" />
+	<xsd:include schemaLocation="NbnUniVStatusTestResultDetail.xsd" />
+	<xsd:include schemaLocation="NbnLineQualityDiagnosticTestResultDetail.xsd" />
+	<xsd:include schemaLocation="NbnSingleEndLineTestResultDetail.xsd" />
+	<xsd:include schemaLocation="NbnMetallicLineTestResultDetail.xsd" />
+	<xsd:include schemaLocation="NbnPerformanceTestResultDetail.xsd" />
+
+    <xsd:element name="PerformNBNServiceAssuranceResponse" type="wsg:PerformNBNServiceAssuranceResponse" />
+
+    <xsd:complexType name="PerformNBNServiceAssuranceResponse">
+        <xsd:sequence>
+            <xsd:element name="nbnDiagnosticTestDetail" type="wsg:NBNDiagnosticTestDetail" />
+             <xsd:choice>
+                <xsd:element name="lineStateTestResultDetail" type="wsg:NBNLineStateTestResultDetail" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation>Snapshot of the current state of the DSLAM port. Displays characteristics including line rates, SNRs (Signal to Noise Ratio), CPE type.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+                <xsd:element name="dpuStatusResultDetail" type="wsg:NbnDpuStatusResultDetail" />
+                <xsd:element name="dpuPortStatusResultDetail" type="wsg:NbnDpuPortStatusResultDetail" />
+                <xsd:element name="ncdUniDStatusResultDetail" type="wsg:NbnNcdUniDStatusResultDetail" />
+                <xsd:element name="ntdStatusTestResultDetail" type="wsg:NbnNtdStatusTestResultDetail" />
+                <xsd:element name="uniDStatusTestResultDetail" type="wsg:NbnUniDStatusTestResultDetail" />
+                <xsd:element name="uniVStatusTestResultDetail" type="wsg:NbnUniVStatusTestResultDetail" />
+                <xsd:element name="lineQualityDiagnosticTestResultDetail" type="wsg:NbnLineQualityDiagnosticTestResultDetail" />
+                <xsd:element name="singleEndLineTestResultDetail" type="wsg:NbnSingleEndLineTestResultDetail" />
+                <xsd:element name="metallicLineTestResultDetail" type="wsg:NbnMetallicLineTestResultDetail" />
+                <xsd:element name="performanceTestResultDetail" type="wsg:NbnPerformanceTestResultDetail" />
+            </xsd:choice>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

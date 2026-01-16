@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+	
+	<xsd:include schemaLocation="AVCPerformanceDetailsList.xsd"/>
+	<xsd:include schemaLocation="NameValuePairList.xsd"/>
+	
+    <xsd:complexType name="NbnLineQualityDiagnosticTestResultDetail">
+        <xsd:sequence>
+        	<xsd:element name="avcPerformanceDetails" type="wsg:AVCPerformanceDetailsList" minOccurs="0" />
+            <xsd:element name="avcServiceStateHistory" type="wsg:NameValuePairList" minOccurs="0" />
+            <xsd:element name="copperPairDetails" type="wsg:NbnCopperPairDetails" minOccurs="0" />
+            <xsd:element name="cpeDetails" type="wsg:NbnCpeDetails" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="NbnCopperPairDetails">
+        <xsd:sequence>
+            <xsd:element name="details" type="wsg:NameValuePairList" minOccurs="0" />
+            <xsd:element name="performance" type="wsg:NameValuePairList" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="NbnCpeDetails">
+        <xsd:sequence>
+            <xsd:element name="name" type="xsd:string" minOccurs="0" />
+            <xsd:element name="details" type="wsg:NameValuePairList" minOccurs="0" />
+            <xsd:element name="resourceStateHistory" type="wsg:NameValuePairList" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+</xsd:schema>

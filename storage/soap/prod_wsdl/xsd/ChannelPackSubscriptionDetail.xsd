@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/ChannelPackName.xsd"/>
+
+    <xsd:complexType name="ChannelPackSubscriptionDetail">
+        <xsd:sequence>
+			<xsd:element name="channelPackName" type="wsg:ChannelPackName" />
+            <xsd:element name="subscriptionUuid" type="xsd:string" minOccurs="0">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">FetchTV allocated unique ID for the channel pack subscription. Returned in a service enquiry response.</xsd:documentation>
+                    </xsd:annotation>
+            </xsd:element>
+			<xsd:element name="startDate" type="xsd:dateTime" minOccurs="0">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">Start date of the channel pack subscription. Returned in a service enquiry response.</xsd:documentation>
+                    </xsd:annotation>
+			</xsd:element>
+			<xsd:element name="endDate" type="xsd:dateTime" minOccurs="0">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">End date of the channel pack subscription. Returned in a service enquiry response.</xsd:documentation>
+                    </xsd:annotation>
+			</xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

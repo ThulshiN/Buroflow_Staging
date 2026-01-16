@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/AustralianTelephoneNumber.xsd" />
+    <xsd:include schemaLocation="elements/MobileTelephoneNumber.xsd" />
+    <xsd:include schemaLocation="IndividualContact.xsd" />
+
+    <xsd:complexType name="IPNDCustomerContact">
+        <xsd:sequence>
+            <xsd:element name="firstName" type="wsg:FirstName" minOccurs="0" />
+            <xsd:element name="lastName" type="wsg:LastName" />
+            <xsd:choice>
+	            <xsd:element name="phone" type="wsg:AustralianTelephoneNumber" />
+            	<xsd:element name="mobile" type="wsg:MobileTelephoneNumber" />
+            </xsd:choice>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+	
+	<xsd:include schemaLocation="NameValuePairList.xsd"/>
+	
+    <xsd:complexType name="NbnSingleEndLineTestResultDetail">
+        <xsd:sequence>
+        	<xsd:element name="estimatesLoopDetails" type="wsg:NbnEstimatesLoopDetailsList" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="NbnEstimatesLoopDetailsList">
+    	<xsd:sequence>
+    		<xsd:element name="estimatesLoopDetailsList" type="wsg:NbnEstimatesLoopDetails" minOccurs="1" maxOccurs="unbounded"/>
+      	</xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="NbnEstimatesLoopDetails">
+        <xsd:sequence>
+            <xsd:element name="lineLength" type="xsd:string" minOccurs="0" />
+            <xsd:element name="lineLengthAccuracy" type="xsd:string" minOccurs="0" />
+            <xsd:element name="terminationType" type="xsd:string" minOccurs="0" />
+            <xsd:element name="bridgeTapDetails" type="wsg:NameValuePairList" minOccurs="0" />
+            <xsd:element name="performanceDetails" type="wsg:NbnEstimatesLoopPerformance" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="NbnEstimatesLoopPerformance">
+        <xsd:sequence>
+            <xsd:element name="performanceDetails" type="wsg:NameValuePairList" minOccurs="0" />
+            <xsd:element name="performanceCapacity" type="wsg:NbnPerformanceCapacityDetailsList" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="NbnPerformanceCapacityDetailsList">
+    	<xsd:sequence>
+    		<xsd:element name="avcPerformanceCapacityDetailsList" type="wsg:NbnPerformanceCapacityDetails" minOccurs="1" maxOccurs="unbounded"/>
+      	</xsd:sequence>
+    </xsd:complexType>
+
+	<xsd:complexType name="NbnPerformanceCapacityDetails">
+        <xsd:sequence>
+            <xsd:element name="name" type="xsd:string" />
+            <xsd:element name="upSpeed" type="xsd:string" />
+            <xsd:element name="upSpeedAccuracy" type="xsd:string" />
+            <xsd:element name="downSpeed" type="xsd:string" />
+            <xsd:element name="downSpeedAccuracy" type="xsd:string" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+</xsd:schema>

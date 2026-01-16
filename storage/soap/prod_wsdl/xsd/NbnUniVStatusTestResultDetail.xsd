@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:complexType name="NbnUniVStatusTestResultDetail">
+        <xsd:sequence>
+            <xsd:element name="cvcLogicalId" type="xsd:string" minOccurs="0" />
+            <xsd:element name="portNumber" type="xsd:int" />
+            <xsd:element name="operationalState" type="xsd:string" />
+            <xsd:element name="currentState" type="xsd:string" />
+            <xsd:element name="dhcpSessionDetail" type="wsg:NbnUniVDhcpSessionDetail" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+    <xsd:complexType name="NbnUniVDhcpSessionDetail">
+        <xsd:sequence>
+            <xsd:element name="ipAddress" type="xsd:string" />
+            <xsd:element name="leaseTimeInSeconds" type="xsd:string" minOccurs="0" />
+            <xsd:element name="remainingLeaseTimeInSeconds" type="xsd:string" minOccurs="0" />
+        </xsd:sequence>
+    </xsd:complexType>
+    
+</xsd:schema>

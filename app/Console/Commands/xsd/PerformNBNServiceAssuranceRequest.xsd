@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+	        xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	        xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+	        elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/ConversationID.xsd" />
+    <xsd:include schemaLocation="elements/ForceMeasurement.xsd" />
+    <xsd:include schemaLocation="elements/NBNServiceAssuranceActions.xsd" />
+    <xsd:include schemaLocation="elements/NBNServiceAssuranceMode.xsd" />
+    <xsd:include schemaLocation="elements/NBNServiceAssuranceResynchroniseType.xsd" />
+    <xsd:include schemaLocation="elements/NBNServiceAssuranceTrafficClass.xsd" />
+    <xsd:include schemaLocation="elements/PacketSize.xsd" />
+    <xsd:include schemaLocation="elements/ServiceID.xsd" />
+
+    <xsd:element name="PerformNBNServiceAssuranceRequest" type="wsg:PerformNBNServiceAssuranceRequest" />
+
+    <xsd:complexType name="PerformNBNServiceAssuranceRequest">
+        <xsd:sequence>
+            <xsd:element name="action" type="wsg:NBNServiceAssuranceActions"/>
+             <xsd:choice>
+            	<xsd:element name="accessServiceID" type="wsg:ServiceID" >
+            	  	<xsd:annotation>
+                        <xsd:documentation xml:lang="en">An AAPT assigned unique identifier for each service order.</xsd:documentation>
+                    </xsd:annotation>
+                </xsd:element>
+            	<xsd:element name="conversationID" type="wsg:ConversationID" >
+	            	<xsd:annotation>
+	                        <xsd:documentation xml:lang="en">A unique id returned by NBN which can be used for polling response.</xsd:documentation>
+	                </xsd:annotation>
+                </xsd:element>
+            </xsd:choice>
+            <xsd:element name="packetSize" type="wsg:PacketSize" minOccurs="0" >
+	            <xsd:annotation>
+					<xsd:documentation>Minimum value (bytes): 64, Default value (bytes): 1500, Maximum value (bytes): 1500 </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+            <xsd:element name="forceMeasurement" type="wsg:ForceMeasurement" fixed="true" minOccurs="0" >
+            	<xsd:annotation>
+            		<xsd:documentation>Forces the testing platform to provide detailed measurements on the associated Copper Loop</xsd:documentation>
+            	</xsd:annotation>
+            </xsd:element>
+            <xsd:element name="mode" type="wsg:NBNServiceAssuranceMode" minOccurs="0" >
+            	<xsd:annotation>
+            		<xsd:documentation>Deny: indicates the test will not progress if there is a call in progress. Force: indicates the test will run even if there is a call in progress, resulting in the call being dropped.</xsd:documentation>
+            	</xsd:annotation>
+            </xsd:element>
+            <xsd:element name="resynchroniseType" type="wsg:NBNServiceAssuranceResynchroniseType" minOccurs="0" >
+            	<xsd:annotation>
+            		<xsd:documentation>NO_INIT: No HLOG and QLN graph will be generated. NORMAL_INIT: Normal Initialization will collect the HLOG and QLN. ROBUST_INIT: Robust Initialization will collect the HLOG and QLN and provide a longer initialization time with less strict parameters.</xsd:documentation>
+            	</xsd:annotation>
+            </xsd:element>
+            <xsd:element name="monitoringDuration" type="xsd:int" minOccurs="0" >
+            	<xsd:annotation>
+            		<xsd:documentation>Monitoring duration in minutes. Default 6 mins.</xsd:documentation>
+            	</xsd:annotation>
+            </xsd:element>
+            <xsd:element name="trafficClass" type="wsg:NBNServiceAssuranceTrafficClass" minOccurs="0" >
+            	<xsd:annotation>
+            		<xsd:documentation>Traffic class on which to perform test</xsd:documentation>
+            	</xsd:annotation>
+            </xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+    
+</xsd:schema>

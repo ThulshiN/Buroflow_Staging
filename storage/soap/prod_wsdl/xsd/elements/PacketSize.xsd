@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+			xmlns="http://www.w3.org/2001/XMLSchema"
+			xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <xsd:simpleType name="PacketSize">
+        <xsd:restriction base="xsd:nonNegativeInteger" >
+        	<xsd:minInclusive value="64" />
+        	<xsd:maxInclusive value="1500"/>
+       </xsd:restriction>
+    </xsd:simpleType>
+</xsd:schema>

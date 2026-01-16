@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema targetNamespace="http://www.aapt.com.au/FrontierLink/xsd"
+            xmlns="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:wsg="http://www.aapt.com.au/FrontierLink/xsd"
+            elementFormDefault="qualified">
+
+    <xsd:include schemaLocation="elements/Postcode.xsd"/>
+    <xsd:include schemaLocation="elements/PrimaryMemberName.xsd"/>
+    <xsd:include schemaLocation="elements/PrimaryMemberRating.xsd"/>
+    <xsd:include schemaLocation="elements/PrimaryMemberPin.xsd"/>
+    <xsd:include schemaLocation="elements/State.xsd"/>
+
+    <xsd:complexType name="PrimaryMemberDetails">
+        <xsd:sequence>
+            <xsd:element name="primaryMemberName" type="wsg:PrimaryMemberName" minOccurs="0"/>
+            <xsd:element name="primaryMemberRating" type="wsg:PrimaryMemberRating" minOccurs="0"/>
+            <xsd:element name="primaryMemberPin" type="wsg:PrimaryMemberPin" minOccurs="0"/>
+            <xsd:element name="postcode" type="wsg:Postcode"/>
+            <xsd:element name="state" type="wsg:State"/>
+            <xsd:element name="primaryMemberUuid" type="xsd:string" minOccurs="0">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">FetchTV allocated unique ID for the primary member. Returned in a service enquiry response.</xsd:documentation>
+                    </xsd:annotation>
+            </xsd:element>
+        </xsd:sequence>
+    </xsd:complexType>
+</xsd:schema>
