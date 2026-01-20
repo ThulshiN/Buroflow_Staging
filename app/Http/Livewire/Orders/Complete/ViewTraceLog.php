@@ -31,7 +31,7 @@ class ViewTraceLog extends Component implements HasTable
     {
         if (tenant()) {
             $this->tenant_id = tenant()->id;
-            tenancy()->initialize($this->tenant_id);
+            tenancy()->initialize('admin2');
         }
 
         $this->order = $order;

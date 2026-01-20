@@ -11,6 +11,8 @@ use App\Models\NBNReseller;
 use App\Models\NBNSpeeds;
 use Filament\Notifications\Notification;
 use App\Models\Tenant;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Auth;
 
 class ResellerConfig extends Component
 {
@@ -23,6 +25,8 @@ class ResellerConfig extends Component
 
     public $aaptSpeedIds = [];
     public $superloopSpeedIds = [];
+    public $lastUpdatedBy = '';
+    public $lastUpdatedAt = '';
 
     public $defaultSpeeds = [];
 
@@ -100,7 +104,9 @@ class ResellerConfig extends Component
 
             $this->aaptSpeedIds = is_array($config->aapt_speeds) ? $config->aapt_speeds : (array) json_decode($config->aapt_speeds ?? '[]', true);
             $this->superloopSpeedIds = is_array($config->superloop_speeds) ? $config->superloop_speeds : (array) json_decode($config->superloop_speeds ?? '[]', true);
-
+            $this->lastUpdatedBy = $config->user ?? '';
+    		$this->lastUpdatedAt = $config->updated_at ?? '';
+        
             if ($this->isDefault) {
                 $this->loadDefaultSpeeds();
             }
@@ -244,6 +250,51 @@ class ResellerConfig extends Component
                 ->persistent()
                 ->send();
         }
+    }
+
+    public function reqLogs()
+    {
+        try{
+            $user = Auth::user()->name;
+            $userEmail = Auth::user()->email;
+            $resellerName = Reseller::where('reseller_id', $this->selectedReseller)->value('reseller_name');
+            $toEmail = ['thulshi.karunawansha@bitzify.com','waranga.perera@bitzify.com'];
+            $subject = 'Requesting Reseller Configuration Logs';
+            // Email message
+            $message = "
+            Hi Team,
+
+            Requesting Logs for Last Update
+
+            Reseller: {$resellerName}
+            Last Updated By: {$this->lastUpdatedBy}
+            Last Updated At: {$this->lastUpdatedAt}
+
+            Please provide the logs for this update.
+
+            Best regards,
+            {$user}
+            {$userEmail}
+            ";
+
+            Mail::raw($message, function ($mail) use ($toEmail, $subject) {
+                $mail->to($toEmail)
+                        ->subject($subject);
+            });
+
+            Notification::make()
+                    ->title('Request Logs email sent!')
+                    ->success()
+                    ->persistent()
+                    ->send();
+        } catch (\Exception $e) {
+            Notification::make()
+                ->title('Error sending email request.')
+                ->danger()
+                ->persistent()
+                ->send();
+        }        
+
     }
 
     public function render()

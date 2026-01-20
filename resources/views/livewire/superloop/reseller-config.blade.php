@@ -88,13 +88,33 @@
                 </tbody>
             </table>
         @endif
+        @if (!empty($lastUpdatedBy) && !empty($lastUpdatedAt))
+            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded mt-4 mx-6">
+                <strong>Important Notice:</strong>
+                This configuration was last updated by {{ $lastUpdatedBy }} on {{ $lastUpdatedAt }}.
+            </div>
 
-        <x-filament::button
-            type="button"
-            color="primary"
-            wire:click="saveChanges"
-        >
-            Save Configuration
-        </x-filament::button>
+            <div class="flex gap-4 mt-6 mx-6">
+                <!-- Show Request Logs button only if updated -->
+                <x-filament::button
+                    type="button"
+                    color="secondary"
+                    wire:click="reqLogs"
+                >
+                    Request Logs
+                </x-filament::button>
+            </div>
+        @endif
+
+        <div class="flex gap-4 mt-6 mx-6">
+            <!-- Save Configuration is always visible -->
+            <x-filament::button
+                type="button"
+                color="primary"
+                wire:click="saveChanges"
+            >
+                Save Configuration
+            </x-filament::button>
+        </div>
     @endif
 </div>
