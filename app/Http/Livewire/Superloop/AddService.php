@@ -1017,7 +1017,7 @@ class AddService extends Component implements HasForms
     			->persistent()
     			->send();
 
-			return redirect()->route('superloop.nbn-services');
+            return redirect()->route('qntrlservices.show', $responseBody['id']);
 
 
         } elseif (($data['service_provider'] ?? null) === 'aapt') {
@@ -1232,7 +1232,7 @@ class AddService extends Component implements HasForms
     			->persistent()
     			->send();
 
-			return redirect()->route('superloop.nbn-services');
+            return redirect()->route('qntrlservices.show', $responseBody['id']);
         }
     }
 

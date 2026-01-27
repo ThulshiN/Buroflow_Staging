@@ -34,6 +34,9 @@ use App\Http\Livewire\Superloop\ListOrders;
 use App\Http\Livewire\Superloop\ListNbnServices;
 use App\Http\Livewire\Superloop\AddService;
 use App\Http\Livewire\Superloop\UpdateService;
+use App\Http\Livewire\Superloop\ServiceDetails;
+use App\Http\Livewire\Superloop\OrderDetails;
+use App\Http\Livewire\Superloop\RadiusIPList;
 
 // use App\Http\Controllers\TraceLogsController;
 
@@ -262,6 +265,15 @@ Route::middleware([
 
 	Route::get('/nbn/nbn-service/update/{card}', UpdateService::class)
 	->name('superloop.update-nbn-service');
+
+	Route::get('/nbn/nbn-service/show/{card}', ServiceDetails::class)
+	->name('superloop.show-nbn-service');
+	
+	Route::get('/nbn/orders/show/{card}', OrderDetails::class)
+    	->name('superloop.show-nbn-order');
+	
+	Route::get('/nbn/radius-ip-list', RadiusIPList::class)
+    	->name('radius.ip');
 
    Route::get('/unit-types', function () {
         return view('mobileplans.unit_types');
