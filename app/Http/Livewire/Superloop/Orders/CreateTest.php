@@ -333,17 +333,26 @@ class CreateTest extends Component implements HasForms
                 Wizard\Step::make('Order Details')
                     ->icon('heroicon-o-clipboard')
                     ->schema([
-                        Placeholder::make('nbnTransfer')
-                            ->label(new HtmlString('&nbsp;'))
-                            ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:red">NBN Transfers</h1>'))
-                            ->columnSpan(2),
+                        // Placeholder::make('nbnTransfer')
+                        //     ->label(new HtmlString('&nbsp;'))
+                        //     ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:red">NBN Transfers</h1>'))
+                        //     ->columnSpan(2),
                         // Choose between NBN Transfers or New Orders
-                        Toggle::make('ordersType')
-                        ->label(new HtmlString('&nbsp;'))
-                        ->inline(false)
-                        ->onColor('success')
-                        ->offColor('danger')
-                        ->reactive()
+                    	Select::make('ordersType')
+     						->label(new HtmlString('<strong>Order Type</strong>'))
+    						->options([
+        						'1' => 'New Order',
+        						'0' => 'Transfer Order',
+    						])
+    						->default('0')
+    						->required()
+    						->reactive()
+							->inlineLabel()
+							->extraAttributes([
+        						'style' => 'font-size: 14px;'
+    						])
+							// Cast  when sending data to backend
+    					->dehydrateStateUsing(fn ($state) => (bool) $state)
                         ->afterStateUpdated(function ($state, callable $set, $get) {
                             // Check if selected_radius_ip is null and set it if needed ny reserving that ip
                             if($this->selected_radius_ip == null)
@@ -351,13 +360,13 @@ class CreateTest extends Component implements HasForms
                                 $this->selected_radius_ip = $this->radiusIP($get('service_type'));
                             }
 
-                            $this->ordersType = $state;
+                            $this->ordersType = $state ==='1';
                             // Reset the 'infrastructureId' and 'portId' when toggle state changes
                             $set('infrastructureId', null);
                             $set('portId', null);
 
                             // Show or hide radius details based on ordersType state
-                            $set('show_radius', true); // Assuming you want to hide this toggle when ordersType is true
+                            $set('show_radius',true); // Assuming you want to hide this toggle when ordersType is true
                             $set('rad_user', true ? $this->buroflowReference : null);
                             $set('customfield_dropdown3', true ? '31914000000046146': null);
                             $set('rad_pass', true ? $this->radius_password : null);
@@ -368,11 +377,11 @@ class CreateTest extends Component implements HasForms
                             // Trigger the loading of filtered options for 'infrastructureId'
                             $this->loadFilteredOptions();
                         })
-                        ->columnSpan(1),
-                        Placeholder::make('nbnNewOrders')
-                            ->label(new HtmlString('&nbsp;'))
-                            ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:green">New Orders</h1>'))
-                            ->columnSpan(3),
+                        ->columnSpan(4),
+                        // Placeholder::make('nbnNewOrders')
+                        //     ->label(new HtmlString('&nbsp;'))
+                        //     ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:green">New Orders</h1>'))
+                        //     ->columnSpan(3),
                         Placeholder::make('typeOrder')
                             ->hidden(fn () => $this->ordersType)
                             ->label('')
@@ -503,6 +512,7 @@ class CreateTest extends Component implements HasForms
                                 // data_get($this->sq->raw, 'infrastructures.*.infrastructureId')
                                 $this->getNewCPI()
                             )
+                    		->required(fn () => count($this->getNewCPI()) > 0)
                             ->reactive()
                             ->AfterStateUpdated(function ($state, callable $set) {
 								$this->populateInstallationOptions($state, $set);
@@ -1301,7 +1311,15 @@ class CreateTest extends Component implements HasForms
             $this->radiusIP_data->save();
         }
     
-        return $this->radiusIP_data;
+        if(!empty($this->radiusIP_data)){
+        	return $this->radiusIP_data;
+        }else{
+            \Filament\Notifications\Notification::make()
+            	->warning()
+                ->title('IP addresses are exhausted')
+                ->body('No available IP addresses for the selected service type.')
+                ->send();
+        }
     }
 
     protected function getPorts()
@@ -1388,8 +1406,8 @@ class CreateTest extends Component implements HasForms
         	$options['order_additional_cpi'] = 'Order Additional NTD/CPI';
         	$this->additionalCpiFee = $fee;
     	}
-        if (empty($infrastructures) && !empty($infraInstallOptions)) {
-        	$options['order_new_NTD'] = 'Order New NTD/CPI';
+    	if (empty($infrastructures) && !empty($infraInstallOptions)) {
+    	$options['order_new_NTD'] = 'Order New NTD/CPI';
     	}
         return $options;
     }

@@ -224,6 +224,10 @@ class Kernel extends ConsoleKernel
     	$schedule->command('orders:complete amdinnovations')
         ->everyTenMinutes();   
     	$schedule->command('orders:complete ozitc')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete enabla')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete digibean')
         ->everyTenMinutes();
     
     
@@ -403,6 +407,10 @@ class Kernel extends ConsoleKernel
             ->everyFifteenMinutes();
     	$schedule->command('services:completeactions ozitc')
             ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions enabla')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions digibean')
+            ->everyFifteenMinutes();
     
     
        $schedule->command('assign:selcommservices admin2')
@@ -542,6 +550,8 @@ class Kernel extends ConsoleKernel
     	 $schedule->command('service:terminate siptel')->dailyAt('23:55');
     	 $schedule->command('service:terminate amdinnovations')->dailyAt('23:55');
     	 $schedule->command('service:terminate ozitc')->dailyAt('23:55');
+    	 $schedule->command('service:terminate enabla')->dailyAt('23:55');
+    	 $schedule->command('service:terminate digibean')->dailyAt('23:55');
     
          $schedule->command('mobileService:completePendingMobileServiceJobs admin2')
                   ->everyFiveMinutes();
@@ -719,6 +729,10 @@ class Kernel extends ConsoleKernel
                  ->everyTenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs ozitc')
                  ->everyTenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs enabla')
+                 ->everyTenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs digibean')
+                 ->everyTenMinutes();
     
     	
     
@@ -807,6 +821,8 @@ class Kernel extends ConsoleKernel
     	$schedule->command('send:esim-emails siptel')->everyMinute();
     	$schedule->command('send:esim-emails amdinnovations')->everyMinute();
     	$schedule->command('send:esim-emails ozitc')->everyMinute();
+    	$schedule->command('send:esim-emails enabla')->everyMinute();
+    	$schedule->command('send:esim-emails digibean')->everyMinute();
     }
 
     /**

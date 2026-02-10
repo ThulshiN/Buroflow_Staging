@@ -54,6 +54,7 @@ class ServiceDetails extends Component implements HasForms
 	public $product_id, $subsequent_installation_fee, $new_development_fee;
 	public $technician_fee, $ntd_installation_fee;
 	public $serviceLog;
+	public $serviceLogList =[];
 
     public array $data = [];
 
@@ -66,7 +67,7 @@ class ServiceDetails extends Component implements HasForms
                 ->danger()
                 ->send();
 
-            return redirect()->route('superloop.service-details');
+            return redirect()->route('superloop.nbn-services');
         }
 
         try {
@@ -92,14 +93,13 @@ class ServiceDetails extends Component implements HasForms
                 throw new \Exception('Zoho API request failed: ' . $response->status());
             }
         } catch (\Throwable $e) {
-        dd($e);
             Notification::make()
                 ->title('API Error')
                 ->body('Failed to fetch card details: ' . $e->getMessage())
                 ->danger()
                 ->send();
 
-            return redirect()->route('superloop.service-details');
+            return redirect()->route('superloop.nbn-services');
         }
 
         $this->card_id = $card;
@@ -198,6 +198,7 @@ class ServiceDetails extends Component implements HasForms
     	
     		if (!empty($card['customfield_shorttext35'])) {
             	$this->serviceLog = NBNServiceActionLog::on('mysql')->where('service_id',  $card['customfield_shorttext35'])->latest()->first();
+				$this->serviceLogList = NBNServiceActionLog::on('mysql')->where('service_id', $card['customfield_shorttext35'])->get()->toArray();
 			}
         // COMMON 
         $this->reference = $card['customfield_shorttext22'] ?? '';
@@ -242,15 +243,13 @@ class ServiceDetails extends Component implements HasForms
             $this->log_action = $this->serviceLog->action ?? '';
         }
 
-        // SUPERLOOP
-        if ($this->isSuperloop()) {
+
             $this->download_speed = $card['customfield_shorttext128'] ?? '';
             $this->upload_speed = $card['customfield_shorttext124'] ?? '';
             $this->traffic_class = $card['customfield_shorttext107'] ?? '';
             $this->nbn_poi = $card['customfield_shorttext120'] ?? '';
             $this->region = $card['customfield_shorttext123'] ?? '';
-            $this->service_restoration_sla = $card['customfield_dropdown21'] == 31914000001903312 ? 'Enhanced - 12' :
-                                             ($card['customfield_dropdown21'] == 31914000001903310 ? 'Standard' : '');
+            $this->service_restoration_sla = [31914000001903312 => 'Enhanced - 12', 31914000001903310 => 'Standard'][$card['customfield_dropdown21'] ?? null] ?? '';
             $this->cvc_inclusion = $card['customfield_shorttext119'] ?? '';
             $this->slan = $card['customfield_shorttext106'] ?? '';
             $this->clan = $card['customfield_shorttext114'] ?? '';
@@ -260,13 +259,10 @@ class ServiceDetails extends Component implements HasForms
         	$this->new_development_fee = $card['customfield_decimal2'] ?? false; // Superloop
         	$this->technician_fee = $card['customfield_shorttext172'] ?? false; // Superloop
         	$this->ntd_installation_fee = $card['customfield_shorttext173'] ?? ''; // Superloop
-        }
 
-        // AAPT
-        if ($this->isAapt()) {
-            $this->username = str_contains(strtoupper((string)$this->service_type), 'PPPOE') ? $card['customfield_shorttext47'] ?? '' : '';
-            $this->password = str_contains(strtoupper((string)$this->service_type), 'PPPOE') ? $card['customfield_shorttext49'] ?? '' : '';
-        }
+            $this->username = !str_contains(strtoupper((string)$this->service_type), 'IPOE') ? $card['customfield_shorttext47'] ?? '' : '';
+            $this->password = !str_contains(strtoupper((string)$this->service_type), 'IPOE') ? $card['customfield_shorttext49'] ?? '' : '';
+        
     	
     	$this->manuallyUpdated = $card['customfield_shorttext175'] ?? '';
     	$this->getStatus($card);
@@ -407,8 +403,8 @@ class ServiceDetails extends Component implements HasForms
                     Grid::make(3)->schema([
                         TextInput::make('reference')->disabled(),
                         TextInput::make('reseller')->disabled(),
-                        TextInput::make('site_name')->disabled(),
-                        TextInput::make('loc_id')->disabled(),
+                        TextInput::make('site_name')->label('Site Name')->disabled(),
+                        TextInput::make('loc_id')->label('LOC ID')->disabled(),
                     ]),
                 ])
                 ->columns(3),
@@ -417,11 +413,11 @@ class ServiceDetails extends Component implements HasForms
             Section::make('Order Details')
                 ->schema([
                     Grid::make(3)->schema([
-                        TextInput::make('order_id')->disabled(),
-                        TextInput::make('order_type')->disabled(),
-                        TextInput::make('service_id')->disabled(),
-                        TextInput::make('qntrl_card_no')->label('Qntrl Card')->disabled(),
-                        TextInput::make('qntrl_card')->disabled(),
+                        TextInput::make('order_id')->label('Order ID')->disabled(),
+                        TextInput::make('order_type')->label('Order Type')->disabled(),
+                        TextInput::make('service_id')->label('Service ID')->disabled(),
+                        TextInput::make('qntrl_card_no')->label('Qntrl Card No')->disabled(),
+                        TextInput::make('qntrl_card')->label('Qntrl Card')->disabled(),
                     ]),
                 ])
                 ->columns(3),
@@ -430,29 +426,29 @@ class ServiceDetails extends Component implements HasForms
             Section::make('Service Details')
                 ->schema([
                     Grid::make(3)->schema([
-                        TextInput::make('service_type')->disabled(),
-                        TextInput::make('service_activation_date')->disabled(),
+                        TextInput::make('service_type')->label('Service Type')->disabled(),
+                        TextInput::make('service_activation_date')->label('Service Activation Date')->disabled(),
                         TextInput::make('plan')->disabled(),
-                        TextInput::make('aggregation_method')->disabled(),
-                        TextInput::make('new_avc_id')->disabled(),
-                        TextInput::make('old_avc_id')->disabled(),
-                        TextInput::make('product_id')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('download_speed')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('upload_speed')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('traffic_class')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('nbn_poi')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('aggregation_method')->label('Aggregation Method')->disabled(),
+                        TextInput::make('new_avc_id')->label('New AVC ID')->disabled(),
+                        TextInput::make('old_avc_id')->label('Old AVC ID')->disabled(),
+                        TextInput::make('product_id')->label('Product ID')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('download_speed')->label('Download Speed')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('upload_speed')->label('Upload Speed')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('traffic_class')->label('Traffic Class')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('nbn_poi')->label('NBN POI')->visible(fn () => $this->isSuperloop())->disabled(),
                         TextInput::make('region')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('service_restoration_sla')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('cvc_inclusion')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('port_id')->disabled(),
-                        TextInput::make('infrastructure_id')->disabled(),
-                        TextInput::make('slan')->visible(fn () => $this->isSuperloop() && str_contains(strtoupper($this->service_type), 'IPOE'))->disabled(),
-                        TextInput::make('clan')->visible(fn () => $this->isSuperloop() && str_contains(strtoupper($this->service_type), 'IPOE'))->disabled(),
-                        TextInput::make('technology_type')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('subsequent_installation_fee')->disabled()->visible(fn () =>$this->isSuperloop() && !is_null($this->subsequent_installation_fee) && $this->subsequent_installation_fee > 0),
-                        TextInput::make('new_development_fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->new_development_fee) && $this->new_development_fee > 0),
-                        TextInput::make('technician_fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->technician_fee) && $this->technician_fee > 0),
-                        TextInput::make('ntd_installation_fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->ntd_installation_fee) && $this->ntd_installation_fee > 0),
+                        TextInput::make('service_restoration_sla')->label('Service Restoration SLA')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('cvc_inclusion')->label('CVC Inclusion')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('port_id')->label('Port ID')->disabled(),
+                        TextInput::make('infrastructure_id')->label('Infrastructure ID')->disabled(),
+                        TextInput::make('slan')->label('SLAN')->visible(fn () => $this->isSuperloop() && str_contains(strtoupper($this->service_type), 'IPOE'))->disabled(),
+                        TextInput::make('clan')->label('CLAN')->visible(fn () => $this->isSuperloop() && str_contains(strtoupper($this->service_type), 'IPOE'))->disabled(),
+                        TextInput::make('technology_type')->label('Technology Type')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('subsequent_installation_fee')->label('Subsequent Installation Fee')->disabled()->visible(fn () =>$this->isSuperloop() && !is_null($this->subsequent_installation_fee) && $this->subsequent_installation_fee > 0),
+                        TextInput::make('new_development_fee')->disabled()->label('New Development Fee')->visible(fn () => $this->isSuperloop() && !is_null($this->new_development_fee) && $this->new_development_fee > 0),
+                        TextInput::make('technician_fee')->label('Technician Fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->technician_fee) && $this->technician_fee > 0),
+                        TextInput::make('ntd_installation_fee')->label('NTD Installation Fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->ntd_installation_fee) && $this->ntd_installation_fee > 0),
                     ]),
                 ])
                 ->columns(3),
@@ -461,9 +457,9 @@ class ServiceDetails extends Component implements HasForms
             Section::make('Radius Details')
                 ->schema([
                     Grid::make(3)->schema([
-                        TextInput::make('username')->disabled()->visible(fn () => str_contains(strtoupper($this->service_type), 'PPPOE')),
-                        TextInput::make('ip_address')->disabled(),            	
-                        TextInput::make('password')->disabled()->visible(fn () => str_contains(strtoupper($this->service_type), 'PPPOE')),
+                        TextInput::make('username')->disabled()->hidden(fn () => str_contains(strtoupper($this->service_type), 'IPOE')),
+                        TextInput::make('ip_address')->label('IP Address')->disabled(),            	
+                        TextInput::make('password')->disabled()->hidden(fn () => str_contains(strtoupper($this->service_type), 'IPOE')),
                     ]),
                 ])
                 ->columns(3),

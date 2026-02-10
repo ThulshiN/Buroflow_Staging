@@ -17,7 +17,16 @@ use Carbon\Carbon;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Placeholder;
 use Illuminate\Support\HtmlString;
-
+use App\Models\NBNOrderActionLogs;
+use Illuminate\Support\Facades\Auth;
+use Filament\Forms\Components\DateTimePicker;
+use DateTime;
+use App\Models\QntrlCard;
+use App\Models\SuperloopOrder;
+use Filament\Tables\Actions\ActionGroup;
+use App\Models\NbnOrder;
+use App\Models\AppointmentDetail;
+use App\Models\Radacct;
 class OrderDetails extends Component implements HasForms
 {
     use InteractsWithForms;
@@ -57,6 +66,8 @@ class OrderDetails extends Component implements HasForms
     public $password;
 	public $cardData = [];
     public array $data = [];
+	public $orderLogList =[];
+	public $liveStatus = 'UNKNOWN';
 
     public function mount($card)
     {
@@ -67,7 +78,7 @@ class OrderDetails extends Component implements HasForms
                 ->danger()
                 ->send();
 
-            return redirect()->route('superloop.service-details');
+            return redirect()->back();
         }
 
         try {
@@ -101,7 +112,7 @@ class OrderDetails extends Component implements HasForms
                 ->danger()
                 ->send();
 
-            return redirect()->route('superloop.service-details');
+            return redirect()->back();
         }
 
         $this->card_id = $card;
@@ -127,16 +138,18 @@ private function mapCardDetails(array $card)
 
     // Map status
     $statusMap = [
-        '31914000000046147' => 'Submitted',
-        '31914000000046148' => 'Awaiting Transfer',
-        '31914000000046149' => 'Transfer Completed',
-        '31914000010021054' => 'Awaiting Order Submission',
-        '31914000000046150' => 'Cancelled',
-        '31914000010021065' => 'Order Submitted',
-        '31914000000046151' => 'Error',
-        '31914000001903501' => 'Service Delivered',
-        '31914000000046152' => 'Closed',
-        '31914000009803403' => 'Terminated',
+                '31914000000046147' => 'Submitted',
+                '31914000000046148' => 'Awaiting Transfer',
+                '31914000000046149' => 'Transfer Completed',
+                '31914000001903501' => 'Service Delivered',
+                '31914000000046150' => 'Cancelled',
+                '31914000000046151' => 'Error',
+                '31914000000046152' => 'Closed',
+                '31914000008967953' => 'Appointment Booked',
+                '31914000008967954' => 'Awaiting Appointment',
+                '31914000010021065' => 'Order Submitted',
+                '31914000010021054' => 'Awaiting Order Submission',
+                '31914000009803403' => 'Terminated',
     ];
     $this->order_status = $statusMap[$card['customfield_dropdown4'] ?? ''] ?? '';
         
@@ -234,7 +247,6 @@ private function mapCardDetails(array $card)
     $this->plan = $this->carrier === 'AAPT' 
     		? ($card['customfield_dropdown6'] ?? '') 
     		: ($this->carrier === 'SUPERLOOP' ? ($card['customfield_shorttext104'] ?? '') : '');
-    // Latest event (SUPERLOOP only)
     if ($this->carrier === 'SUPERLOOP') {
 
         $events = SuperloopWebhook::on('mysql')
@@ -243,8 +255,7 @@ private function mapCardDetails(array $card)
             ->orderByDesc('created_at')
             ->get(['event_type', 'created_at']);
 
-        // Debug if needed
-        // dd($events->toArray());
+
 
         $this->superloop_event_logs = $events->map(function ($event) {
             return [
@@ -255,12 +266,10 @@ private function mapCardDetails(array $card)
     }
 
 
-    // Map remaining common fields
     $this->reference = $card['customfield_shorttext22'] ?? '';
     $this->qntrl_card_no = ($card['prefix'] ?? '') . '-' . ($card['no'] ?? '');
     $this->Order_stage = $card['stage_name'] ?? '';
 
-    // Format all date fields using Carbon
     $this->preffered_order_submission_date = $card['due_date_hours'] ?? $card['customfield_date25'] ?? null;
     $this->preffered_order_submission_date = $this->formatDate($this->preffered_order_submission_date);
 
@@ -299,25 +308,150 @@ private function mapCardDetails(array $card)
         : ($card['customfield_shorttext122'] ?? '');
     $this->username = str_contains(strtoupper($this->service_type), 'PPPOE') ? $card['customfield_shorttext47'] ?? '' : '';
     $this->password = str_contains(strtoupper($this->service_type), 'PPPOE') ? $card['customfield_shorttext49'] ?? '' : '';
+
+	$actionLogs = NBNOrderActionLogs::on('mysql')->where('buroflow_reference', $this->reference)->get();
+
+	$appointmentLogs = AppointmentDetail::on('mysql')->where('order_id', $this->order_id)->get();
+
+	$this->orderLogList = $actionLogs->merge($appointmentLogs)->sortBy('created_at')->values()->toArray();
+	
+	$this->getStatus($card);
 }
 
-/**
- * Format a date string, timestamp, or milliseconds into 'Y-m-d H:i:s'
- */
+    public function getStatus(array $card)
+    {
+        $carrier = $this->carrier;
+
+        if (($card['customfield_shorttext101'] ?? '') === 'IPOE') {
+            $statusData = $this->checkStatus($card['customfield_shorttext100'] ?? '');
+            $this->liveStatus = $statusData['status'] ?? 'UNKNOWN';
+            $this->connectionAge = $statusData['age'] ?? null;
+        } elseif (($card['customfield_shorttext101'] ?? '') === 'PPPOE' || strtoupper($carrier) === 'AAPT') {
+            $status = $this->checkStatusPPPOE($card['customfield_shorttext47'] ?? '');
+            $this->liveStatus = $status;
+            $this->connectionAge = null;
+        } else {
+            $this->liveStatus = 'UNKNOWN';
+            $this->connectionAge = null;
+        }
+    }
+
+    public function checkStatus(string $avc): array
+    {
+        if (!$avc) {
+            return [
+                'status' => 'OFFLINE',
+                'age' => null,
+                'connected_at' => null,
+            ];
+        }
+
+        $requestUrl = "https://gsmktipoe.buroserv.com.au/rest/ip/dhcp-server/lease?agent-circuit-id=" . urlencode($avc);
+
+        try {
+            $username = env('DHCP_API_USERNAME');
+            $password = env('DHCP_API_PASSWORD');
+
+            $response = Http::withBasicAuth($username, $password)
+                ->withHeaders(['Content-Type' => 'application/json'])
+                ->withOptions(['connect_timeout' => 10, 'timeout' => 30])
+                ->get($requestUrl);
+
+            if ($response->successful()) {
+                $data = $response->json();
+
+                if (!empty($data)) {
+                    $rawAge = $data[0]['age'] ?? null;
+                    $formattedAge = $rawAge ? $this->formatAge($rawAge) : 'Unknown';
+                    $connectedAt = $rawAge ? $this->calculateConnectedAt($rawAge) : null;
+
+                    return [
+                        'status' => 'ONLINE',
+                        'age' => $formattedAge,
+                        'connected_at' => $connectedAt,
+                    ];
+                } else {
+                    return [
+                        'status' => 'OFFLINE',
+                        'age' => null,
+                        'connected_at' => null,
+                    ];
+                }
+            }
+
+            return [
+                'status' => 'Error: HTTP ' . $response->status(),
+                'age' => null,
+                'connected_at' => null,
+            ];
+        } catch (\Exception $e) {
+            return [
+                'status' => 'Exception: ' . $e->getMessage(),
+                'age' => null,
+                'connected_at' => null,
+            ];
+        }
+    }
+
+    public function checkStatusPPPOE(string $username): string
+    {
+        if (!$username) return 'OFFLINE';
+
+        $online = Radacct::where('username', $username)
+            ->whereNull('acctstoptime')
+            ->exists();
+
+        return $online ? 'ONLINE' : 'OFFLINE';
+    }
+
+    private function formatAge(string $age): string
+    {
+        preg_match('/(?:(\d+)w)?(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/', $age, $matches);
+
+        $labels = ['week', 'day', 'hour', 'minute', 'second'];
+        $values = array_slice($matches, 1);
+        $parts = [];
+
+        foreach ($values as $i => $val) {
+            if (!empty($val)) {
+                $parts[] = $val . ' ' . $labels[$i] . ($val > 1 ? 's' : '');
+            }
+        }
+
+        return $parts ? implode(', ', $parts) : 'Unknown';
+    }
+
+    private function calculateConnectedAt(string $age): ?string
+    {
+        preg_match('/(?:(\d+)w)?(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/', $age, $matches);
+
+        $weeks = isset($matches[1]) ? (int)$matches[1] : 0;
+        $days = isset($matches[2]) ? (int)$matches[2] : 0;
+        $hours = isset($matches[3]) ? (int)$matches[3] : 0;
+        $minutes = isset($matches[4]) ? (int)$matches[4] : 0;
+        $seconds = isset($matches[5]) ? (int)$matches[5] : 0;
+
+        $connectedAt = Carbon::now()
+            ->subWeeks($weeks)
+            ->subDays($days)
+            ->subHours($hours)
+            ->subMinutes($minutes)
+            ->subSeconds($seconds);
+
+        return $connectedAt->format('Y-m-d H:i:s');
+    }
+
 private function formatDate($date)
 {
     if (!$date) return null;
 
     try {
-        // If numeric, treat as timestamp in seconds or milliseconds
         if (is_numeric($date)) {
             $date = strlen($date) > 10 
                 ? Carbon::createFromTimestampMs($date) 
                 : Carbon::createFromTimestamp($date);
         } 
-        // If string, try common formats
         elseif (is_string($date)) {
-            // Detect d/m/Y h:i A format (e.g., 15/02/2024 02:13 PM)
             if (preg_match('/\d{2}\/\d{2}\/\d{4}/', $date)) {
                 $date = Carbon::createFromFormat('d/m/Y h:i A', $date);
             } else {
@@ -325,7 +459,6 @@ private function formatDate($date)
             }
         }
     } catch (\Throwable $e) {
-        // Fallback: return null if parsing fails
         return null;
     }
 
@@ -341,12 +474,13 @@ protected function getFormSchema(): array
             //  ORDER SUMMARY 
             Section::make('Order Summary')
                 ->schema([
-                    Grid::make(3)->schema([                        
+                    Grid::make(3)->schema([
+                    	TextInput::make('liveStatus')->label('Live Status')->disabled()->extraAttributes(fn ($get) => ['class' => $get('liveStatus') === 'ONLINE'? 'text-green-600 font-semibold': 'text-red-600 font-semibold',]),
                         TextInput::make('loc_id')->label('Location ID')->disabled(),
                         TextInput::make('qntrl_card')->label('Qntrl Card')->disabled(),
                         TextInput::make('reference')->disabled(),
-                        TextInput::make('qntrl_card_no')->disabled(),
-                        TextInput::make('order_status')->disabled(),
+                        TextInput::make('qntrl_card_no')->label('Qntrl Card No')->disabled(),
+                        TextInput::make('order_status')->label('Order Status')->disabled(),
                         TextInput::make('Order_stage')->label('Order Stage')->disabled(),
                         TextInput::make('order_id')->label('Order ID')->disabled(),
                         TextInput::make('preffered_order_submission_date')->label('Preferred Order Submission Date')->disabled(),
@@ -397,54 +531,68 @@ protected function getFormSchema(): array
                 ->schema([
                     Grid::make(3)->schema([
                         TextInput::make('username')->disabled()->visible(fn () => str_contains(strtoupper($this->service_type), 'PPPOE')),
-                        TextInput::make('ip_address')->disabled(),            	
+                        TextInput::make('ip_address')->label('IP Address')->disabled(),            	
                         TextInput::make('password')->disabled()->visible(fn () => str_contains(strtoupper($this->service_type), 'PPPOE')),
                     ]),
                 ])
                 ->columns(3),
-            Section::make('Superloop Events')
+            Section::make('Superloop Events Timeline')
                 ->schema([
-                    Placeholder::make('superloop_timeline')
+                    Placeholder::make('')
                         ->content(fn () => new HtmlString($this->renderSuperloopTimeline()))
                         ->columnSpanFull(),
                 ])
-                ->visible(fn () => $this->carrier === 'SUPERLOOP')
-                ->collapsible(),
+                ->visible(fn () => $this->carrier === 'SUPERLOOP'),
         ];
     }
 
-    public function renderSuperloopTimeline(): string
+public function renderSuperloopTimeline(): string
 {
-    $events = collect($this->superloop_event_logs ?? [])
-        ->sortByDesc('created_at')
-        ->values();
+    $events = collect($this->superloop_event_logs)->sortByDesc('created_at')->values();
 
     if ($events->isEmpty()) {
-        return '<div class="text-gray-500">No events available</div>';
+        return '<div class="text-gray-500 text-center py-4">No Superloop events found</div>';
     }
 
-    $html = '<div class="space-y-4 font-mono text-sm">';
+    $html = '<div class="flex justify-center">
+                <div class="relative max-w-lg w-full space-y-6">'; 
 
-    foreach ($events as $index => $event) {
-        $isFirst = $index === 0;
+    foreach ($events as $i => $event) {
 
-        $dotColor = $isFirst ? 'bg-green-500' : 'bg-gray-400';
+        // Color mapping
+        $eventName = strtolower($event['event']);
+        $dotColor = 'bg-gray-400';
 
-        $html .= '
-        <div class="flex items-start space-x-3">
-            <div class="flex flex-col items-center">
-                <div class="w-3 h-3 rounded-full '.$dotColor.'"></div>
-                '.($index < $events->count() - 1 ? '<div class="w-px h-6 bg-gray-300"></div>' : '').'
+        if (str_contains($eventName, 'activated')) $dotColor = 'bg-green-500';
+        if (str_contains($eventName, 'provision')) $dotColor = 'bg-blue-500';
+        if (str_contains($eventName, 'submitted')) $dotColor = 'bg-purple-500';
+        if (str_contains($eventName, 'fail') || str_contains($eventName, 'error')) $dotColor = 'bg-red-500';
+
+        // Latest event highlight
+        if ($i === 0) {
+            $dotColor .= ' ring-4 ring-green-300 animate-pulse';
+        }
+
+        // Line connector below each dot (except last)
+        $line = $i < $events->count() - 1 
+            ? '<div class="w-px h-12 bg-gray-300"></div>' 
+            : '';
+
+        $html .= "
+        <div class='flex items-start space-x-4'>
+            <div class='flex flex-col items-center'>
+                <div class='w-4 h-4 rounded-full {$dotColor}'></div>
+                {$line}
             </div>
 
-            <div>
-                <div class="font-semibold">'.$event["event"].'</div>
-                <div class="text-xs text-gray-500">'.$event["created_at"].'</div>
+            <div class='bg-white dark:bg-gray-900 shadow rounded-xl px-4 py-3 w-full'> <!-- increased padding -->
+                <div class='font-semibold text-gray-800 dark:text-gray-200'>● {$event['event']}</div>
+                <div class='text-xs text-gray-500'>{$event['created_at']}</div>
             </div>
-        </div>';
+        </div>";
     }
 
-    $html .= '</div>';
+    $html .= '</div></div>';
 
     return $html;
 }
@@ -482,9 +630,175 @@ public function getFormState(): array
         'order_id' => $this->order_id,
         'username' => $this->username ?? '',
         'password' => $this->password ?? '',
+    	'liveStatus' => $this->liveStatus ?? '',
     ];
 }
 
+    public function cancelOrder()
+    {
+
+        try {
+            $token = ZohoOauth::on('mysql')->latest()->first();
+            if (!$token) {
+                throw new \Exception('Zoho token not found');
+            }
+
+            $accessToken = 'Zoho-oauthtoken ' . $token->access_token;
+            $cardId = $this->qntrl_card;
+
+            $formData = [
+                'customfield_dropdown4' => 31914000000046150,
+            ];
+
+            $response = Http::asForm()
+                ->withHeaders([
+                    'Authorization' => $accessToken,
+                ])
+                ->post("https://orchestly.zoho.com/blueprint/api/buroserv/job/{$cardId}", $formData);
+            
+            if ($response->successful()) {
+                NBNOrderActionLogs::on('mysql')->create([
+                    'buroflow_reference' => $this->reference,
+                    'order_id'           => $this->order_id,
+                    'service_type'       => $this->order_type,
+                    'action'             => 'Cancel Order',
+                    'triggered_user'     => Auth::user()->name,
+                    'tenant'             => tenant()?->id,
+                ]);
+
+                Notification::make()
+                ->title('Order cancelled successfully')
+                ->success()
+                ->send();
+            	return redirect()->route('superloop.show-nbn-order', $cardId);
+
+            }
+
+            if (!$response->successful()) {
+                throw new \Exception($response->body());
+            }                        
+
+        } catch (\Throwable $e) {
+            Notification::make()
+                ->title('Cancel failed')
+                ->body($e->getMessage())
+                ->danger()
+                ->send();
+        return redirect()->route('superloop.show-nbn-order', $cardId);
+
+        }
+    }
+
+    public function updatePreferredDate($cardId, $newDate)
+    {
+        if (!$newDate) {
+            Notification::make()
+                ->title('Due date required')
+                ->danger()
+                ->send();
+            return;
+        }
+
+        $carrier = strtolower($this->carrier);
+
+        try {
+            $token = ZohoOauth::on('mysql')->latest()->first();
+            if (!$token) {
+                throw new \Exception('Zoho token not found');
+            }
+
+            $accessToken = 'Zoho-oauthtoken ' . $token->access_token;
+
+            if ($carrier === 'aapt') {
+                $formData['duedate'] = (new \DateTime($newDate))->format('Y-m-d\TH:i:sO');
+
+                $response = Http::asForm()->withHeaders([
+                    'Authorization' => $accessToken
+                ])->post("https://orchestly.zoho.com/blueprint/api/buroserv/job/{$cardId}", $formData);
+
+                if (!$response->successful()) {
+                    throw new \Exception($response->body());
+                }
+
+                $updateStatus = $response->json();
+                $update_schedule = QntrlCard::where('qntrl_id', $updateStatus['id'] ?? null)->first();
+                $NbnOrder = NbnOrder::on('mysql')->where('card_id', $cardId)->first();
+
+                if ($update_schedule) {
+                    $update_schedule->scheduled_time = Carbon::parse($newDate);
+                    $update_schedule->user_id = Auth::id();
+                    $update_schedule->save();
+                }
+
+                if ($NbnOrder) {
+                    $NbnOrder->schedule_date = Carbon::parse($newDate);
+                    $NbnOrder->save();
+                }
+            
+                NBNOrderActionLogs::on('mysql')->create([
+                    'buroflow_reference' => $this->reference,
+                    'order_id'           => $this->order_id,
+                    'service_type'       => $this->order_type,
+                    'action'             => 'Due Date Updated',
+                    'triggered_user'     => Auth::user()->name,
+                    'tenant'             => tenant()?->id,
+                ]);
+            
+                Notification::make()
+                    ->title('Due date updated')
+                    ->success()
+                    ->send();
+            }
+            elseif ($carrier === 'superloop') {
+                $formData['customfield_date25'] = (new \DateTime($newDate))->format('Y-m-d\TH:i:sO');
+
+                $response = Http::asForm()->withHeaders([
+                    'Authorization' => $accessToken
+                ])->post("https://orchestly.zoho.com/blueprint/api/buroserv/job/{$cardId}", $formData);
+
+                if (!$response->successful()) {
+                    throw new \Exception('Zoho API failed: ' . $response->body());
+                }
+
+                $updateStatus = $response->json();
+                $scheduled_task = SuperloopOrder::on('mysql')->where('card_id', $cardId)->first();
+                $NbnOrder = NbnOrder::on('mysql')->where('card_id', $cardId)->first();
+
+                if ($scheduled_task) {
+                    $scheduled_task->scheduled_time = Carbon::parse($newDate);
+                    $scheduled_task->save();
+                }
+
+                if ($NbnOrder) {
+                    $NbnOrder->schedule_date = Carbon::parse($newDate);
+                    $NbnOrder->save();
+                }
+
+                NBNOrderActionLogs::on('mysql')->create([
+                    'buroflow_reference' => $this->reference,
+                    'order_id'           => $this->order_id,
+                    'service_type'       => $this->order_type,
+                    'action'             => 'Due Date Updated',
+                    'triggered_user'     => Auth::user()->name,
+                    'tenant'             => tenant()?->id,
+                ]);
+
+                Notification::make()
+                    ->title('Due date updated')
+                    ->success()
+                    ->send();
+            }
+
+        } catch (\Throwable $e) {
+            Notification::make()
+                ->title('Due date update failed')
+                ->body($e->getMessage())
+                ->danger()
+                ->send();
+        }
+        return redirect()->route('superloop.show-nbn-order', $cardId);
+
+    }
 
     public function render()
     {

@@ -92,33 +92,33 @@ Route::middleware([
         Route::get('index', 'index')->name('index');
         Route::get('create', 'create')->name('create');
         Route::post('store', 'store')->name('store');
-        Route::get('show/{id}', 'show')->name('show');
+        // Route::get('show/{id}', 'show')->name('show');
         Route::get('{id}/edit', 'edit')->name('edit');
         Route::post('{update', 'update')->name('update');
         Route::delete('delete/{id}', 'delete')->name('delete');
     });
 
     Route::prefix('qntrlservices')->as('qntrlservices.')->controller(NBNServicesController::class)->group(function() {
-        Route::get('index', 'index')->name('index');
-        Route::get('create', 'create')->name('create');
-        Route::post('store', 'store')->name('store');
-        Route::get('show/{id}', 'show')->name('show');
-        Route::get('{id}/edit', 'edit')->name('edit');
-        Route::post('{id}/update', 'update')->name('update');
+        // Route::get('index', 'index')->name('index');
+        // Route::get('create', 'create')->name('create');
+        // Route::post('store', 'store')->name('store');
+        // Route::get('show/{id}', 'show')->name('show');
+        // Route::get('{id}/edit', 'edit')->name('edit');
+        // Route::post('{id}/update', 'update')->name('update');
     	Route::get('auth/{username}', 'showAuth')->name('authentications');
     	Route::get('status/{username}', 'showStatus')->name('status');
         Route::post('delete-appointment', 'deleteAppointment')->name('deleteAppointment');
-    	Route::post('cancel', 'cancel')->name('cancel');
-		Route::post('suspend', 'suspend')->name('suspend');
-		Route::post('reactivate', 'reactivate')->name('reactivate');
-    	Route::post('aaptcancel', 'aaptCancel')->name('aaptcancel');
+    	// Route::post('cancel', 'cancel')->name('cancel');
+		// Route::post('suspend', 'suspend')->name('suspend');
+		// Route::post('reactivate', 'reactivate')->name('reactivate');
+    	// Route::post('aaptcancel', 'aaptCancel')->name('aaptcancel');
     });
 
     Route::prefix('transferorders')->as('qntrltest.')->controller(QntrlControllerTest::class)->group(function() {
         Route::get('index', 'index')->name('index');
         Route::get('create', 'create')->name('create');
         Route::post('store', 'store')->name('store');
-        Route::get('show/{id}', 'show')->name('show');
+        // Route::get('show/{id}', 'show')->name('show');
         Route::get('{id}/edit', 'edit')->name('edit');
         Route::post('{update', 'update')->name('update');
         Route::delete('delete/{id}', 'delete')->name('delete');
@@ -251,7 +251,7 @@ Route::middleware([
     // Route::get('neworders', [QntrlNewController::class, 'index'])->name('neworders') ;
     Route::get('neworders', [QntrlNewControllerTest::class, 'index'])->name('neworderstest') ;
     // Route::get('neworders-details/{id}', [QntrlNewController::class, 'orderDetails'])->name('orderdetails');
-	Route::get('neworders-details/{id}', [QntrlNewControllerTest::class, 'orderDetails'])->name('orderdetailstest');
+	// Route::get('neworders-details/{id}', [QntrlNewControllerTest::class, 'orderDetails'])->name('orderdetailstest');
 
 	Route::get('/nbn/orders/{type}', ListOrders::class)
     	->name('orders.nbn')

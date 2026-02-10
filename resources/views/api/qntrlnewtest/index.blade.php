@@ -94,9 +94,9 @@
 								<td class="px-4 py-4 whitespace-nowrap">{{ $createdDate }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     @if($card['layout_id'] === '31914000001903207')
-                                        <a href="{{ route('orderdetailstest', $card['id']) }}" class="btn blue btn info">Show</a>
+                                        <a href="{{ route('superloop.show-nbn-order', $card['id']) }}" class="btn blue btn info">Show</a>
                                     @elseif(in_array($card['layout_id'], ['31914000008967923', '31914000009020091']))
-                                        <a href="{{ route('qntrlsuperloop.show', $card['id']) }}" class="btn blue btn info">Show</a>
+                                        <a href="{{ route('superloop.show-nbn-order', $card['id']) }}" class="btn blue btn info">Show</a>
                                     @endif
                                 </td>
                                 {{-- <td class="px-4 py-4 whitespace-nowrap"><a href="{{ route('qntrl.edit', $card['id']) }}">Edit</a></td> --}}

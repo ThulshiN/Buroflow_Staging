@@ -10,7 +10,17 @@ use Illuminate\Database\Eloquent\Builder;
 use App\Models\NbnOrder;
 use Filament\Tables\Actions\Action;
 use App\Models\Reseller;
-
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Http;
+use Njoguamos\LaravelZohoOauth\Models\ZohoOauth;
+use Filament\Forms\Components\DateTimePicker;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+use DateTime;
+use App\Models\QntrlCard;
+use App\Models\SuperloopOrder;
+use App\Models\NBNOrderActionLogs;
+use Filament\Tables\Actions\ActionGroup;
 
 class ListOrders extends Component implements Tables\Contracts\HasTable
 {
@@ -112,32 +122,28 @@ class ListOrders extends Component implements Tables\Contracts\HasTable
                 ->label('Show')
                 ->button()
                 ->url(function (NbnOrder $record) {
-                    $carrier = strtolower($record->carrier);
-                    $orderType = strtolower($record->order_type);
-
-                    if ($carrier === 'aapt' && $orderType === 'new') {
-                        return route('orderdetailstest', $record->card_id);
-                    }
-
-                    if ($carrier === 'aapt' && $orderType === 'transfer') {
-                        return route('qntrltest.show', $record->card_id);
-                    }
-
-                    if ($carrier === 'superloop') {
-                        return route('qntrlsuperloop.show', $record->card_id);
-                    }
-                    return '#';
-                })
+                        return route('superloop.show-nbn-order', $record->card_id);
+                    })
                 ->openUrlInNewTab(),
         ];
     }
 
-
-public function render()
-{
-    return view('livewire.superloop.list-orders', [
-        'header' => ucfirst($this->orderType) . ' NBN Orders',
-    ]);
-}
+	private function logOrderAction(NbnOrder $order, string $action)
+	{
+    	NBNOrderActionLogs::on('mysql')->create([
+        	'buroflow_reference' => $order->reference,
+        	'order_id'           => $order->id,
+        	'service_type'       => $order->order_type ?? 'nbn',
+        	'action'             => $action,
+        	'triggered_user'     => Auth::user()->name ?? 'system',
+        	'tenant'             => tenant()?->id,
+    	]);
+	}
+	public function render()
+	{
+    	return view('livewire.superloop.list-orders', [
+        	'header' => ucfirst($this->orderType) . ' NBN Orders',
+    	]);
+	}
 
 }

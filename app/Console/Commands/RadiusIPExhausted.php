@@ -32,7 +32,7 @@ class RadiusIPExhausted extends Command
             $alertsSent = true;
         }
 
-        if ($pppoeCount < 10) {
+        if ($pppoeCount < 20) {
             $this->sendExhaustedEmail('PPPOE', $pppoeCount, $recipients);
             $alertsSent = true;
         }

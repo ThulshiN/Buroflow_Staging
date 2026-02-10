@@ -27,6 +27,7 @@ use App\Models\Radusergroup;
 use App\Models\NBNServiceActionLog;
 use App\Console\Commands\AaptCancel;
 use Njoguamos\LaravelZohoOauth\Models\ZohoOauth;
+use Filament\Tables\Filters\SelectFilter;
 
 
 class ListNbnServices extends Component implements Tables\Contracts\HasTable
@@ -71,132 +72,159 @@ class ListNbnServices extends Component implements Tables\Contracts\HasTable
         }
     }
 
-protected function getTableColumns(): array
-{
-    return [
-        BadgeColumn::make('service_status')
-            ->label('Service Status')
-            ->color(fn($state) => match($state) {
-                'Activated' => 'success',
-                'Suspended' => 'warning',
-                'Terminated' => 'danger',
-                default => 'secondary',
-            })
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('service_id')
-            ->label('Service ID')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('service_type')
-            ->label('Service Type')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('reference')
-            ->label('Reference')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('reseller')
-            ->label('Reseller')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('avc_id')
-            ->label('AVC ID')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('end_user')
-            ->label('End User')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('carrier')
-            ->label('Carrier')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('username')
-            ->label('Username')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-        TextColumn::make('password')
-            ->label('Password')
-            ->sortable()
-            ->searchable(isIndividual:true, isGlobal:true),
-
-
-        TextColumn::make('address')
-            ->label('Site Address')
-            ->sortable()    		
-            ->searchable(isIndividual:true, isGlobal:true),
-
-    ];
-}
-
-protected function getTableActions(): array
-{
-    return [
-        ActionGroup::make([
-            // SHOW
-            Tables\Actions\Action::make('view')
-                ->label('Service Details')
-                ->color('primary')
-                ->icon('gmdi-view-agenda-o')
-                ->url(function (NbnOrder $record) {
-
-                    return route('qntrlservices.show', $record->card_id);
+    protected function getTableColumns(): array
+    {
+        return [
+            BadgeColumn::make('service_status')
+                ->label('Service Status')
+                ->color(fn($state) => match($state) {
+                    'Activated' => 'success',
+                    'Suspended' => 'warning',
+                    'Terminated' => 'danger',
+                    default => 'secondary',
                 })
-                ->openUrlInNewTab(),
-            
-            //TERMINATE
-            Action::make('terminate')
-                ->label('Terminate Service')
-                ->icon('iconpark-terminationfile')
-                ->color('danger')
-                ->requiresConfirmation()
-                ->hidden(fn (NbnOrder $record) => strtolower($record->service_status) === 'terminated')
-                ->action(function (NbnOrder $record) {
-                    $carrier = strtolower($record->carrier);
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
 
-                    if ($carrier === 'aapt') {
-                        $this->aaptcancel($record);
-                    } elseif ($carrier === 'superloop') {
-                        $this->cancel($record);
-                    } else {
-                        Notification::make()
-                            ->title('Unsupported Carrier')
-                            ->body("Carrier '{$record->carrier}' is not supported for termination.")
-                            ->danger()
-                            ->send();
-                    }
-                }),
+            TextColumn::make('service_id')
+                ->label('Service ID')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
 
-            // SUSPEND
-            Action::make('suspend')
-                ->label('Suspend Service')
-                ->icon('gmdi-discount-o')
-                ->color('warning')
-                ->requiresConfirmation()
-				->hidden(fn (NbnOrder $record) => in_array(strtolower($record->service_status), ['terminated', 'suspended']))
-                ->action(fn (NbnOrder $record) => $this->suspend($record)),
+            TextColumn::make('service_type')
+                ->label('Service Type')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
 
-            // REACTIVATE
-            Action::make('reactivate')
-                ->label('Reactivate Service')
-                ->icon('grommet-connect')
-                ->color('success')
-                ->requiresConfirmation()
-        		->hidden(fn (NbnOrder $record) => in_array(strtolower($record->service_status), ['terminated', 'activated']))
-                ->action(fn (NbnOrder $record) => $this->reactivate($record)),
-        ]),
-    ];
-}
+            TextColumn::make('reference')
+                ->label('Reference')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
+
+            TextColumn::make('reseller')
+                ->label('Reseller')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
+
+            TextColumn::make('avc_id')
+                ->label('AVC ID')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
+
+            TextColumn::make('end_user')
+                ->label('End User')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
+
+            TextColumn::make('carrier')
+                ->label('Carrier')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
+
+            TextColumn::make('username')
+                ->label('Username')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
+
+            TextColumn::make('password')
+                ->label('Password')
+                ->sortable()
+                ->searchable(isIndividual:true, isGlobal:true),
+
+
+            TextColumn::make('address')
+                ->label('Site Address')
+                ->sortable()    		
+                ->searchable(isIndividual:true, isGlobal:true),
+
+        ];
+    }
+
+    protected function getTableActions(): array
+    {
+        return [
+            ActionGroup::make([
+                // SHOW
+                Tables\Actions\Action::make('view')
+                    ->label('Service Details')
+                    ->color('primary')
+                    ->icon('gmdi-view-agenda-o')
+                    ->url(function (NbnOrder $record) {
+
+                        return route('superloop.show-nbn-service', $record->card_id);
+                    })
+                    ->openUrlInNewTab(),
+                //UPDATE
+                Action::make('update')
+                    ->label('Update Service')
+                    ->color('primary')
+                    ->icon('gmdi-edit-o')
+                    ->url(function (NbnOrder $record) {
+
+                        return route('superloop.update-nbn-service', $record->card_id);
+                    })
+                    ->hidden(fn () => $this->tenant->id != 'admin2')
+                    ->openUrlInNewTab(),
+                
+                //TERMINATE
+                Action::make('terminate')
+                    ->label('Terminate Service')
+                    ->icon('iconpark-terminationfile')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->hidden(fn (NbnOrder $record) => strtolower($record->service_status) === 'terminated')
+                    ->action(function (NbnOrder $record) {
+                        $carrier = strtolower($record->carrier);
+
+                        if ($carrier === 'aapt') {
+                            $this->aaptcancel($record);
+                        } elseif ($carrier === 'superloop') {
+                            $this->cancel($record);
+                        } else {
+                            Notification::make()
+                                ->title('Unsupported Carrier')
+                                ->body("Carrier '{$record->carrier}' is not supported for termination.")
+                                ->danger()
+                                ->send();
+                        }
+                    }),
+
+                // SUSPEND
+                Action::make('suspend')
+                    ->label('Suspend Service')
+                    ->icon('gmdi-discount-o')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->hidden(fn (NbnOrder $record) => in_array(strtolower($record->service_status), ['terminated', 'suspended']))
+                    ->action(fn (NbnOrder $record) => $this->suspend($record)),
+
+                // REACTIVATE
+                Action::make('reactivate')
+                    ->label('Reactivate Service')
+                    ->icon('grommet-connect')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->hidden(fn (NbnOrder $record) => in_array(strtolower($record->service_status), ['terminated', 'activated']))
+                    ->action(fn (NbnOrder $record) => $this->reactivate($record)),
+            ]),
+        ];
+    }
+
+	protected function getTableFilters(): array
+    {
+        return [
+            	SelectFilter::make('service_status')
+                    ->label('Service Status')
+                    ->options([
+                        'Activated' => 'Activated',
+                        'Suspended' => 'Suspended',
+                        'Terminated' => 'Terminated',
+                    ])
+                    ->multiple()
+                    ->attribute('service_status')
+                    ->default(),
+        ];
+    }
 
     public function suspend(NbnOrder $record)
     {
@@ -328,7 +356,7 @@ protected function getTableActions(): array
                     ->danger()
                     ->send();
 
-                return redirect()->route('qntrlservices.show', $data['card_id']);
+                return redirect()->route('superloop.show-nbn-service', $data['card_id']);
             }
 
             //If already decommissioned → delete radius and log as Terminated
@@ -337,9 +365,12 @@ protected function getTableActions(): array
                 // Delete radius entries (user-based)
                 $radiusDeleted = $this->terminateRadiusEntries($data['username'], $data['service_type']);
 
+            	if ($radiusDeleted === 1){
+					$formData['customfield_shorttext29'] = 'Yes';
+				}
                 // Delete any assigned IP
                 if (!empty($data['ipAddress'])) {
-                    RadiusIP::on('mysql')->where('ip_address', $data['ipAddress'])->delete();
+                    RadiusIP::on('mysql')->where('buroflow_reference', $record->reference)->delete();
 
                     // Return IP back to pool
                     RadiusIP::on('mysql')->create([
@@ -381,22 +412,35 @@ protected function getTableActions(): array
                     'metadata'       => json_encode($metadata),
                     'tenant'         => tenant('id') ?? 'unknown',
                 ]);
-
+            
+            	//Update NBN Order record
+            	$NbnOrder = NbnOrder::on('mysql')->where('service_id', '=' ,$data['service_id'])->first();
+        
+        		if($NbnOrder){
+            		$NbnOrder->service_status = 'Terminated';
+            		$NbnOrder->save();
+            	}
+            
+            	//Update Qntrl Card
+				$formData['customfield_dropdown4'] = '31914000009803403';
+				$this->updateQntrlCard($data['card_id'], $formData);
+            
                 Notification::make()
                     ->title('Service Already Terminated')
                     ->body("Service ID {$data['service_id']} was already {$currentStatus} in AAPT. Radius entries " . ($radiusDeleted ? "removed" : "not found") . " and log updated.")
                     ->success()
                     ->send();
 
-                return redirect()->route('qntrlservices.show', $data['card_id']);
-            }        	
+                return redirect()->route('superloop.show-nbn-service', $data['card_id']);
+            }
+        
         	if($currentStatus === 'Cancellation In Progress'){
                 Notification::make()
                     ->title('Service Cancellation In Progress')
                     ->body("Service ID {$data['service_id']} was already {$currentStatus} in AAPT.")
                     ->warning()
                     ->send();
-            	return redirect()->route('qntrlservices.show', $data['card_id']);
+            	return redirect()->route('superloop.show-nbn-service', $data['card_id']);
             }
 
             //If still active → send cancel request to AAPT
@@ -456,7 +500,7 @@ protected function getTableActions(): array
                 ->send();
         }
 
-        return redirect()->route('qntrlservices.show', $data['card_id']);
+        return redirect()->route('superloop.show-nbn-service', $data['card_id']);
     }
 
 	public function cancel(NbnOrder $record)
@@ -531,7 +575,8 @@ protected function getTableActions(): array
 							->danger()
 							->send();
 					}
-				} elseif ($status === 'cancelled') {
+				} 
+            	elseif ($status === 'cancelled') {
 					$radiusDeleteFlag = 0;
 					$dhcpDeleteFlag = 0;
 
@@ -597,7 +642,7 @@ protected function getTableActions(): array
 						$pppoe = 1;
 					}
 
-					RadiusIP::on('mysql')->where('ip_address', $ipAddress)->delete();
+					RadiusIP::on('mysql')->where('buroflow_reference', $record->reference)->delete();
 
 					RadiusIP::on('mysql')->create([
 						'ip_address'         => $ipAddress,
@@ -609,8 +654,18 @@ protected function getTableActions(): array
 						'updated_at'         => now(),
 						'status'             => null,
 					]);
-
+                	
+                	//Update NBNOrder
+                	$NbnOrder = NbnOrder::on('mysql')->where('service_id', '=' ,$serviceId)->first();
+        
+        			if($NbnOrder){
+            			$NbnOrder->service_status = 'Terminated';
+            			$NbnOrder->save();
+            		}
+					
+                	//Update Qntrl Card
 					$this->updateQntrlCard($cardId, $formData);
+                
                 	Notification::make()
 					->title('Service Termination Request Submitted')
 					->body("Service ID {$serviceId} termination in progress.")
@@ -626,7 +681,7 @@ protected function getTableActions(): array
 				->send();
 		}
 
-		return redirect()->route('qntrlservices.show', $cardId);
+		return redirect()->route('superloop.show-nbn-service', $cardId);
 	}
 
 	private function terminateRadiusEntries(string $username, string $serviceType): array
@@ -770,7 +825,7 @@ protected function getTableActions(): array
     	]);
 	}
 
-private function getToken()
+    private function getToken()
     {
         $jwt = $this->getJWT();
         $post_data = [

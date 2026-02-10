@@ -333,7 +333,7 @@ class SuperloopQntrlController extends Controller
             Log::error("API request failed while updating due_date. Card ID: {$cardId}. Response: " . $response->body());
             }
         }
-        return to_route('qntrlsuperloop.show', $cardId);
+        return to_route('superloop.show-nbn-order', $cardId);
     }
 
     // private function fetchCardsFromZoho(string $accessToken, Reseller $reseller, $tenant): array

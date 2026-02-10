@@ -31,6 +31,8 @@ use SoapFault;
 use App\Console\Commands\AaptCancel;
 use App\Models\NBNServiceActionLog;
 use Illuminate\Support\Facades\Auth;
+use App\Models\NbnOrder;
+
 
 class NBNServicesController extends Controller
 {
@@ -253,19 +255,22 @@ public function index()
 			if ($orderId) {
             	$serviceLog = NBNServiceActionLog::on('mysql')->where('service_id',  $orderId)->latest()->first();
 			}
-			
+			$NbnOrder = NbnOrder::on('mysql')->where('card_id', $card['id'])->first();
+
 			return view('api.auth.nbnservices.show', [
 				'card' => $card,
             	'serviceLog' => $serviceLog,
 				'liveStatus' => $liveStatus['status'] ?? null,
 				'connectionAge' => $liveStatus['connected_at'] ?? null,
+            	'NbnOrder' => $NbnOrder,
+
 			]);
 		}
 
 		if ($carrier === 'AAPT') {
            $orderId = $card['customfield_shorttext35'] ?? null;
            $serviceLog = NBNServiceActionLog::on('mysql')->where('service_id',  $orderId)->latest()->first();
-        $orderStatus = $card['customfield_dropdown4'];
+           $orderStatus = $card['customfield_dropdown4'];
             switch($orderStatus)
             {
                 case '31914000000046147':
@@ -393,11 +398,15 @@ public function index()
             default:
                 $card['customfield_dropdown14'] =  '';
         }
+        
+        $NbnOrder = NbnOrder::on('mysql')->where('card_id',  $card['id'])->first();
+
 			return view('api.auth.nbnservices.showaapt', [
 				'card' => $card,
                 'serviceLog' => $serviceLog,
 				'liveStatus' => $liveStatus['status'] ?? null,
 				'connectionAge' => $liveStatus['connected_at'] ?? null,
+            	'NbnOrder' => $NbnOrder,
 			]);
 		}
 	}
@@ -854,7 +863,7 @@ public function aaptcancel(Request $request)
                 ->danger()
                 ->send();
 
-            return redirect()->route('qntrlservices.show', $data['card_id']);
+            return redirect()->route('superloop.show-nbn-service', $data['card_id']);
         }
 
         //If already decommissioned → delete radius and log as Terminated
@@ -914,7 +923,7 @@ public function aaptcancel(Request $request)
                 ->success()
                 ->send();
 
-            return redirect()->route('qntrlservices.show', $data['card_id']);
+            return redirect()->route('superloop.show-nbn-service', $data['card_id']);
         }
 
         //If still active → send cancel request to AAPT
@@ -974,7 +983,7 @@ public function aaptcancel(Request $request)
             ->send();
     }
 
-    return redirect()->route('qntrlservices.show', $data['card_id']);
+    return redirect()->route('superloop.show-nbn-service', $data['card_id']);
 }
 
 
@@ -1147,7 +1156,7 @@ public function aaptcancel(Request $request)
 				->send();
 		}
 
-		return redirect()->route('qntrlservices.show', $cardId);
+		return redirect()->route('superloop.show-nbn-service', $cardId);
 	}
 
 

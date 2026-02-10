@@ -157,7 +157,7 @@
                             <td class="hidden" data-order="{{ $card['created_time_long'] }}">{{ $createdDate }}</td>
 
                            <td class="px-4 whitespace-nowrap relative flex items-center space-x-2">
-                                <a href="{{ route('qntrlservices.show', $card['id']) }}" class="btn info">Show</a>
+                                <a href="{{ route('superloop.show-nbn-serviceqntrlservices.show', $card['id']) }}" class="btn info">Show</a>
                                 <div class="relative">
                                     <button class="action-menu-btn" data-id="{{ $card['id'] }}">&#x22EE;</button>
                                     <div class="action-menu hidden absolute bg-white border rounded shadow-md right-0 mt-2 z-10">

@@ -13,4 +13,10 @@ class IPOERadusergroup extends Model
     protected $table = 'radusergroup';
     public $incrementing = false;
     public $timestamps = false;
+
+	protected $fillable = [
+        'username',
+        'groupname',
+        'priority',
+    ];
 }

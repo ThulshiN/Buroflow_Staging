@@ -13,6 +13,8 @@ use App\Models\Radcheck;
 use App\Models\Radreply;
 use App\Models\Radusergroup;
 use Illuminate\Support\Facades\DB;
+use App\Models\NbnOrder;
+
 
 class ProcessAaptTerminations extends Command
 {
@@ -105,6 +107,12 @@ class ProcessAaptTerminations extends Command
                         $this->updateQntrlCard($cardId, $formData);
                     }
                 });
+            
+				$nbnOrder = NbnOrder::where('service_id', $log->service_id)->first();
+            	if ($nbnOrder) {
+    				$nbnOrder->service_status = 'Terminated';
+    				$nbnOrder->save();
+				}
 
                 Log::info("Log {$log->id} marked Terminated (status: {$status}), radius deleted=" . json_encode($radiusDeleted));
             } else {
@@ -115,9 +123,7 @@ class ProcessAaptTerminations extends Command
         return 0;
     }
 
-    /**
-     * Terminate radius entries for a given username + IP.
-     */
+
     private function terminateRadiusEntries(string $username, string $serviceType): array
     {
         $trimmedUsername = trim($username);

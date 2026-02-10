@@ -18,6 +18,11 @@
             ⚠️ <strong>Important Notice:</strong> This service was added manually.
         </div>
     @endif
+    @if(isset($card['customfield_shorttext178']) && $card['customfield_shorttext178'] === 'Yes')
+    	<div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded mt-4 mx-6">
+            ⚠️ <strong>Important Notice:</strong> This service was manually updated on {{ $NbnOrder->manually_updated_at }} by {{ $NbnOrder->manually_updated_by_user }}.
+        </div>
+    @endif
     <div class="mx-auto px-4 py-6">
         @php
             switch($liveStatus) {

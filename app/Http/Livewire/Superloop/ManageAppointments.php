@@ -60,15 +60,15 @@ class ManageAppointments extends Component implements HasForms
                     Forms\Components\DatePicker::make('from_date')
                         ->label('From Date')
                         ->required()
-			->reactive(),
+						->reactive(),
                     ViewField::make('slots')
                         ->label('Appointment Slots')
                         ->view('superloop.manageappointments', [
                             'slots' => fn () => $this->appointment,
                         ])
-   			->reactive()
+   						->reactive()
                         ->visible(fn () => filled($this->appointment))
-                        ->columnSpan(12),
+                        ->columnSpanFull(),
                     Forms\Components\Hidden::make('slotId')
                         ->reactive(),
                 ]),
@@ -161,6 +161,8 @@ class ManageAppointments extends Component implements HasForms
                 ->persistent()
                 ->send();
         }
+    	return redirect()->route('superloop.show-nbn-order', $this->cardId);
+    
     }
 
     public function slotList($id, $token)

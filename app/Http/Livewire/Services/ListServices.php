@@ -1369,6 +1369,15 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                                     ->status('success')
                                                     ->send();
                                                 }
+                                                tenancy()->initialize('admin2');
+                                                $service_log = new ServicesLog();
+                                                $service_log->mobile_number = $record->mobile_number;
+                                                $service_log->order_id =$record->order_id;
+                                                $service_log->action = 'service-plan-change';
+                                                $service_log->octane_order_id = $order_id;
+                                                $service_log->performed_by = auth()->user()->name;
+                                                $service_log->performed_by_tenant = $this->tenant_id;
+                                                $service_log->save();
 
                                             }
                                             else{

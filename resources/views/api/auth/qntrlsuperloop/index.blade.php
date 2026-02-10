@@ -65,7 +65,7 @@
                                 {{-- <td class="px-4 py-3 whitespace-nowrap">{{ $card['fields']['customfield_shorttext21'] }}</td> --}}
                                 {{-- <td>{{ $card['fields']['customfield_shorttext8'] }}</td> --}}
 				<td class="px-4 py-3 whitespace-nowrap">
-                                    <a href="{{ route('qntrlsuperloop.show', $card['id']) }}" class="btn blue btn info">
+                                    <a href="{{ route('superloop.show-nbn-order', $card['id']) }}" class="btn blue btn info">
                                         Show
                                     </a>
                                 </td>
