@@ -254,6 +254,9 @@ class Bulkporting extends Component implements HasForms
                         }
 
                         if($reseller->tenant_id != "admin2"){
+                        	if($reseller->tenant_id == null){
+                                throw new \Exception("Reseller Tenant ID is not set for reseller: ".$reseller->name);
+                            }
                             tenancy()->initialize($reseller->tenant_id);
                             // collect tenant data
                             $tenant_wholesale_package = WholesalePackage::where('wholesale_package_code',$record->wholesale_package_id)->where('status','active')->first();
@@ -270,17 +273,17 @@ class Bulkporting extends Component implements HasForms
                             }                      	
                         
 
-                            if(isset($record->retail_package_id)){
+                            if(!empty($record->retail_package_id)){
                                 $tenant_retail_package = RetailPackage::where('retail_package_code',$record->retail_package_id)->where('status','active')->first();
                                 $selected_retail_id = $tenant_retail_package->id;
                             }
-                            if(isset($record->retail_package_option_id)){
+                            if(!empty($record->retail_package_option_id)){
                                 $tenant_retail_package_option = RetailPackageOption::where('retail_package_id',$tenant_retail_package->id)
                                 				->where('retail_package_option_code',$record->retail_package_option_id)
                                 				->first();
                                 $selected_retail_optioin_id = $tenant_retail_package_option->id;
                             }
-                            if(isset($record->data_pool_id)){
+                            if(!empty($record->data_pool_id)){
                                 $tenant_datapool = DataPool::where('datapool_id', $record->data_pool_id)->first();
                                 $selected_datapool_id = $tenant_datapool->id;
                             }
