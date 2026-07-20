@@ -9,7 +9,10 @@
     <div class="mx-auto">
         <div class="bg-white shadow-xl rounded-xl">
         @if(request()->input('locId'))
-            @if(\App\Models\User::all()[0]->current_team_id == 1)
+        	@php
+            $tenantId = tenant()->id;
+        	@endphp
+            @if(\App\Models\User::all()[0]->current_team_id == 1 && $tenantId == 'admin2')
             <livewire:superloop.orders.admin-create :locId="request()->input('locId')"/>
             @else
             <livewire:superloop.orders.create :locId="request()->input('locId')"/>

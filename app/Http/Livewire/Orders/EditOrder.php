@@ -206,8 +206,6 @@ class EditOrder extends Component implements HasForms
 
         if (tenant()) {
             $this->tenant_id = tenant()->id;
-        }else{
-            $this->tenant_id = "admin2";
         }
 
         $this->order_table_id = $order->id;
@@ -479,7 +477,7 @@ class EditOrder extends Component implements HasForms
 
 
 
-                $r = $client->request('GET', 'https://api.selcomm.com/CostCenters/Contacts/'.$reseller_id.'?api-version=1.2&SkipRecords=0&CountRecords=Y', [
+                $r = $client->request('GET', 'https://api.selcomm.com/CostCenters/Contacts/'.$reseller_id.'?api-version=1.2&SkipRecords=0&TakeRecords=100&CountRecords=Y', [
 
                 ]);
                 $response = $r->getBody()->getContents();

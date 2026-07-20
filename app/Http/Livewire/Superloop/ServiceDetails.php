@@ -123,83 +123,13 @@ class ServiceDetails extends Component implements HasForms
     		$orderType = 'New Order';
 		} elseif ($layoutId === '31914000000046029'|| $layoutId === '31914000009019507'|| $layoutId === '31914000009009787') {
     		$orderType = 'Transfer Order';
-		} 
+		}   
     
-    
-        $cardPlan = $card['customfield_dropdown6'] ?? '';
-        switch($cardPlan)
-        {
-            case '31914000000046203':
-                $card['customfield_dropdown6'] = '25Mbps/5-10Mbps';
-                break;
-            case '31914000000046204':
-                $card['customfield_dropdown6'] =  '25-50Mbps/5-20Mbps';
-                break;
-            case '31914000000046208':
-                $card['customfield_dropdown6'] =  '25-100Mbps/5-40Mbps';
-                break;
-            case '31914000000046209':
-                $card['customfield_dropdown6'] =  '100Mbps/40Mbps';
-                break;
-            case '31914000000046201':
-                $card['customfield_dropdown6'] =  '12Mbps/1Mbps';
-                break;
-            case '31914000000046202':
-                $card['customfield_dropdown6'] =  '25Mbps/5Mbps';
-                break;
-            case '31914000000046205':
-                $card['customfield_dropdown6'] =  '25Mbps/10Mbps';
-                break;
-            case '31914000000046206':
-                $card['customfield_dropdown6'] =  '50Mbps/20Mbps';
-                break;
-            case '31914000000046207':
-                $card['customfield_dropdown6'] =  '100Mbps/20Mbps';
-                break;
-            case '31914000000046210':
-                $card['customfield_dropdown6'] =  '250Mbps/25Mbps';
-                break;
-            case '31914000000046212':
-                $card['customfield_dropdown6'] =  '250Mbps/100Mbps';
-                break;
-            case '31914000000046211':
-                $card['customfield_dropdown6'] =  '500Mbps/200Mbps';
-                break;
-            case '31914000000046214':
-                $card['customfield_dropdown6'] =  '1000Mbps/50Mbps';
-                break;
-            case '31914000000046213':
-                $card['customfield_dropdown6'] =  '1000Mbps/400Mbps';
-                break;
-            case '31914000000046216':
-                $card['customfield_dropdown6'] =  'FW Plus';
-                break;
-            case '31914000011832277': 
-                $card['customfield_dropdown6'] =  '500Mbps/50Mbps';
-                break;
-            case '31914000011832278': 
-                $card['customfield_dropdown6'] =  '750Mbps/50Mbps';
-                break;
-            case '31914000011832279': 
-                $card['customfield_dropdown6'] =  '1000Mbps/100Mbps';
-                break;
-            case '31914000011832280': 
-                $card['customfield_dropdown6'] =  '200-250Mbps/8-20Mbps';
-                break;
-            case '31914000011832281': 
-                $card['customfield_dropdown6'] =  '400Mbps/10-40Mbps';
-                break;
-            case '31914000011832282': 
-                $card['customfield_dropdown6'] =  '2000Mbps/100Mbps';
-                break;
-            default:
-                $card['customfield_dropdown6'] =  '';
+        if (!empty($card['customfield_shorttext35'])) {
+            $this->serviceLog = NBNServiceActionLog::on('mysql')->where('service_id',  $card['customfield_shorttext35'])->latest()->first();
+            $this->serviceLogList = NBNServiceActionLog::on('mysql')->where('service_id', $card['customfield_shorttext35'])->get()->toArray();
         }
-    	
-    		if (!empty($card['customfield_shorttext35'])) {
-            	$this->serviceLog = NBNServiceActionLog::on('mysql')->where('service_id',  $card['customfield_shorttext35'])->latest()->first();
-				$this->serviceLogList = NBNServiceActionLog::on('mysql')->where('service_id', $card['customfield_shorttext35'])->get()->toArray();
-			}
+
         // COMMON 
         $this->reference = $card['customfield_shorttext22'] ?? '';
         $this->qntrl_card_no = ($card['prefix'] ?? '') . '-' . ($card['no'] ?? '');
@@ -215,16 +145,81 @@ class ServiceDetails extends Component implements HasForms
             ? ($card['customfield_shorttext39'] ?? '') 
             : ($card['customfield_shorttext115'] ?? '');
     	$this->old_avc_id = $card['customfield_shorttext99'] ?? ''; 
-        $this->new_avc_id = $card['customfield_shorttext100'] ?? ''; 
-        $this->aggregation_method = ($card['customfield_dropdown31'] ?? null) == 31914000009002007 ? 'L2TP' :
-                            (($card['customfield_dropdown31'] ?? null) == 31914000009002008 ? 'ETHERNET' : 'L2TP');
+        $this->new_avc_id = $card['customfield_shorttext100'] ?? '';  
+
+        $aggregationId = $card['customfield_dropdown31'] ?? null;
+
+        $this->aggregation_method = in_array($aggregationId, [
+            '31914000014247662',
+            '31914000014247604',
+            '31914000014247546',
+            '31914000009002008',
+        ]) ? 'ETHERNET' : 'L2TP';
 
         $this->qntrl_card = $card['id'] ?? ''; 
         $this->ip_address = $card['customfield_shorttext28'] ?? ''; 
         $this->order_type = $orderType ?? ''; 
+
+        if ($layoutId == '31914000001903207') {
+            // NBN New Order
+            $cardPlanMap = [
+                '31914000000046201' => '12Mbps/1Mbps',
+                '31914000000046202' => '25Mbps/5Mbps',
+                '31914000000046203' => '25Mbps/10Mbps',
+                '31914000000046205' => '25Mbps/10Mbps',
+                '31914000000046204' => '50Mbps/20Mbps',
+                '31914000000046206' => '50Mbps/20Mbps',
+                '31914000000046207' => '100Mbps/20Mbps',
+                '31914000009361996' => '100Mbps/40Mbps',
+                '31914000000046208' => '100Mbps/40Mbps',
+                '31914000000046209' => '100Mbps/40Mbps',
+                '31914000000046210' => '250Mbps/25Mbps',
+                '31914000000046212' => '250Mbps/100Mbps',
+                '31914000000046211' => '500Mbps/200Mbps',
+                '31914000000046214' => '1000Mbps/50Mbps',
+                '31914000000046213' => '1000Mbps/400Mbps',
+                '31914000000046216' => 'Fixed Wireless Plus',
+                '31914000011832277' => '500Mbps/50Mbps',
+                '31914000011832278' => '750Mbps/50Mbps',
+                '31914000011832279' => '1000Mbps/100Mbps',
+                '31914000011832280' => '250Mbps/20Mbps',
+                '31914000011832281' => '400Mbps/40Mbps',
+                '31914000011832282' => '2000Mbps/100Mbps',
+            ];
+
+        } elseif ($layoutId == '31914000000046029') {
+            // NBN Transfer Order
+            $cardPlanMap = [
+                '31914000014247810' => '12Mbps/1Mbps',
+                '31914000014247808' => '25Mbps/5Mbps',
+                '31914000014247804' => '25Mbps/10Mbps',
+                '31914000014247796' => '25Mbps/10Mbps',
+                '31914000014247800' => '50Mbps/20Mbps',
+                '31914000014247792' => '50Mbps/20Mbps',
+                '31914000014247788' => '100Mbps/20Mbps',
+                '31914000014247768' => '100Mbps/40Mbps',
+                '31914000014247786' => '100Mbps/40Mbps',
+                '31914000014247782' => '100Mbps/40Mbps',
+                '31914000014247780' => '250Mbps/25Mbps',
+                '31914000014247778' => '250Mbps/100Mbps',
+                '31914000014247776' => '500Mbps/200Mbps',
+                '31914000014247774' => '1000Mbps/50Mbps',
+                '31914000014247772' => '1000Mbps/400Mbps',
+                '31914000014247770' => 'Fixed Wireless Plus',
+                '31914000014247806' => '500Mbps/50Mbps',
+                '31914000014247802' => '750Mbps/50Mbps',
+                '31914000014247798' => '1000Mbps/100Mbps',
+                '31914000014247794' => '250Mbps/20Mbps',
+                '31914000014247790' => '400Mbps/40Mbps',
+                '31914000014247784' => '2000Mbps/100Mbps',
+            ];
+        }
+        
+        $card['customfield_dropdown6'] = $cardPlanMap[$card['customfield_dropdown6'] ?? ''] ?? '';
+
 		$this->plan = $this->carrier === 'AAPT' 
-    		? ($card['customfield_dropdown6'] ?? '') 
-    		: ($this->carrier === 'SUPERLOOP' ? ($card['customfield_shorttext104'] ?? '') : '');
+                ? ($card['customfield_dropdown6'] ?? '') 
+                : ($this->carrier === 'SUPERLOOP' ? ($card['customfield_shorttext104'] ?? '') : '');
     	$this->site_name = $card['customfield_shorttext34'] ?? ''; // AAPT & Superloop
 		$this->infrastructure_id = $this->carrier === 'AAPT' 
     		? ($card['customfield_shorttext37'] ?? $card['customfield_shorttext42'] ?? '') 
@@ -249,7 +244,16 @@ class ServiceDetails extends Component implements HasForms
             $this->traffic_class = $card['customfield_shorttext107'] ?? '';
             $this->nbn_poi = $card['customfield_shorttext120'] ?? '';
             $this->region = $card['customfield_shorttext123'] ?? '';
-            $this->service_restoration_sla = [31914000001903312 => 'Enhanced - 12', 31914000001903310 => 'Standard'][$card['customfield_dropdown21'] ?? null] ?? '';
+
+            $restorationSla = $card['customfield_dropdown21'] ?? null;
+
+            $this->service_restoration_sla = in_array($restorationSla, [
+                31914000014247734,
+                31914000014247654,
+                31914000014247596,
+                31914000014247538,
+                31914000001903310
+            ]) ? 'Standard' : 'Enhanced - 12';
             $this->cvc_inclusion = $card['customfield_shorttext119'] ?? '';
             $this->slan = $card['customfield_shorttext106'] ?? '';
             $this->clan = $card['customfield_shorttext114'] ?? '';

@@ -71,11 +71,11 @@
         </x-slot>
     </x-nav.sidebar-link> -->
 
-<!--NBN nav start-->      
-@php
-    $isAdminTenant = tenant()->id;
-    // $isTargetUser = auth()->check() && in_array(auth()->user()->id, [2]);
-@endphp
+<!-- NBN New module - Start -->
+	@php
+    	$isAdminTenant = tenant()->id;
+	@endphp
+
 		<div class="flex-col items-center text-sm font-medium" x-data="{ expanded: $persist(false).as('nbn.expanded') }">
             <x-nav.sidebar-link link="#" label="NBN" x-on:click="expanded = !expanded">
                 <x-slot name="icon">
@@ -112,14 +112,14 @@
                     </div>
                 </x-nav.sidebar-link>
                 <div class="pl-9" x-cloak x-show="expanded" x-collapse>
-                    <x-nav.sidebar-link :link="route('sq.index')" label="List SQs" />
-                    <x-nav.sidebar-link :link="route('sq.searchtest')" label="Location Search" />
-					<x-nav.sidebar-link :link="route('sq.qualifytest')" label="Location Qualification" />
+                    <x-nav.sidebar-link :link="route('sqlist.index')" label="List SQs" />
+                    <x-nav.sidebar-link :link="route('sq.search')" label="Location Search" />
+					<x-nav.sidebar-link :link="route('sq.qualify')" label="Location Qualification" />
                 </div>
             </div>
 
                 <!-- Orders Section -->
-                <div class="flex-col items-center text-sm font-medium" x-data="{ expanded: $persist(false).as('ordersMenutest.expanded') }">
+                    <div class="flex-col items-center text-sm font-medium" x-data="{ expanded: $persist(false).as('ordersMenutest.expanded') }">
                     <x-nav.sidebar-link link="#" label="Orders" x-on:click="expanded = !expanded">
                         <x-slot name="icon">
                             <!-- Heroicon: document-text -->
@@ -138,11 +138,11 @@
                     </x-nav.sidebar-link>
 
                     <div class="pl-9" x-cloak x-show="expanded" x-collapse>
-                        <x-nav.sidebar-link :link="route('orders.nbn', ['type' => 'transfer'])" label="Transfer Orders" />
+                        <x-nav.sidebar-link :link="route('nbn.orders', ['type' => 'transfer'])" label="Transfer Orders" />
                     </div>
 
                     <div class="pl-9" x-cloak x-show="expanded" x-collapse>
-                        <x-nav.sidebar-link :link="route('orders.nbn', ['type' => 'new'])" label="New Orders" />
+                        <x-nav.sidebar-link :link="route('nbn.orders', ['type' => 'new'])" label="New Orders" />
                     </div>
                 </div>
                 {{-- nbn 3 --}}
@@ -168,10 +168,9 @@
                     <div class="pl-9" x-cloak x-show="expanded" x-collapse>
                         <x-nav.sidebar-link :link="url('/aapt')" label="NBN Port & Device Reset" />
                     </div>
-
                 </div>
                 <!-- Services (moved to same level as Orders) -->
-                <x-nav.sidebar-link :link="route('superloop.nbn-services')" label="Services">
+                <x-nav.sidebar-link :link="route('nbn.services')" label="Services">
                     <x-slot name="icon">
                         <!-- Heroicon: server -->
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
@@ -179,8 +178,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16M9 6v12" />
                         </svg>
                     </x-slot>
-                </x-nav.sidebar-link>
-
+                </x-nav.sidebar-link> 
                 @if($isAdminTenant === 'admin2')
                 <x-nav.sidebar-link :link="route('resellerconfig')" label="Reseller Carrier Preference">
                     <x-slot name="icon">
@@ -208,9 +206,7 @@
                 @endif
             </div>
         </div>
-<!-- NBN nav end -->
-
-
+<!-- NBN New module - End -->
 
     @php
 
@@ -362,31 +358,6 @@
                         <x-nav.sidebar-link :link="route('supporttickets.create')" label="Create Support Ticket" />
                     </div>
                 </div> --}}
-
-                {{-- mobile services 6 --}}
-                <div class="flex-col items-center text-sm font-medium" x-data="{ expanded: $persist(false).as('reports.expanded') }">
-                    <x-nav.sidebar-link link="#" label="Reports" x-on:click="expanded = !expanded">
-                        <x-slot name="icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
-                            </svg>
-
-
-                        </x-slot>
-                        <div class="ml-auto">
-                            <!-- Heroicon name: outline chevron-down -->
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </div>
-                    </x-nav.sidebar-link>
-                    <div class="pl-9" x-cloak x-show="expanded" x-collapse>
-                        <x-nav.sidebar-link :link="route('reportgeneration')" label="Report Generation" />
-                        {{-- <x-nav.sidebar-link :link="route('reportcustomization')" label="Report Customisation" /> --}}
-                    </div>
-                </div>
 
                 {{-- mobile services 7 --}}
                 {{-- <div class="flex-col items-center text-sm font-medium" x-data="{ expanded: $persist(false).as('assets.expanded') }">
@@ -554,6 +525,32 @@
         </div>
     </div> --}}
 
+                {{-- mobile services 6 --}}
+				 @if($mobileServicesEnabled)
+                <div class="flex-col items-center text-sm font-medium" x-data="{ expanded: $persist(false).as('reports.expanded') }">
+                    <x-nav.sidebar-link link="#" label="Reports" x-on:click="expanded = !expanded">
+                        <x-slot name="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+                            </svg>
+
+
+                        </x-slot>
+                        <div class="ml-auto">
+                            <!-- Heroicon name: outline chevron-down -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </x-nav.sidebar-link>
+                    <div class="pl-9" x-cloak x-show="expanded" x-collapse>
+                        <x-nav.sidebar-link :link="route('reportgeneration')" label="Report Generation" />
+                        {{-- <x-nav.sidebar-link :link="route('reportcustomization')" label="Report Customisation" /> --}}
+                    </div>
+                </div>
+				@endif
 	@if($retailAccountsEnabled)
         <div class="flex-col items-center text-sm font-medium" x-data="{ expanded: $persist(false).as('customers.expanded') }">
             <x-nav.sidebar-link link="#" label="Retail Customer Accounts" x-on:click="expanded = !expanded">

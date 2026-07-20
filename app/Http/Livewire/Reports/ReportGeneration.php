@@ -53,10 +53,12 @@ use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\reader;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use App\Imports\PortOutImport;
+use App\Models\OrderDetails;
 use App\Models\ReportFile;
 use Njoguamos\LaravelZohoOauth\Models\ZohoOauth;
 use Illuminate\Support\Facades\Http;
-
+use App\Models\ServiceDetail;
+use App\Models\NBNServiceActionLog;
 
 class reportgeneration extends Component implements HasForms
 {
@@ -84,6 +86,8 @@ class reportgeneration extends Component implements HasForms
     const UPDATE_REPORT = 8;
     const ORDER_REPORT = 9;
     const NBN_BILLING = 10;	
+    const BUROFLOW_NBN_BILLING = 11;	
+    const NBN_SERVICE_LIST_REPORT = 12;	
     const FORMAT_PDF = 'pdf';
     const FORMAT_CSV = 'csv';
 
@@ -129,7 +133,7 @@ class reportgeneration extends Component implements HasForms
     {
         if ($state != null) {
             $this->report_type = $state;
-            if ($state == "10") {
+            if ($state == "10" || $state == "11" || $state == "12") {
                 $this->hide_email = true;
             } else {
                 $this->hide_email = false;
@@ -191,7 +195,7 @@ class reportgeneration extends Component implements HasForms
 
         if ($state != null) {
             $this->report_type = $state;
-            if ($state == "9" || $state == "2" || $state == "10") {
+            if ($state == "9" || $state == "2" || $state == "10" || $state == "11" || $state == "12") {
                 $formatOption = ['csv' => 'CSV'];
             } else {
 
@@ -210,7 +214,7 @@ class reportgeneration extends Component implements HasForms
             $this->report_type = $state;
             if ($state == "1") {
                 $actionTypes = ['upload_report' => 'Upload Port Out Report'];
-            }elseif ($state == "10") {
+            }elseif ($state == "10" || $state == "11" || $state == "12") {
                 $actionTypes = ['generate' => 'Generate Report',];
             }else {
 
@@ -229,16 +233,18 @@ class reportgeneration extends Component implements HasForms
     {
 
         $reportTypeOptions = [
-            '1' => 'PORT OUT REPORT',
+            '1' => 'MOBILE PORT OUT REPORT',
             '2' => 'SELCOMM ORDERS STATUS REPORT',
             '3' => 'SIM CARD INVENTORY',
             '4' => 'ALLOCATED SIM BY RESELLER',
             '5' => 'UNALLOCATED SIM BY RESELLER',
-            '6' => 'SERVICE LISTING REPORT BY RESELLER',
+            '6' => 'MOBILE SERVICE LISTING REPORT BY RESELLER',
             '7' => 'MOBILE SERVICES TO GET BILLED IN THE LAST 24HRS ',
             '8' => 'LAST 24HR CHANGES TO MOBILE SERVICES',
-            '9' => 'NEW ORDERS',
-            '10' => 'NBN BILLING',
+            '9' => 'MOBILE NEW ORDERS',
+            // '10' => 'NBN BILLING',
+            '11' => 'BUROFLOW NBN BILLING',
+        	'12' => 'NBN SERVICE LIST REPORT',
         ];
 
         if ($this->tenant_id != 'admin2') {
@@ -259,13 +265,18 @@ class reportgeneration extends Component implements HasForms
                             ->required()
                             ->autofocus()
                             ->reactive()
-                            ->afterStateUpdated(function ($state) {
+                            ->afterStateUpdated(function ($state, callable $set) {
                                 $this->hideDateField($state);
                                 $this->resellerOption($state);
                                 $this->hideUploadField($state);
                                 $this->hideFields($state);
                                 $this->hideAction($state);
                             	$this->hideEmail($state);
+                            
+                            	$actionTypes = $this->actionTypes($state);
+        						if (!empty($actionTypes) && count($actionTypes) === 1) {
+            						$set('action', array_key_first($actionTypes));
+        						}
                             })
                             ->columnSpan(1),
 
@@ -297,6 +308,7 @@ class reportgeneration extends Component implements HasForms
                         Forms\Components\DatePicker::make('date_from')
                             ->label("From")
                             ->required()
+                    		->default(now()->subDays(30))
                             ->displayFormat('d-m-Y')
                             ->autofocus()
                             ->columnSpan(1)
@@ -306,6 +318,7 @@ class reportgeneration extends Component implements HasForms
                         Forms\Components\DatePicker::make('date_to')
                             ->label('To')
                             ->required()
+                    		->default(now())
                             ->displayFormat('d-m-Y')
                             ->autofocus()
                             ->columnSpan(1)
@@ -406,7 +419,7 @@ BLADE
                         } else if ($data['format'] == self::FORMAT_CSV) {
                             $csvFileName = storage_path('app/Sim Cards.csv');
                             $csvFile = fopen($csvFileName, 'w');
-                            $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Inventory ', 'Carrier'];
+                            $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Reseller Name', 'Carrier'];
                             fputcsv($csvFile, $csvHeader);
                             foreach ($simCards['simCards'] as $simCard) {
                                 fputcsv($csvFile, $simCard);
@@ -460,7 +473,7 @@ BLADE
                         } else if ($data['format'] == self::FORMAT_CSV) {
                             $csvFileName = storage_path('app/Allocated Sim By Reseller.csv');
                             $csvFile = fopen($csvFileName, 'w');
-                            $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Inventory ', 'Carrier'];
+                            $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Reseller Name', 'Carrier'];
                             fputcsv($csvFile, $csvHeader);
                             foreach ($allocated_sim_by_reseller['allocated_sim_by_reseller'] as $allocated_sim) {
                                 fputcsv($csvFile, $allocated_sim);
@@ -512,7 +525,7 @@ BLADE
                         } else if ($data['format'] == self::FORMAT_CSV) {
                             $csvFileName = storage_path('app/Unallocated Sim By Reseller.csv');
                             $csvFile = fopen($csvFileName, 'w');
-                            $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Inventory ', 'Carrier'];
+                            $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Reseller Name', 'Carrier'];
                             fputcsv($csvFile, $csvHeader);
                             foreach ($unallocated_sim_by_reseller['unallocated_sim_by_reseller'] as $unallocated_sim) {
                                 fputcsv($csvFile, $unallocated_sim);
@@ -828,7 +841,7 @@ BLADE
 
                         $csvFileName = storage_path('app/Sim Cards.csv');
                         $csvFile = fopen($csvFileName, 'w');
-                        $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Inventory ', 'Carrier'];
+                        $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Reseller Name', 'Carrier'];
                         fputcsv($csvFile, $csvHeader);
                         foreach ($simCards['simCards'] as $simCard) {
                             fputcsv($csvFile, $simCard);
@@ -859,7 +872,7 @@ BLADE
                     } else if ($data['format'] == self::FORMAT_CSV) {
                         $csvFileName = storage_path('app/Allocated Sim By Reseller.csv');
                         $csvFile = fopen($csvFileName, 'w');
-                        $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Inventory ', 'Carrier'];
+                        $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Reseller Name', 'Carrier'];
                         fputcsv($csvFile, $csvHeader);
                         foreach ($allocated_sim_by_reseller['allocated_sim_by_reseller'] as $allocated_sim) {
                             fputcsv($csvFile, $allocated_sim);
@@ -890,7 +903,7 @@ BLADE
                     } else if ($data['format'] == self::FORMAT_CSV) {
                         $csvFileName = storage_path('app/Unallocated Sim By Reseller.csv');
                         $csvFile = fopen($csvFileName, 'w');
-                        $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Inventory ', 'Carrier'];
+                        $csvHeader = ['SIM Card Number', 'Created At', 'Status', 'Mobile Number', 'Reseller Name', 'Carrier'];
                         fputcsv($csvFile, $csvHeader);
                         foreach ($unallocated_sim_by_reseller['unallocated_sim_by_reseller'] as $unallocated_sim) {
                             fputcsv($csvFile, $unallocated_sim);
@@ -1132,6 +1145,69 @@ BLADE
                     }
                 }
             }
+            if ($data['report_type'] == self::BUROFLOW_NBN_BILLING) {
+                $nbnBilling = $this->getBillingDataBuroflow($data);
+            
+                if (empty($nbnBilling['nbnBilling'])) {
+                    // Show error notification
+                    Notification::make()
+                        ->title('Error')
+                        ->body('Error: No data available.')
+                        ->status('danger')
+                        ->send();
+                } else {
+                    if ($data['format'] == self::FORMAT_CSV) {
+                        // Generate CSV
+                        $csvFileName = storage_path('app/NBN Billing.csv');
+                        $csvFile = fopen($csvFileName, 'w');
+            
+                        // Use the actual keys from the first row as headers
+                        $csvHeader = array_keys($nbnBilling['nbnBilling'][0]);
+                        fputcsv($csvFile, $csvHeader);
+            
+                        foreach ($nbnBilling['nbnBilling'] as $billing_data) {
+                            fputcsv($csvFile, $billing_data);
+                        }
+            
+                        fclose($csvFile);
+            
+                        return response()->download($csvFileName, 'NBN Billing.csv')
+                            ->deleteFileAfterSend(true);
+                    }
+                }
+            }
+        
+            if ($data['report_type'] == self::NBN_SERVICE_LIST_REPORT) {
+                $nbnServiceList = $this->getNbnServiceListData($data);
+            
+                if (empty($nbnServiceList['nbnServiceList'])) {
+                    // Show error notification
+                    Notification::make()
+                        ->title('Error')
+                        ->body('Error: No data available.')
+                        ->status('danger')
+                        ->send();
+                } else {
+                    if ($data['format'] == self::FORMAT_CSV) {
+                        // Generate CSV
+                        $csvFileName = storage_path('app/NBN Service List.csv');
+                        $csvFile = fopen($csvFileName, 'w');
+            
+                        // Use the actual keys from the first row as headers
+                        $csvHeader = array_keys($nbnServiceList['nbnServiceList'][0]);
+                        fputcsv($csvFile, $csvHeader);
+            
+                        foreach ($nbnServiceList['nbnServiceList'] as $service_data) {
+                            fputcsv($csvFile, $service_data);
+                        }
+            
+                        fclose($csvFile);
+            
+                        return response()->download($csvFileName, 'NBN Service List.csv')
+                            ->deleteFileAfterSend(true);
+                    }
+                }
+            }
             
         } else if ($state['action'] == "upload_report") {
             if ($data['report_type'] == self::PORT_OUT_REPORT) {
@@ -1160,41 +1236,133 @@ BLADE
         }
 
     }
+
     function getUserData(array $data)
+    {
+        switch ($data['report_type']) {
+            case self::REPORT_SIM_CARDS:
+                return $this->getSimCardData($data);
+            case self::REPORT_ALLOCATED_SIM:
+                return $this->getAllocatedSimByResellerData($data);
+            case self::REPORT_UNALLOCATED_SIM:
+                return $this->getUnallocatedSimByResellerData($data);
+            case self::REPORT_SERVICE_DETAIL:
+                return $this->getServiceListingRepoByResellerData($data);
+            case self::REPORT_MOBILE_SERVICES:
+                return $this->getMobileServiceData($data);
+            case self::UPDATE_REPORT:
+                return $this->getMobileServiceUpdates($data);
+            case self::ORDER_REPORT:
+                return $this->getNewOrders($data);
+            case self::SELCOMM_REPORT:
+                return $this->getSelcommReport($data);
+            default:
+                return [];
+        }
+    }
+
+    public function getSimCardData(array $data)
     {
         $sim_cards = SimCard::select(
             'simcards.sim_card_code',
             'simcards.created_at',
             'simcards.status',
             'simcards.mobile_number',
-            'resellers.reseller_inventory',
+            'resellers.reseller_name',
             'shipvias.shipvia_agent_name',
         )
-            ->leftJoin('resellers', 'resellers.id', '=', 'simcards.reseller_id')
-            ->leftJoin('orders', 'orders.mobile_number', '=', 'simcards.mobile_number')
-            ->leftJoin('shipvias', 'shipvias.id', '=', 'orders.shipvia_id')
-            ->whereBetween('simcards.created_at', [$data['date_from'], date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))]);
+        ->leftJoin('resellers', 'resellers.id', '=', 'simcards.reseller_id')
+        ->leftJoin('orders', 'orders.mobile_number', '=', 'simcards.mobile_number')
+        ->leftJoin('shipvias', 'shipvias.id', '=', 'orders.shipvia_id')
+        ->whereBetween('simcards.created_at', [$data['date_from'], date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))]);
 
+        if (tenant()->id === 'admin2') {
+            if (empty($data['reseller_name']) || $data['reseller_name'] == 'all') {
+                $simCards = $sim_cards->get()->toArray();
+            } else {
+                $resellerId = $data['reseller_name'];
+                $simCards = $sim_cards->where('simcards.reseller_id', '=', $resellerId)->get()->toArray();
+            }
+        } else {
+        
+            $tenantId = tenant()->id;
+    		$reseller = Reseller::where('reseller_status', 'active')
+                        ->where('tenant_id', $tenantId)
+                        ->first();
+
+        	$resellerId = $reseller->id;
+            $simCards = $sim_cards->where('simcards.reseller_id', '=',  $resellerId)->get()->toArray();
+        }
+
+        $simCards = $this->unique_multidim_array($simCards, 'sim_card_code'); 
+
+        $result = ['simCards' => $simCards];
+
+        return $result;
+    }
+
+    public function getAllocatedSimByResellerData(array $data)
+    {
         $allocated_sim_by_resellers = SimCard::select(
             'simcards.sim_card_code',
             'simcards.created_at',
             'simcards.status',
             'simcards.mobile_number',
-            'resellers.reseller_inventory',
+            'resellers.reseller_name',
             'shipvias.shipvia_agent_name',
         )
-            ->leftJoin('resellers', 'resellers.id', '=', 'simcards.reseller_id')
-            ->leftJoin('orders', 'orders.mobile_number', '=', 'simcards.mobile_number')
-            ->leftJoin('shipvias', 'shipvias.id', '=', 'orders.shipvia_id') // Left join with shipvia table
-            ->where('simcards.status', '=', 'ALLOCATED')
-            ->whereBetween('simcards.created_at', [$data['date_from'], date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))]);
+        ->leftJoin('resellers', 'resellers.id', '=', 'simcards.reseller_id')
+        ->leftJoin('orders', 'orders.mobile_number', '=', 'simcards.mobile_number')
+        ->leftJoin('shipvias', 'shipvias.id', '=', 'orders.shipvia_id')
+        ->where('simcards.status', 'ALLOCATED')
+        ->whereBetween('simcards.created_at', [
+            $data['date_from'], 
+            date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))
+        ]);
 
+        if (tenant()->id === 'admin2') {
+
+            if (empty($data['reseller_name']) || $data['reseller_name'] == 'all') {
+                $allocated_sim_by_reseller = $allocated_sim_by_resellers->get()->toArray();
+            } else {
+                $allocated_sim_by_reseller = $allocated_sim_by_resellers
+                    ->where('simcards.reseller_id', $data['reseller_name'])
+                    ->get()
+                    ->toArray();
+            }
+
+        } else {
+
+            $tenantId = tenant()->id;
+
+            $reseller = Reseller::where('reseller_status', 'active')
+                ->where('tenant_id', $tenantId)
+                ->first();
+
+            $allocated_sim_by_reseller = $allocated_sim_by_resellers
+                ->where('simcards.reseller_id', $reseller->id)
+                ->get()
+                ->toArray();
+        }
+
+        $allocated_sim_by_reseller = $this->unique_multidim_array(
+            $allocated_sim_by_reseller,
+            'sim_card_code'
+        );
+
+        return [
+            'allocated_sim_by_reseller' => $allocated_sim_by_reseller
+        ];
+    }
+
+    public function getUnallocatedSimByResellerData(array $data)
+    {
         $unallocated_sim_by_resellers = SimCard::select(
             'simcards.sim_card_code',
             'simcards.created_at',
             'simcards.status',
             'simcards.mobile_number',
-            'resellers.reseller_inventory',
+            'resellers.reseller_name',
             'shipvias.shipvia_agent_name',
         )
             ->leftJoin('resellers', 'resellers.id', '=', 'simcards.reseller_id')
@@ -1203,6 +1371,32 @@ BLADE
             ->where('simcards.status', '=', 'AVAILABLE')
             ->whereBetween('simcards.created_at', [$data['date_from'], date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))]);
 
+        if(tenant()->id === 'admin2') {
+            if (empty($data['reseller_name']) || $data['reseller_name'] == 'all') {
+                $unallocated_sim_by_reseller = $unallocated_sim_by_resellers->get()->toArray();
+            } else {
+                $resellerId = $data['reseller_name'];
+                $unallocated_sim_by_reseller = $unallocated_sim_by_resellers->where('simcards.reseller_id', '=', $resellerId)->get()->toArray();
+            }
+        } else {
+        
+            $tenantId = tenant()->id;
+    		$reseller = Reseller::where('reseller_status', 'active')
+                        ->where('tenant_id', $tenantId)
+                        ->first();
+            $resellerId = $reseller->id;
+            $unallocated_sim_by_reseller = $unallocated_sim_by_resellers->where('simcards.reseller_id', '=', $resellerId)->get()->toArray();
+        }
+        
+        $unallocated_sim_by_reseller = $this->unique_multidim_array($unallocated_sim_by_reseller, 'sim_card_code'); 
+
+        $result = ['unallocated_sim_by_reseller' => $unallocated_sim_by_reseller];
+
+        return $result;
+    }
+
+    public function getserviceListingRepoByResellerData(array $data)
+    {
         $service_listing = MobileService::select(
             'mobile_services.service_status',
             'mobile_services.order_id',
@@ -1219,6 +1413,30 @@ BLADE
             // ->where('resellers.retail_billing', '=', 'Yes')
             ->whereBetween('mobile_services.created_at', [$data['date_from'], date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))]);
 
+        if(tenant()->id === 'admin2') {
+            if (empty($data['reseller_name']) || $data['reseller_name'] == 'all') {
+                $service_listing_repo_by_reseller = $service_listing->get()->toArray();
+            } else {
+                $resellerId = $data['reseller_name'];
+                $service_listing_repo_by_reseller = $service_listing->where('mobile_services.reseller_id', '=', $resellerId)->get()->toArray();
+            }
+        } else {
+        
+            $tenantId = tenant()->id;
+    		$reseller = Reseller::where('reseller_status', 'active')
+                        ->where('tenant_id', $tenantId)
+                        ->first();
+            $resellerId = $reseller->id;
+            $service_listing_repo_by_reseller = $service_listing->where('mobile_services.reseller_id', '=', $resellerId)->get()->toArray();
+        }
+
+        $result = ['service_listing_repo_by_reseller' => $service_listing_repo_by_reseller];
+
+        return $result;
+    }
+
+    public function getMobileServiceData(array $data)
+    {
         $mobile_services = MobileService::select(
             'mobile_services.mobile_service_id',
             'mobile_services.mobile_number',
@@ -1238,45 +1456,31 @@ BLADE
             ->leftJoin('wholesale_packages', 'wholesale_packages.id', '=', 'mobile_services.wholesale_package_id')
             ->whereBetween('mobile_services.created_at', [$data['date_from'], date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))])
             ->groupBy('mobile_services.mobile_service_id');
-// dd($mobile_services);
-        $new_orders = Order::select(
-            'orders.order_id',
-            'orders.mobile_number',
-            'orders.created_at',
-            DB::raw("
-             CASE
-                    WHEN porting_details.mobile_number IS NOT NULL THEN 'Yes'
-                    ELSE 'No'
-                END AS porting_status"),
-            'resellers.reseller_name',
-            'orders.customer_reference',
-            'orders.retail_account_name',
-            'wholesale_packages.wholesale_package_name',
-            'wholesale_package_options.wholesale_package_option_name',
-            'orders.retails_discount_mrc_dollar',
-            'orders.retails_discount_mrc_precentage',
-            'data_pools.description',
-            'orders.cost_centre',
-            'orders.end_user_title',
-            DB::raw("LEFT(orders.end_user_first_name, 1) as end_user_first_initial"),
-            'orders.end_user_first_name',
-            'orders.end_user_last_name',
-            'orders.end_user_address_line_one',
-            'orders.end_user_address_line_two',
-            'orders.city',
-            'orders.state',
-            'orders.postal_code',
-            'orders.country',
 
+        if(tenant()->id === 'admin2') {
+            if (empty($data['reseller_name']) || $data['reseller_name'] == 'all') {
+                $mobile_service = $mobile_services->get()->toArray();
+            } else {
+                $resellerId = $data['reseller_name'];
+                $mobile_service = $mobile_services->where('mobile_services.reseller_id', '=', $resellerId)->get()->toArray();
+            }
+        } else {
+        
+            $tenantId = tenant()->id;
+    		$reseller = Reseller::where('reseller_status', 'active')
+                        ->where('tenant_id', $tenantId)
+                        ->first();
+            $resellerId = $reseller->id;
+            $mobile_service = $mobile_services->where('mobile_services.reseller_id', '=',$resellerId)->get()->toArray();
+        }
 
-        )
-            ->leftJoin('resellers', 'orders.reseller_id', '=', 'resellers.id')
-            ->leftJoin('wholesale_packages', 'orders.wholesale_package_id', '=', 'wholesale_packages.id')
-            ->leftJoin('wholesale_package_options', 'orders.wholesale_package_option_id', '=', 'wholesale_package_options.id')
-            ->leftJoin('porting_details', 'orders.mobile_number', '=', 'porting_details.mobile_number')
-            ->leftJoin('data_pools', 'orders.data_pool_id', '=', 'data_pools.datapool_id')
-            ->where('orders.order_status', '=', 'new-order');
+        $result = ['mobile_service' => $mobile_service];
 
+        return $result;
+    }
+
+    public function getMobileServiceUpdates(array $data)
+    {
             $mobile_updates = MobileService::select(
                 'mobile_services.order_id',
                 'mobile_services.mobile_number',
@@ -1364,8 +1568,95 @@ BLADE
                 'resellers.reseller_name', 
                 'resellers.reseller_billing_account_no'
             );
-            
-            $selcomm_reports = SelcommServiceOrder::select(
+
+        if(tenant()->id === 'admin2') {
+            if (empty($data['reseller_name']) || $data['reseller_name'] == 'all') {
+                $mobile_update = $mobile_updates->get()->toArray();
+            } else {
+                $resellerId = $data['reseller_name'];
+                $mobile_update = $mobile_updates->where('mobile_services.reseller_id', '=', $resellerId)->get()->toArray();
+            }
+        } else {
+        
+            $tenantId = tenant()->id;
+    		$reseller = Reseller::where('reseller_status', 'active')
+                        ->where('tenant_id', $tenantId)
+                        ->first();
+            $resellerId = $reseller->id;
+            $mobile_update = $mobile_updates->where('mobile_services.reseller_id', '=',  $resellerId)->get()->toArray();
+        }
+
+        $result = ['mobile_update' => $mobile_update];
+
+        return $result;
+    }
+
+    public function getNewOrders(array $data)
+    {
+            $new_orders = Order::select(
+            'orders.order_id',
+            'orders.mobile_number',
+            'orders.created_at',
+            DB::raw("
+             CASE
+                    WHEN porting_details.mobile_number IS NOT NULL THEN 'Yes'
+                    ELSE 'No'
+                END AS porting_status"),
+            'resellers.reseller_name',
+            'orders.customer_reference',
+            'orders.retail_account_name',
+            'wholesale_packages.wholesale_package_name',
+            'wholesale_package_options.wholesale_package_option_name',
+            'orders.retails_discount_mrc_dollar',
+            'orders.retails_discount_mrc_precentage',
+            'data_pools.description',
+            'orders.cost_centre',
+            'orders.end_user_title',
+            DB::raw("LEFT(orders.end_user_first_name, 1) as end_user_first_initial"),
+            'orders.end_user_first_name',
+            'orders.end_user_last_name',
+            'orders.end_user_address_line_one',
+            'orders.end_user_address_line_two',
+            'orders.city',
+            'orders.state',
+            'orders.postal_code',
+            'orders.country',
+
+
+        )
+            ->leftJoin('resellers', 'orders.reseller_id', '=', 'resellers.id')
+            ->leftJoin('wholesale_packages', 'orders.wholesale_package_id', '=', 'wholesale_packages.id')
+            ->leftJoin('wholesale_package_options', 'orders.wholesale_package_option_id', '=', 'wholesale_package_options.id')
+            ->leftJoin('porting_details', 'orders.mobile_number', '=', 'porting_details.mobile_number')
+            ->leftJoin('data_pools', 'orders.data_pool_id', '=', 'data_pools.datapool_id')
+            ->where('orders.order_status', '=', 'new-order');
+
+        if(tenant()->id === 'admin2') {
+            if (empty($data['reseller_name']) || $data['reseller_name'] == 'all') {
+                $new_order = $new_orders->get()->toArray();
+            } else {
+                $resellerId = $data['reseller_name'];
+                $new_order = $new_orders->where('orders.reseller_id', '=', $resellerId)->get()->toArray();
+            }
+        } else {
+        
+            $tenantId = tenant()->id;
+    		$reseller = Reseller::where('reseller_status', 'active')
+                        ->where('tenant_id', $tenantId)
+                        ->first();
+            $resellerId = $reseller->id;
+            $new_order = $new_orders->where('orders.reseller_id', '=', $resellerId)->get()->toArray();
+        }
+
+        $new_order = $this->unique_multidim_array($new_order, 'order_id'); 
+        $result = ['new_order' => $new_order];
+
+        return $result;
+    }
+
+    public function getSelcommReport(array $data)
+    {
+        $selcomm_reports = SelcommServiceOrder::select(
                 'selcomm_service_orders.order_id',
                 'selcomm_service_orders.action_type',
                 'selcomm_service_orders.status',
@@ -1385,68 +1676,16 @@ BLADE
                     )');
             })
             ->whereBetween('selcomm_service_orders.created_at', [$data['date_from'], date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))]);
-		$selcomm_report = [];
-        if (tenant()->id === 'admin2') {
+        $selcomm_report = [];
+        if(tenant()->id === 'admin2') {
             if (empty($data['reseller_name']) || $data['reseller_name'] == 'all') {
-                $simCards = $sim_cards->get()->toArray();
-                $allocated_sim_by_reseller = $allocated_sim_by_resellers->get()->toArray();
-                $unallocated_sim_by_reseller = $unallocated_sim_by_resellers->get()->toArray();
-                $service_listing_repo_by_reseller = $service_listing->get()->toArray();
-                $mobile_service = $mobile_services->get()->toArray();
-                $mobile_update = $mobile_updates->get()->toArray();
-                $new_order = $new_orders->get()->toArray();
                 $selcomm_report = $selcomm_reports->get()->toArray();
-            } else {
-                $resellerId = $data['reseller_name'];
-                $simCards = $sim_cards->where('simcards.reseller_id', '=', $resellerId)->get()->toArray();
-                $allocated_sim_by_reseller = $allocated_sim_by_resellers->where('simcards.reseller_id', '=', $resellerId)->get()->toArray();
-                $unallocated_sim_by_reseller = $unallocated_sim_by_resellers->where('simcards.reseller_id', '=', $resellerId)->get()->toArray();
-                $service_listing_repo_by_reseller = $service_listing->where('mobile_services.reseller_id', '=', $resellerId)->get()->toArray();
-                $mobile_service = $mobile_services->where('mobile_services.reseller_id', '=', $resellerId)->get()->toArray();
-                $mobile_update = $mobile_updates->where('mobile_services.reseller_id', '=', $resellerId)->get()->toArray();
-                $new_order = $new_orders->where('orders.reseller_id', '=', $resellerId)->get()->toArray();
             }
-
-        } else {
-        
-            $tenantId = tenant()->id;
-    		$reseller = Reseller::where('reseller_status', 'active')
-                        ->where('tenant_id', $tenantId)
-                        ->first();
-
-        	$resellerId = $reseller->id;
-            $simCards = $sim_cards->where('simcards.reseller_id', '=',  $resellerId)->get()->toArray();
-            $allocated_sim_by_reseller = $allocated_sim_by_resellers->where('simcards.reseller_id', '=',  $resellerId)->get()->toArray();
-            $unallocated_sim_by_reseller = $unallocated_sim_by_resellers->where('simcards.reseller_id', '=', $resellerId)->get()->toArray();
-            $service_listing_repo_by_reseller = $service_listing->where('mobile_services.reseller_id', '=', $resellerId)->get()->toArray();
-            $mobile_service = $mobile_services->where('mobile_services.reseller_id', '=',$resellerId)->get()->toArray();
-            $mobile_update = $mobile_updates->where('mobile_services.reseller_id', '=',  $resellerId)->get()->toArray();
-            $new_order = $new_orders->where('orders.reseller_id', '=', $resellerId)->get()->toArray();
-
         }
-    
-    $simCards = $this->unique_multidim_array($simCards, 'sim_card_code'); 
- 	$allocated_sim_by_reseller = $this->unique_multidim_array($allocated_sim_by_reseller, 'sim_card_code'); 
- 	$unallocated_sim_by_reseller = $this->unique_multidim_array($unallocated_sim_by_reseller, 'sim_card_code'); 
-// 	$service_listing_repo_by_reseller = unique_multidim_array($service_listing_repo_by_reseller, 'service_listing_id'); 
-// 	$mobile_service = unique_multidim_array($mobile_service, 'order_id'); 
-//  $mobile_update = unique_multidim_array($mobile_update, 'order_id'); 
-	$new_order = $this->unique_multidim_array($new_order, 'order_id'); 
 
+        $result = ['selcomm_report' => $selcomm_report];
 
-        $result = [
-            'simCards' => $simCards,
-            'allocated_sim_by_reseller' => $allocated_sim_by_reseller,
-            'unallocated_sim_by_reseller' => $unallocated_sim_by_reseller,
-            'mobile_service' => $mobile_service,
-            'service_listing_repo_by_reseller' => $service_listing_repo_by_reseller,
-            'mobile_update' => $mobile_update,
-            'new_order' => $new_order,
-            'selcomm_report' => $selcomm_report
-        ];
-    // dd($result);
         return $result;
-
     }
 
 	function unique_multidim_array($array, $key) {
@@ -1473,165 +1712,421 @@ BLADE
         // }
     }
 
-public function getBillingData(array $data)
-{
-if ($data['reseller_name'] !== 'all') {
-    $reseller = Reseller::where('id', $data['reseller_name'])->first();
-    $tenant   = $this->tenant_id;
+    public function getBillingDataBuroflow(array $data)
+    {
+        
+		$service = ServiceDetail::on('mysql')
+    		->join('order_details', 'order_details.service_id', '=', 'service_details.service_id')
+    		->where('order_details.order_status', 'Completed')
+        	->whereBetween('service_details.service_activation_date', [$data['date_from'], date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))]);
+// dd($service->count());
+		if ($data['reseller_name'] !== 'all') {
 
-	if($reseller->reseller_id == 2){
-    	$reseller->reseller_id = 249;
+    		$reseller = Reseller::where('id', $data['reseller_name'])->first();
+
+    		if ($reseller) {
+        		$resellerId = ($reseller->reseller_id == 2) ? 249 : $reseller->reseller_id;
+
+        		$service->where('service_details.reseller_id', $resellerId);
+    		}
+		}
+
+		$records = $service->get();
+    
+    //dd(count($records));
+        $cards =[];
+        foreach($records as $service){
+        // dd($service['service_id']);
+            $order = OrderDetails::on('mysql')->where('service_id',$service->service_id)->first();
+            $reseller = Reseller::where('reseller_id',$service->reseller_id)->first();
+            // build record for Excel report
+            $record = [
+                'Status'             => $order->order_status ?? '',
+                'Site Name'          => $order->site_name ?? '',
+                'Reseller'           => $reseller->reseller_name ?? '',
+                'Speed'              => $service->plan_speed ?? '',
+                'Service ID'         => $service->service_id ?? '',
+                'AVC ID'             => $order->avc_id ?? '',
+                'Service Type'       => $order->service_type ?? '',
+                'Technology Type'    => $order->technology_type ?? '',           	
+                'Service Activated Date'    => $service->service_activation_date ?? '',           	
+                'Order Created Date'    => $order->created_at ?? '',
+                'Buroflow Reference' => $service->reference ?? '',
+                'Retail Account No'  => $order->retail_account ?? '',
+                'Customer Reference' => $service->customer_reference ?? '',
+                'Buroserv User Name' => $order->user_name ?? '',
+                'Customer Name'      => $order->end_user ?? '',
+                'Customer Term'      => $order->customer_term." "."Months" ?? null,
+                'Installation Fee'   => $order->install_fee ?? 0,
+                'Mrc' 				 => $order->mrc ?? 0,
+                'Subsequent Installation Fee' => $order->subsequent_installation_fee ?? 0,
+                'New Development Fee'         => $order->new_development_fee ?? 0,
+                'Technician Fee'              => $order->technician_fee ?? 0,
+                'NTD Installation Fee'        => $order->ntd_installation_fee ?? 0,
+                'Wholesale Billing Account No' => $reseller->reseller_billing_account_no,
+            ];
+
+            $cards [] = $record;
+        }
+
+
+        return [
+            'nbnBilling' => $cards
+        ];
     }
-}
-    $token = ZohoOauth::on('mysql')->latest()->first();
-    $accessToken = 'Zoho-oauthtoken ' . $token->access_token;
 
-    $cards = [];
-    $layoutIds = [
-        '31914000009019507', '31914000009009787', '31914000008967923',
-        '31914000009020091','31914000000046029', '31914000001903207'
-    ];
+	public function getNbnServiceListData(array $data)
+    {
+        $service = OrderDetails::on('mysql')
+            ->select(
+                'order_details.*',
+                'service_details.service_activation_date',     		
+                'service_details.service_status',
+            )
+            ->leftJoin(
+                'service_details',
+                'service_details.service_id',
+                '=',
+                'order_details.service_id'
+            )
+            ->whereBetween(
+                'order_details.created_date',
+                [
+                    $data['date_from'],
+                    date('Y-m-d', strtotime($data['date_to'] . ' + 1 day'))
+                ]
+            );
 
-    // mapping of layout_id => stage_name
-    $stageMap = [
-        '31914000000046029' => 'Service Transferred',
-        '31914000009009787' => 'Service Transferred',
-        '31914000001903207' => 'Service Delivered',
-        '31914000009020091' => 'Service Delivered',
-        '31914000008967923' => 'Service Delivered',
-        '31914000009019507' => 'Service Transferred',
-    ];
+        if ($data['reseller_name'] !== 'all') {
 
-    foreach ($layoutIds as $layoutId) {
-        $response = Http::withHeaders([
-            'Authorization' => $accessToken
-        ])->get('https://orchestly.zoho.com/blueprint/api/buroserv/job', [
-            'layout_id'  => $layoutId,
-            'sort_by'    => 'modified_date',
-            'sort_order' => 'descending'
-        ]);
+            $reseller = Reseller::where('id', $data['reseller_name'])->first();
 
-        if ($response->successful()) {
-            $return_cards = $response->json();
+            if ($reseller) {
 
-            foreach ($return_cards['job_list'] as $card) {
-                // stage filter
-                if (!isset($stageMap[$layoutId]) || $card['stage_name'] !== $stageMap[$layoutId]) {
-                    continue;
-                }
+                $resellerId = ($reseller->reseller_id == 2)
+                    ? 249
+                    : $reseller->reseller_id;
 
-                // reseller filter
-                if ($data['reseller_name'] !== 'all') {
-                    if (
-                        empty($card['fields']['customfield_shorttext46']) ||
-                        $card['fields']['customfield_shorttext46'] != $reseller->reseller_id
-                    ) {
-                        continue;
-                    }
-                }
-            
-            	$billingAccountNo = '';
-				if (!empty($card['fields']['customfield_shorttext46'])) {
-				    $resellerFromCard = Reseller::where('reseller_id', $card['fields']['customfield_shorttext46'])->first();
-				    if ($resellerFromCard) {
-				        $billingAccountNo = $resellerFromCard->reseller_billing_account_no;
-				    }
-				}
-
-                // build record for Excel report
-                $record = [
-                    'Card Id'            => ($card['prefix'] ?? '') . '-' . ($card['no'] ?? ''),
-                    'Card Title'         => $card['title'] ?? '',
-                    'Stage'              => $card['stage_name'] ?? '',
-                    'Site Name'          => $card['fields']['customfield_shorttext34'] ?? '',
-                    'Reseller'           => $card['fields']['customfield_shorttext24'] ?? '',
-					'Speed' => in_array($layoutId, ['31914000000046029', '31914000001903207'])
-					              ? $this->mapSpeedPicklist($card['fields']['customfield_dropdown6'] ?? null)
-					              : ($card['fields']['customfield_shorttext104'] ?? ''),
-                    'Service ID'         => $card['fields']['customfield_shorttext35'] ?? '',
-                	'AVC ID'      => $card['fields']['customfield_shorttext100'] ?? '',
-                	'Access Type'      => $this->mapAccessTypelist(
-                                                $card['fields']['customfield_dropdown5'] ?? null),           	
-                    'Completion Date'    => $card['fields']['customfield_date6_utc'] ?? '',
-                    'Buroflow Reference' => $card['fields']['customfield_shorttext22'] ?? '',
-                    'Retail Account No'  => $card['fields']['customfield_shorttext16'] ?? '',
-                    'Customer Reference' => $card['fields']['customfield_shorttext18'] ?? '',
-                    'Reseller ID'        => $card['fields']['customfield_shorttext46'] ?? '',
-                    'Buroserv User Name' => $card['fields']['customfield_shorttext53'] ?? '',
-                    'Customer Name'      => $card['fields']['customfield_shorttext21'] ?? '',
-                    'Customer Term'      => $this->mapTermPicklist(
-                                                $card['fields']['customfield_dropdown14'] ?? null),
-                	'Subsequent Installation Fee' => $card['fields']['customfield_decimal1'] ?? 0,
-    				'New Development Fee'         => $card['fields']['customfield_decimal2'] ?? 0,
-    				'Technician Fee'              => $card['fields']['customfield_shorttext172'] ?? 0,
-    				'NTD Installation Fee'        => $card['fields']['customfield_shorttext173'] ?? 0,
-                	'Reseller Installation Fee'        => $card['fields']['customfield_shorttext56'] ?? 0,
-                	'Wholesale Billing Account No' => $billingAccountNo,
-                ];
-
-                $cards[] = $record;
+                $service->where(
+                    'order_details.reseller_id',
+                    $resellerId
+                );
             }
-        } else {
-            \Log::error("Zoho API request failed for layout_id {$layoutId}", [
-                'status' => $response->status(),
-                'body'   => $response->body()
-            ]);
+        }
+
+
+        $records = $service->get();
+
+
+        $cards = [];
+
+        foreach ($records as $order) {
+
+            $reseller = Reseller::where(
+                'reseller_id',
+                $order->reseller_id
+            )->first();
+
+        	$terminatedDate = NBNServiceActionLog::on('mysql')->where('service_id',$order->service_id)->where('status','Terminated')->first();
+            $record = [
+            	'Buroflow Reference' =>  $order->reference ?? '',            	
+                'Service Type' => $order->service_type ?? '',
+                'Order Status' => $order->order_status ?? '',
+            	'Customer Reference' => $order->customer_reference ?? '',
+            	'Customer Name' => $order->end_user ?? '',
+                'Customer Term' => !empty($order->customer_term) ? $order->customer_term . ' Months' : '',
+            	'Order Created User' => $order->user_name ?? '',
+            	'Order Created Date' => $order->created_at ?? '',
+                'Site Name' => $order->site_name ?? '',
+                'Reseller' => $reseller->reseller_name ?? '',
+                'Speed' => $order->service_speed ?? '',  
+            	'Carrier' => $order->carrier ?? '',         
+                'Service ID' => $order->service_id ?? '',  
+            	'Service Status' => $order->service_status ?? '',
+                'AVC ID' => $order->avc_id ?? '',
+                'Technology Type' => $order->technology_type ?? '',
+                'Service Activated Date' =>  $order->service_activation_date ?? '',
+                'Termination Date' => $terminatedDate->updated_at ?? '',
+                'Retail Account No' =>  $order->retail_account ?? '',
+                'Installation Fee' => $order->install_fee ?? 0,
+                'Mrc' => $order->mrc ?? 0,
+                'Subsequent Installation Fee' => $order->subsequent_installation_fee ?? 0,
+                'New Development Fee' => $order->new_development_fee ?? 0,
+                'Technician Fee' => $order->technician_fee ?? 0,
+                'NTD Installation Fee' => $order->ntd_installation_fee ?? 0,
+                'Wholesale Billing Account No' => $reseller->reseller_billing_account_no ?? '',            	
+            ];
+
+
+            $cards[] = $record;
+        }
+
+
+        return [
+            'nbnServiceList' => $cards
+        ];
+    }
+
+    public function getBillingData(array $data)
+    {
+    if ($data['reseller_name'] !== 'all') {
+        $reseller = Reseller::where('id', $data['reseller_name'])->first();
+        $tenant   = $this->tenant_id;
+
+        if($reseller->reseller_id == 2){
+            $reseller->reseller_id = 249;
         }
     }
+        $token = ZohoOauth::on('mysql')->latest()->first();
+        $accessToken = 'Zoho-oauthtoken ' . $token->access_token;
 
-    return [
-        'nbnBilling_report' => $cards
-    ];
-}
+        $cards = [];
+        $layoutIds = [
+            '31914000009019507', '31914000009009787', '31914000008967923',
+            '31914000009020091','31914000000046029', '31914000001903207'
+        ];
 
-private function mapSpeedPicklist($picklistId)
-{
-    $picklist = [
-        '31914000000046201' => "12Mbps/1Mbps",
-        '31914000000046202' => "25Mbps/5Mbps",
-        '31914000000046203' => "25Mbps/5-10Mbps",
-        '31914000000046204' => "25-50Mbps/5-20Mbps",
-        '31914000000046205' => "25Mbps/10Mbps",
-        '31914000000046206' => "50Mbps/20Mbps",
-        '31914000000046207' => "100Mbps/20Mbps",
-        '31914000000046208' => "25-100Mbps/5-40Mbps",
-        '31914000000046209' => "100Mbps/40Mbps",
-        '31914000000046210' => "250Mbps/25Mbps",
-        '31914000000046212' => "250Mbps/100Mbps",
-        '31914000000046211' => "500Mbps/200Mbps",
-        '31914000000046214' => "1000Mbps/50Mbps",
-        '31914000000046213' => "1000Mbps/400Mbps",
-        '31914000000046216' => "FW Plus",
-        '31914000009361996' => "50-100Mbps/20-40Mbps",
-    ];
+        // mapping of layout_id => stage_name
+        $stageMap = [
+            '31914000000046029' => 'Service Transferred',
+            '31914000009009787' => 'Service Transferred',
+            '31914000001903207' => 'Service Delivered',
+            '31914000009020091' => 'Service Delivered',
+            '31914000008967923' => 'Service Delivered',
+            '31914000009019507' => 'Service Transferred',
+        ];
 
-    return $picklist[$picklistId] ?? '';
-}
+        foreach ($layoutIds as $layoutId) {
+            $response = Http::withHeaders([
+                'Authorization' => $accessToken
+            ])->get('https://orchestly.zoho.com/blueprint/api/buroserv/job', [
+                'layout_id'  => $layoutId,
+                'sort_by'    => 'modified_date',
+                'sort_order' => 'descending'
+            ]);
 
-private function mapAccessTypelist($picklistId)
-{
-    $picklist = [
-        '31914000000046198' => "NFAS",
-        '31914000000046197' => "NCAS",
-        '31914000000046200' => "NHAS",
-        '31914000000046199' => "NWAS",
-    ];
+            if ($response->successful()) {
+                $return_cards = $response->json();
 
-    return $picklist[$picklistId] ?? '';
-}
+                foreach ($return_cards['job_list'] as $card) {
+                    // stage filter
+                    if (!isset($stageMap[$layoutId]) || $card['stage_name'] !== $stageMap[$layoutId]) {
+                        continue;
+                    }
 
-private function mapTermPicklist($picklistId)
-{
-    $picklist = [
-        '31914000001197934' => "0 Months",
-        '31914000001197935' => "12 Months",
-        '31914000001197936' => "24 Months",
-        '31914000001197937' => "36 Months",
-        '31914000001197938' => "48 Months",
-    ];
+                    // reseller filter
+                    if ($data['reseller_name'] !== 'all') {
+                        if (
+                            empty($card['fields']['customfield_shorttext46']) ||
+                            $card['fields']['customfield_shorttext46'] != $reseller->reseller_id
+                        ) {
+                            continue;
+                        }
+                    }
+                
+                    $billingAccountNo = '';
+                    if (!empty($card['fields']['customfield_shorttext46'])) {
+                        $resellerFromCard = Reseller::where('reseller_id', $card['fields']['customfield_shorttext46'])->first();
+                        if ($resellerFromCard) {
+                            $billingAccountNo = $resellerFromCard->reseller_billing_account_no;
+                        }
+                    }
 
-    return $picklist[$picklistId] ?? '';
-}
+                    // build record for Excel report
+                    $record = [
+                        'Card Id'            => ($card['prefix'] ?? '') . '-' . ($card['no'] ?? ''), 
+                        'Card Title'         => $card['title'] ?? '',
+                        'Stage'              => $card['stage_name'] ?? '',
+                        'Site Name'          => $card['fields']['customfield_shorttext34'] ?? '',
+                        'Reseller'           => $card['fields']['customfield_shorttext24'] ?? '',
+                        'Speed' => in_array($layoutId, ['31914000000046029', '31914000001903207'])
+                                    ? $this->mapSpeedPicklist($layoutId, $card['fields']['customfield_dropdown6'] ?? null)
+                                    : ($card['fields']['customfield_shorttext104'] ?? ''),
+                        'Service ID'         => $card['fields']['customfield_shorttext35'] ?? '',
+                        'AVC ID'      => $card['fields']['customfield_shorttext100'] ?? '',
+                        'Access Type'      => $this->mapAccessTypelist($layoutId,
+                                                    $card['fields']['customfield_dropdown5'] ?? null),           	
+                        'Completion Date'    => $card['fields']['customfield_date6_utc'] ?? '',
+                        'Buroflow Reference' => $card['fields']['customfield_shorttext22'] ?? '',
+                        'Retail Account No'  => $card['fields']['customfield_shorttext16'] ?? '',
+                        'Customer Reference' => $card['fields']['customfield_shorttext18'] ?? '',
+                        'Reseller ID'        => $card['fields']['customfield_shorttext46'] ?? '',
+                        'Buroserv User Name' => $card['fields']['customfield_shorttext53'] ?? '',
+                        'Customer Name'      => $card['fields']['customfield_shorttext21'] ?? '',
+                        'Customer Term'      => $this->mapTermPicklist($layoutId,
+                                                    $card['fields']['customfield_dropdown14'] ?? null),
+                        'Subsequent Installation Fee' => $card['fields']['customfield_decimal1'] ?? 0,
+                        'New Development Fee'         => $card['fields']['customfield_decimal2'] ?? 0,
+                        'Technician Fee'              => $card['fields']['customfield_shorttext172'] ?? 0,
+                        'NTD Installation Fee'        => $card['fields']['customfield_shorttext173'] ?? 0,
+                        'Reseller Installation Fee'        => $card['fields']['customfield_shorttext56'] ?? 0,
+                        'Wholesale Billing Account No' => $billingAccountNo,
+                    ];
+
+                    $cards[] = $record;
+                }
+            } else {
+                \Log::error("Zoho API request failed for layout_id {$layoutId}", [
+                    'status' => $response->status(),
+                    'body'   => $response->body()
+                ]);
+            }
+        }
+
+        return [
+            'nbnBilling_report' => $cards
+        ];
+    }
+
+    private function mapSpeedPicklist($layoutId, $picklistId)
+    {
+        if ($layoutId == '31914000001903207') {
+            // NBN New Order
+            $picklist = [
+                '31914000000046201' => '12Mbps/1Mbps',
+                '31914000000046202' => '25Mbps/5Mbps',
+                '31914000000046203' => '25Mbps/10Mbps',
+                '31914000000046205' => '25Mbps/10Mbps',
+                '31914000000046204' => '50Mbps/20Mbps',
+                '31914000000046206' => '50Mbps/20Mbps',
+                '31914000000046207' => '100Mbps/20Mbps',
+                '31914000009361996' => '100Mbps/40Mbps',
+                '31914000000046208' => '100Mbps/40Mbps',
+                '31914000000046209' => '100Mbps/40Mbps',
+                '31914000000046210' => '250Mbps/25Mbps',
+                '31914000000046212' => '250Mbps/100Mbps',
+                '31914000000046211' => '500Mbps/200Mbps',
+                '31914000000046214' => '1000Mbps/50Mbps',
+                '31914000000046213' => '1000Mbps/400Mbps',
+                '31914000000046216' => 'Fixed Wireless Plus',
+                '31914000011832277' => '500Mbps/50Mbps',
+                '31914000011832278' => '750Mbps/50Mbps',
+                '31914000011832279' => '1000Mbps/100Mbps',
+                '31914000011832280' => '250Mbps/20Mbps',
+                '31914000011832281' => '400Mbps/40Mbps',
+                '31914000011832282' => '2000Mbps/100Mbps',
+            ];
+
+        } elseif ($layoutId == '31914000000046029') {
+            // NBN Transfer Order
+            $picklist = [
+                '31914000014247810' => '12Mbps/1Mbps',
+                '31914000014247808' => '25Mbps/5Mbps',
+                '31914000014247804' => '25Mbps/10Mbps',
+                '31914000014247796' => '25Mbps/10Mbps',
+                '31914000014247800' => '50Mbps/20Mbps',
+                '31914000014247792' => '50Mbps/20Mbps',
+                '31914000014247788' => '100Mbps/20Mbps',
+                '31914000014247768' => '100Mbps/40Mbps',
+                '31914000014247786' => '100Mbps/40Mbps',
+                '31914000014247782' => '100Mbps/40Mbps',
+                '31914000014247780' => '250Mbps/25Mbps',
+                '31914000014247778' => '250Mbps/100Mbps',
+                '31914000014247776' => '500Mbps/200Mbps',
+                '31914000014247774' => '1000Mbps/50Mbps',
+                '31914000014247772' => '1000Mbps/400Mbps',
+                '31914000014247770' => 'Fixed Wireless Plus',
+                '31914000014247806' => '500Mbps/50Mbps',
+                '31914000014247802' => '750Mbps/50Mbps',
+                '31914000014247798' => '1000Mbps/100Mbps',
+                '31914000014247794' => '250Mbps/20Mbps',
+                '31914000014247790' => '400Mbps/40Mbps',
+                '31914000014247784' => '2000Mbps/100Mbps',
+            ];
+        }
+
+        return $picklist[$picklistId] ?? '';
+    }
+
+    private function mapAccessTypelist($layoutId, $picklistId)
+    {
+        if ($layoutId == '31914000001903207') {
+            // NBN New Order
+            $picklist = [
+                '31914000000046197' => 'NCAS',
+                '31914000000046198' => 'NFAS',
+                '31914000000046199' => 'NWAS',
+                '31914000000046200' => 'NHAS',
+            ];
+
+        } elseif ($layoutId == '31914000000046029') {
+            // NBN Transfer Order
+            $picklist = [
+                '31914000014247764' => 'NCAS',
+                '31914000014247766' => 'NFAS',
+                '31914000014247760' => 'NWAS',
+                '31914000014247762' => 'NHAS',
+            ];
+        }
+
+        return $picklist[$picklistId] ?? '';
+    }
+
+    private function mapTermPicklist($layoutId, $picklistId)
+    {
+        if ($layoutId == '31914000008967923') { 
+            // IPOE New
+            $picklist = [
+                '31914000014247650' => '0 Months',
+                '31914000014247648' => '12 Months',
+                '31914000014247646' => '24 Months',
+                '31914000014247644' => '36 Months',
+                '31914000014247642' => '48 Months',
+            ];
+
+        } elseif ($layoutId == '31914000009019507') { 
+            // IPOE Transfer
+            $picklist = [
+                '31914000014247592' => '0 Months',
+                '31914000014247590' => '12 Months',
+                '31914000014247588' => '24 Months',
+                '31914000014247586' => '36 Months',
+                '31914000014247584' => '48 Months',
+            ];
+
+        } elseif ($layoutId == '31914000009020091') { 
+            // PPPOE New
+            $picklist = [
+                '31914000014247534' => '0 Months',
+                '31914000014247532' => '12 Months',
+                '31914000014247530' => '24 Months',
+                '31914000014247528' => '36 Months',
+                '31914000014247526' => '48 Months',
+            ];
+
+        } elseif ($layoutId == '31914000009009787') { 
+            // PPPOE Transfer
+            $picklist = [
+                '31914000001197934' => '0 Months',
+                '31914000001197935' => '12 Months',
+                '31914000001197936' => '24 Months',
+                '31914000001197937' => '36 Months',
+                '31914000001197938' => '48 Months',
+            ];
+
+        } elseif ($layoutId == '31914000001903207') { 
+            // NBN New
+            $picklist = [
+                '31914000014247692' => '0 Months',
+                '31914000014247690' => '12 Months',
+                '31914000014247688' => '24 Months',
+                '31914000014247686' => '36 Months',
+                '31914000014247684' => '48 Months',
+            ];
+
+        } elseif ($layoutId == '31914000000046029') { 
+            // NBN Transfer
+            $picklist = [
+                '31914000014247832' => '0 Months',
+                '31914000014247830' => '12 Months',
+                '31914000014247828' => '24 Months',
+                '31914000014247826' => '36 Months',
+                '31914000014247824' => '48 Months',
+            ];
+        }
+
+        return $picklist[$picklistId] ?? '';
+    }
 
     public function render()
     {

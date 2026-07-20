@@ -15,6 +15,10 @@ class SpeedConfig extends Component
 
     public function mount()
     {
+    	if (!tenant() || tenant()->id !== 'admin2') {
+        	abort(403, 'Unauthorized');
+    	}
+    
         $this->speeds = NBNSpeeds::on('mysql')->get();
 
         foreach ($this->speeds as $speed) {

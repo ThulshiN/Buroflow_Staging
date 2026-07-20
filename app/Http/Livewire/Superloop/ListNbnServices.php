@@ -237,6 +237,14 @@ class ListNbnServices extends Component implements Tables\Contracts\HasTable
 
         try {
             if ($serviceType == 'PPPOE') {
+            	if($password == null || empty($password)){
+                	$existing = Radcheck::where('username', $username)->first();
+
+        			if ($existing) {
+            			$record->password = $existing->value;
+                    	$record->save();
+        			}
+                }
                 Radcheck::where('username', trim($username))->update(['value' => '']);
             }
         	if($serviceType == 'IPOE'){
@@ -421,8 +429,20 @@ class ListNbnServices extends Component implements Tables\Contracts\HasTable
             		$NbnOrder->save();
             	}
             
+                $layoutId = $this->resolveLayoutId($NbnOrder);
             	//Update Qntrl Card
-				$formData['customfield_dropdown4'] = '31914000009803403';
+				$terminatedStatusMap = [
+                    '31914000001903207' => '31914000014247702', // NBN New
+                    '31914000000046029' => '31914000014247742', // NBN Transfer
+                    '31914000008967923' => '31914000014247618', // IPOE New
+                    '31914000009019507' => '31914000014247560', // IPOE Transfer
+                    '31914000009020091' => '31914000014247502', // PPPOE New
+                    '31914000009009787' => '31914000009803403', // PPPOE Transfer
+                ];
+
+                $formData = [
+                    'customfield_dropdown4' => $terminatedStatusMap[$layoutId] ?? null,
+                ];
 				$this->updateQntrlCard($data['card_id'], $formData);
             
                 Notification::make()
@@ -631,8 +651,7 @@ class ListNbnServices extends Component implements Tables\Contracts\HasTable
 						$formData['customfield_shorttext159'] = 'Yes';
 					}
 
-					$formData['customfield_shorttext125'] = 'Terminated';
-					$formData['customfield_dropdown4'] = '31914000009803403';
+					$formData['customfield_shorttext125'] = 'Terminated';                    
 
 					$ipoe = 0;
 					$pppoe = 0;
@@ -662,7 +681,21 @@ class ListNbnServices extends Component implements Tables\Contracts\HasTable
             			$NbnOrder->service_status = 'Terminated';
             			$NbnOrder->save();
             		}
-					
+                    
+					$layoutId = $this->resolveLayoutId($NbnOrder);
+                    //Update Qntrl Card
+                    $terminatedStatusMap = [
+                        '31914000001903207' => '31914000014247702', // NBN New
+                        '31914000000046029' => '31914000014247742', // NBN Transfer
+                        '31914000008967923' => '31914000014247618', // IPOE New
+                        '31914000009019507' => '31914000014247560', // IPOE Transfer
+                        '31914000009020091' => '31914000014247502', // PPPOE New
+                        '31914000009009787' => '31914000009803403', // PPPOE Transfer
+                    ];
+
+                    $formData = [
+                        'customfield_dropdown4' => $terminatedStatusMap[$layoutId] ?? null,
+                    ];
                 	//Update Qntrl Card
 					$this->updateQntrlCard($cardId, $formData);
                 
@@ -907,6 +940,26 @@ class ListNbnServices extends Component implements Tables\Contracts\HasTable
 
         return Http::withBasicAuth($username, $password)
             ->delete("https://{$router}/rest/{$endpoint}/{$id}");
+    }
+
+    private function resolveLayoutId($order)
+    {
+        $map = [
+            'AAPT_new' => '31914000001903207',
+            'AAPT_transfer' => '31914000000046029',
+            'Superloop_new_IPOE' => '31914000008967923',
+            'Superloop_transfer_IPOE' => '31914000009019507',
+            'Superloop_new_PPPOE' => '31914000009020091',
+            'Superloop_transfer_PPPOE' => '31914000009009787',
+        ];
+
+        $key = $order->carrier . '_' . $order->order_type;
+
+        if ($order->carrier == 'Superloop') {
+            $key .= '_' . $order->service_type;
+        }
+
+        return $map[$key] ?? null;
     }
 
     public function render()

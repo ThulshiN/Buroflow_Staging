@@ -62,30 +62,30 @@ class UserCreateForm extends Component implements HasForms
         $email = $state['email'];
         $password = $state['password'];
  
-        if($this->tenant_id != 'admin2')
-        {
-            //duplicate data to Admin
-            tenancy()->initialize('admin2');
-        	//Added on 26-06-2025 for display notification
-        	$userAlreadyExists = User::where('email', $email)->exists();
-        	if ($userAlreadyExists) {
-    		    Notification::make()
-    		        ->title('User already exists')
-    		        ->body("The email '{$email}' is already added to this tenant.")
-    		        ->danger()
-   		            ->send();
+//         if($this->tenant_id != 'admin2')
+//         {
+//             //duplicate data to Admin
+//             tenancy()->initialize('admin2');
+//         	//Added on 26-06-2025 for display notification
+//         	$userAlreadyExists = User::where('email', $email)->exists();
+//         	if ($userAlreadyExists) {
+//     		    Notification::make()
+//     		        ->title('User already exists')
+//     		        ->body("The email '{$email}' is already added to this tenant.")
+//     		        ->danger()
+//    		            ->send();
 
-    		    return;
-    		}
-        	// End
-            User::create([
-                "name" => $name,
-                "email" => $email,
-                "password" => Hash::make($password),
-                "tenant_role" => 'user'
-            ]);
-            tenancy()->end();
-        }
+//     		    return;
+//     		}
+//         	// End
+//             User::create([
+//                 "name" => $name,
+//                 "email" => $email,
+//                 "password" => Hash::make($password),
+//                 "tenant_role" => 'user'
+//             ]);
+//             tenancy()->end();
+//         }
 
         if($this->tenant_id == 'admin2')
         {

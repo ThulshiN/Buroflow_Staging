@@ -14,21 +14,7 @@
             @php $locId = data_get(session('message'), 'locationId') @endphp
             <h2 class="text-2xl font-bold text-purple-900">Service Qualification Results -- {{$locId}} </h2>
             <p class="p-6">
-            {{--<a href="{{ route('nbn.order.create', ['locId' => $locId]) }}" class="btn success">Create Order</a></p>--}}
-			 @php
-			    $raw = data_get(session('message'), 'raw');
-			    $serviceClass = data_get($raw, 'data.serviceClass');
-			    $enabledClasses = [3, 13, 24, 34];
-			    $isDisabled = !in_array((int) $serviceClass, $enabledClasses);
-			 @endphp
-
-			<a 
-			    href="{{ $isDisabled ? '#' : route('nbn.order.create', ['locId' => $locId]) }}" 
-			    class="btn success {{ $isDisabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '' }}" 
-			    {{ $isDisabled ? 'aria-disabled=true tabindex=-1' : '' }}>
-			    Create Order
-			</a>
-             
+            <a href="{{ route('nbn.order.create', ['locId' => $locId]) }}" class="btn success">Create Order</a></p>
             @php $details = data_get(session('message'), 'details'); @endphp
             @php $raw = data_get(session('message'), 'raw'); @endphp
 
@@ -42,7 +28,7 @@
             		@endif
         		</div>
     		@endforeach
-            @if (data_get($raw, 'data.alternativeTechnology') == 'Fibre')
+            @if (data_get($raw, 'alternativeTechnology') == 'Fibre')
                 <div>
                     <strong class="text-purple-900">Fibre Upgrade Available: </strong>
                     <x-svg.o-check-circle class="inline-flex h-4 text-green-600 place-self-center" />
@@ -51,7 +37,7 @@
             </div>
 
             <h3 class="text-xl font-semibold">Speeds Available</h3>
-            @forelse (data_get($raw, 'data.availableProducts') as $name => $product)
+            @forelse (data_get($raw, 'availableProducts') as $name => $product)
             @unless (empty($product['options']))
             {{-- <strong>{{strtoupper($name)}}</strong> --}}
             <div class="grid grid-cols-6 gap-3 my-4">
@@ -64,17 +50,17 @@
             
             {{-- nbn type cards --}}
             <h3 class="text-xl font-semibold">Infrastructures Present</h3>
-            @forelse (data_get($raw, 'data.infrastructures') as $id => $infrastructure)
-                @if (in_array(data_get($raw, 'data.technologyType'), ['FTTN', 'FTTC', 'FTTB']))
+            @forelse (data_get($raw, 'infrastructures') as $id => $infrastructure)
+                @if (in_array(data_get($raw, 'technologyType'), ['FTTN', 'FTTC', 'FTTB']))
                     <x-sq.infrastructure.hybrid :raw="$raw" :item="$infrastructure" />
                 @endif
-                @if (in_array(data_get($raw, 'data.technologyType'), ['HFC']))
+                @if (in_array(data_get($raw, 'technologyType'), ['HFC']))
                     <x-sq.infrastructure.hfc :raw="$raw" :item="$infrastructure" />
                 @endif
-                @if (in_array(data_get($raw, 'data.technologyType'), ['FTTP']))
+                @if (in_array(data_get($raw, 'technologyType'), ['FTTP']))
                     <x-sq.infrastructure.fttp :raw="$raw" :item="$infrastructure" />
                 @endif
-                @if (in_array(data_get($raw, 'data.technologyType'), ['FW']))
+                @if (in_array(data_get($raw, 'technologyType'), ['FW']))
                     <x-sq.infrastructure.wireless :raw="$raw" :item="$infrastructure" />
                 @endif
             @empty

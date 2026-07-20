@@ -61,7 +61,7 @@ class GetAAPTServiceStatus extends Command
 
             if ($status === 'Decommissioned') {
                 // Always start formData with this field
-                $formData = ['customfield_dropdown4' => '31914000009803403'];
+                $formData = ['customfield_dropdown4' => '31914000014247560'];
 
                 if ($username) {
                     $radiusResult = $this->terminateRadiusEntries($username);

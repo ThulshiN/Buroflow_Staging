@@ -194,6 +194,7 @@ class UpdateService extends Component implements HasForms
     {
 
 		$layoutId = $card['layout_id'] ?? null;
+        $this->layout_id = $layoutId;
 
 		if ($layoutId === '31914000001903207'|| $layoutId === '31914000008967923'|| $layoutId === '31914000009020091') {
     		$orderType = 'new';
@@ -228,30 +229,60 @@ class UpdateService extends Component implements HasForms
 			if($service_provider === 'superloop'){
 			$speed = NBNSpeeds::on('mysql')->where('speed',$card['customfield_shorttext104'])->first();
 			}elseif($service_provider === 'aapt'){
-                $speedMap = [
-                    "12Mbps/1Mbps"            => "31914000000046201",
-                    "25Mbps/5Mbps"            => "31914000000046202",
-                    "25Mbps/10Mbps"           => "31914000000046205",
-                    "50Mbps/20Mbps"           => "31914000000046206",
-                    "100Mbps/20Mbps"          => "31914000000046207",
-                    "100Mbps/40Mbps"          => "31914000000046209",
-                    "250Mbps/25Mbps"          => "31914000000046210",
-                    "250Mbps/100Mbps"         => "31914000000046212",
-                    "500Mbps/200Mbps"         => "31914000000046211",
-                    "1000Mbps/50Mbps"         => "31914000000046214",
-                    "1000Mbps/400Mbps"        => "31914000000046213",        	
-                    "500Mbps/50Mbps"          => "31914000011832277",
-                    "750Mbps/50Mbps"          => "31914000011832278",
-                    "1000Mbps/100Mbps"        => "31914000011832279",
-                    "2000Mbps/100Mbps"        => "31914000011832282",        
-                    "250Mbps/20Mbps"		  => "31914000011832280", //User select 250Mbps/20Mbps it need to send to qntrl as 200-250Mbps/8-20Mbps
-                    "100Mbps/40Mbps"		  => "31914000000046208", //User select 100Mbps/40Mbps it need to send to qntrl as 25-100Mbps/5-40Mbps       
-                    "50Mbps/20Mbps"		  	  => "31914000000046204", //User select 50Mbps/20Mbps it need to send to qntrl as 25-50Mbps/5-20Mbps
-                    "25Mbps/10Mbps"		  	  => "31914000000046203", //User select 25Mbps/10Mbps it need to send to qntrl as 25Mbps/5-10Mbps
-                    "400Mbps/40Mbps"		  => "31914000011832281", //User select 400Mbps/40Mbps it need to send to qntrl as 400Mbps/10-40Mbps
-                    "100Mbps/40Mbps"		  => "31914000009361996", //User select 100Mbps/40Mbps it need to send to qntrl as 50-100Mbps/20-40Mbps
-                    "Fixed Wireless Plus"     => "31914000000046216", //User select Fixed Wireless Plus it need to send to qntrl as FW Plus
-                ];
+                if ($layoutId == '31914000001903207') {
+                    // New Order
+                    $speedMap = [
+                        '12Mbps/1Mbps'            => '31914000000046201',
+                        '25Mbps/5Mbps'            => '31914000000046202',
+                        '25Mbps/10Mbps'           => '31914000000046203',
+                        '25Mbps/10Mbps'           => '31914000000046205',
+                        '50Mbps/20Mbps'           => '31914000000046204',
+                        '50Mbps/20Mbps'           => '31914000000046206',
+                        '100Mbps/20Mbps'          => '31914000000046207',
+                        '100Mbps/40Mbps'          => '31914000009361996',
+                        '100Mbps/40Mbps'          => '31914000000046208',
+                        '100Mbps/40Mbps'          => '31914000000046209',
+                        '250Mbps/25Mbps'          => '31914000000046210',
+                        '250Mbps/100Mbps'         => '31914000000046212',
+                        '500Mbps/200Mbps'         => '31914000000046211',
+                        '1000Mbps/50Mbps'         => '31914000000046214',
+                        '1000Mbps/400Mbps'        => '31914000000046213',
+                        'Fixed Wireless Plus'     => '31914000000046216',
+                        '500Mbps/50Mbps'          => '31914000011832277',
+                        '750Mbps/50Mbps'          => '31914000011832278',
+                        '1000Mbps/100Mbps'        => '31914000011832279',
+                        '250Mbps/20Mbps'          => '31914000011832280',
+                        '400Mbps/40Mbps'          => '31914000011832281',
+                        '2000Mbps/100Mbps'        => '31914000011832282',
+                    ];
+
+                } elseif ($layoutId == '31914000000046029') {
+                    // Transfer Order
+                    $speedMap = [
+                        '12Mbps/1Mbps'            => '31914000014247810',
+                        '25Mbps/5Mbps'            => '31914000014247808',
+                        '25Mbps/10Mbps'           => '31914000014247804',
+                        '25Mbps/10Mbps'           => '31914000014247796',
+                        '50Mbps/20Mbps'           => '31914000014247800',
+                        '50Mbps/20Mbps'           => '31914000014247792',
+                        '100Mbps/20Mbps'          => '31914000014247788',
+                        '100Mbps/40Mbps'          => '31914000014247768',
+                        '100Mbps/40Mbps'          => '31914000014247786',
+                        '100Mbps/40Mbps'          => '31914000014247782',
+                        '250Mbps/25Mbps'          => '31914000014247780',
+                        '250Mbps/100Mbps'         => '31914000014247778',
+                        '500Mbps/200Mbps'         => '31914000014247776',
+                        '1000Mbps/50Mbps'         => '31914000014247774',
+                        '1000Mbps/400Mbps'        => '31914000014247772',
+                        'Fixed Wireless Plus'     => '31914000014247770',
+                        '500Mbps/50Mbps'          => '31914000014247806',
+                        '750Mbps/50Mbps'          => '31914000014247802',
+                        '1000Mbps/100Mbps'        => '31914000014247798',
+                        '250Mbps/20Mbps'          => '31914000014247794',
+                        '400Mbps/40Mbps'          => '31914000014247790',
+                        '2000Mbps/100Mbps'        => '31914000014247784',
+                    ];
+                }
 
                 $planSpeed = null;
 
@@ -280,11 +311,72 @@ class UpdateService extends Component implements HasForms
             	$showRadius = false;
             }
         }
+
+        $selectedId = $card['customfield_dropdown14'] ?? null;
+
+        $contractTerm = '0'; 
+
+        if ($layoutId == '31914000001903207') { // NBN New
+            $map = [
+                '31914000014247692' => '0',
+                '31914000014247690' => '12',
+                '31914000014247688' => '24',
+                '31914000014247686' => '36',
+                '31914000014247684' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000000046029') { // NBN Transfer
+            $map = [
+                '31914000014247832' => '0',
+                '31914000014247830' => '12',
+                '31914000014247828' => '24',
+                '31914000014247826' => '36',
+                '31914000014247824' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000008967923') { // IPOE New
+            $map = [
+                '31914000014247650' => '0',
+                '31914000014247648' => '12',
+                '31914000014247646' => '24',
+                '31914000014247644' => '36',
+                '31914000014247642' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000009019507') { // IPOE Transfer
+            $map = [
+                '31914000014247592' => '0',
+                '31914000014247590' => '12',
+                '31914000014247588' => '24',
+                '31914000014247586' => '36',
+                '31914000014247584' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000009020091') { // PPPOE New
+            $map = [
+                '31914000014247534' => '0',
+                '31914000014247532' => '12',
+                '31914000014247530' => '24',
+                '31914000014247528' => '36',
+                '31914000014247526' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000009009787') { // PPPOE Transfer
+            $map = [
+                '31914000001197934' => '0',
+                '31914000001197935' => '12',
+                '31914000001197936' => '24',
+                '31914000001197937' => '36',
+                '31914000001197938' => '48',
+            ];
+        }
+
+        $contractTerm = $map[$selectedId] ?? '0';
        
     	
 
         $mapped = [
-            'service_type'            => $card['customfield_shorttext101'] ?? '',
+            'service_type'            => $card['customfield_shorttext101'] ?? 'PPPOE',
             'customfield_shorttext22' => $card['customfield_shorttext22'] ?? null,
             'customfield_shorttext14' => $card['customfield_shorttext14'] ?? null,
             'reseller'                => $card['customfield_shorttext24'] ?? null,
@@ -323,7 +415,7 @@ class UpdateService extends Component implements HasForms
             'contact_name'            => $card['customfield_shorttext52'] ?? null,
             'contact_email'           => $card['customfield_shorttext10'] ?? null,
             'contact_phone'           => $card['customfield_shorttext15'] ?? null,
-            'customfield_dropdown14'  => $card['customfield_dropdown14'] ?? null,
+            'customfield_dropdown14'  => $contractTerm ?? null,
         	'service_provider'        => $service_provider ?? null,
         	'customfield_dropdown6'   => $speed->id ?? null, 
         	'duedate'   			  => $card['customfield_date22_utc'] ?? $card['customfield_date6_utc'] ?? null, 
@@ -907,13 +999,13 @@ class UpdateService extends Component implements HasForms
                         Select::make('customfield_dropdown14')
                             ->label('Contract Term')
                             ->options([
-                                '31914000001197934' => '0 Months',
-                                '31914000001197935' => '12 Months',
-                                '31914000001197936' => '24 Months',
-                                '31914000001197937' => '36 Months',
-                                '31914000001197938' => '48 Months',
+                                '0' => '0 Months',
+                                '12' => '12 Months',
+                                '24' => '24 Months',
+                                '36' => '36 Months',
+                                '48' => '48 Months',
                             ])
-                            ->default('31914000000046215')
+                            ->default('0')
                             ->columnSpan(2),
 
                         // Only show for AAPT
@@ -964,13 +1056,13 @@ class UpdateService extends Component implements HasForms
             return;
         }
     
-        if ($data['updateRadius'] == 1) {
-            $updated = $this->updateRadius($oldData,$newData);
-            
-            if (!$updated) {
+		if (!empty($data['updateRadius']) && $data['updateRadius'] == 1) {
+    		$updated = $this->updateRadius($oldData, $newData);
+
+    		if (!$updated) {
         		return;
     		}
-        }
+		}
 
         $postData = [];
         // update existing card
@@ -985,9 +1077,11 @@ class UpdateService extends Component implements HasForms
             }
 
             $plan = $this->resolvePlan($data['customfield_dropdown6']);
+            
             if (!$plan || empty($plan['speed_mbps'])) {
                 throw new \Exception('Invalid plan or speed not found');
             }
+
             if(!empty($data['rad_ip'])){
                 $radIp = RadiusIP::on('mysql')->where('id', $data['rad_ip'])->first();
             }else{
@@ -1004,6 +1098,51 @@ class UpdateService extends Component implements HasForms
             $download = (int) filter_var($downloadSpeed, FILTER_SANITIZE_NUMBER_INT);
             $upload   = (int) filter_var($uploadSpeed, FILTER_SANITIZE_NUMBER_INT);
         
+            $layoutId = $this->layout_id;
+            $selectedTerm = $data['customfield_dropdown14'] ?? '0'; // 0,12,24,36,48
+
+            $map = [];
+
+            if ($layoutId == '31914000008967923') { // IPOE New
+                $map = [
+                    '0'  => '31914000014247650',
+                    '12' => '31914000014247648',
+                    '24' => '31914000014247646',
+                    '36' => '31914000014247644',
+                    '48' => '31914000014247642',
+                ];
+
+            } elseif ($layoutId == '31914000009019507') { // IPOE Transfer
+                $map = [
+                    '0'  => '31914000014247592',
+                    '12' => '31914000014247590',
+                    '24' => '31914000014247588',
+                    '36' => '31914000014247586',
+                    '48' => '31914000014247584',
+                ];
+
+            } elseif ($layoutId == '31914000009020091') { // PPPOE New
+                $map = [
+                    '0'  => '31914000014247534',
+                    '12' => '31914000014247532',
+                    '24' => '31914000014247530',
+                    '36' => '31914000014247528',
+                    '48' => '31914000014247526',
+                ];
+
+            } elseif ($layoutId == '31914000009009787') { // PPPOE Transfer
+                $map = [
+                    '0'  => '31914000001197934',
+                    '12' => '31914000001197935',
+                    '24' => '31914000001197936',
+                    '36' => '31914000001197937',
+                    '48' => '31914000001197938',
+                ];
+            }
+
+            //Get picklist ID from selected month
+            $contractTermId = $map[$selectedTerm] ?? null;
+
             $postData = [
                 'title' => ($data['customfield_shorttext22'] ?? '') . ' - ' . ($data['customfield_shorttext14'] ?? ''), //title
                 'customfield_shorttext24'  => $data['reseller'] ?? '', //Reseller Name
@@ -1032,7 +1171,7 @@ class UpdateService extends Component implements HasForms
                 'customfield_shorttext52' => $data['contact_name'] ?? '', // Contact Name
                 'customfield_shorttext10' => $data['contact_email'] ?? '', //Contact Email
                 'customfield_shorttext15' => $data['contact_phone'] ?? '', // Contact Phone
-                'customfield_dropdown14' => $data['customfield_dropdown14'] ?? '', // Contract Term
+                'customfield_dropdown14' => $contractTermId ?? '', // Contract Term
                 'customfield_shorttext117' => $data['technologyType'] ?? '', // Technology Type
                 'customfield_shorttext104' => $planSpeed, // Plan Speed
                 'customfield_shorttext114' => $data['cvlan'] ?? '', // cvlan
@@ -1058,25 +1197,91 @@ class UpdateService extends Component implements HasForms
                 $radIp = null;
             }
 
-            $speedMap = [
-                "12Mbps/1Mbps"            => "31914000000046201",
-                "25Mbps/5Mbps"            => "31914000000046202",
-                "25Mbps/5-10Mbps"         => "31914000000046203",
-                "25Mbps/10Mbps"           => "31914000000046205",
-                "25-50Mbps/5-20Mbps"      => "31914000000046204",
-                "50Mbps/20Mbps"           => "31914000000046206",
-                "100Mbps/20Mbps"          => "31914000000046207",
-                "50-100Mbps/20-40Mbps"    => "31914000009361996",
-                "25-100Mbps/5-40Mbps"     => "31914000000046208",
-                "100Mbps/40Mbps"          => "31914000000046209",
-                "250Mbps/25Mbps"          => "31914000000046210",
-                "250Mbps/100Mbps"         => "31914000000046212",
-                "500Mbps/200Mbps"         => "31914000000046211",
-                "1000Mbps/50Mbps"         => "31914000000046214",
-                "1000Mbps/400Mbps"        => "31914000000046213",
-                "FW Plus"                 => "31914000000046216",
-            ];
+            $layoutId = $this->layout_id;
+            if ($layoutId == '31914000001903207') {
+                // New Order
+                $speedMap = [
+                    '12Mbps/1Mbps'            => '31914000000046201',
+                    '25Mbps/5Mbps'            => '31914000000046202',
+                    '25Mbps/10Mbps'           => '31914000000046203',
+                    '25Mbps/10Mbps'           => '31914000000046205',
+                    '50Mbps/20Mbps'           => '31914000000046204',
+                    '50Mbps/20Mbps'           => '31914000000046206',
+                    '100Mbps/20Mbps'          => '31914000000046207',
+                    '100Mbps/40Mbps'          => '31914000009361996',
+                    '100Mbps/40Mbps'          => '31914000000046208',
+                    '100Mbps/40Mbps'          => '31914000000046209',
+                    '250Mbps/25Mbps'          => '31914000000046210',
+                    '250Mbps/100Mbps'         => '31914000000046212',
+                    '500Mbps/200Mbps'         => '31914000000046211',
+                    '1000Mbps/50Mbps'         => '31914000000046214',
+                    '1000Mbps/400Mbps'        => '31914000000046213',
+                    'Fixed Wireless Plus'     => '31914000000046216',
+                    '500Mbps/50Mbps'          => '31914000011832277',
+                    '750Mbps/50Mbps'          => '31914000011832278',
+                    '1000Mbps/100Mbps'        => '31914000011832279',
+                    '250Mbps/20Mbps'          => '31914000011832280',
+                    '400Mbps/40Mbps'          => '31914000011832281',
+                    '2000Mbps/100Mbps'        => '31914000011832282',
+                ];
+
+            } elseif ($layoutId == '31914000000046029') {
+                // Transfer Order
+                $speedMap = [
+                    '12Mbps/1Mbps'            => '31914000014247810',
+                    '25Mbps/5Mbps'            => '31914000014247808',
+                    '25Mbps/10Mbps'           => '31914000014247804',
+                    '25Mbps/10Mbps'           => '31914000014247796',
+                    '50Mbps/20Mbps'           => '31914000014247800',
+                    '50Mbps/20Mbps'           => '31914000014247792',
+                    '100Mbps/20Mbps'          => '31914000014247788',
+                    '100Mbps/40Mbps'          => '31914000014247768',
+                    '100Mbps/40Mbps'          => '31914000014247786',
+                    '100Mbps/40Mbps'          => '31914000014247782',
+                    '250Mbps/25Mbps'          => '31914000014247780',
+                    '250Mbps/100Mbps'         => '31914000014247778',
+                    '500Mbps/200Mbps'         => '31914000014247776',
+                    '1000Mbps/50Mbps'         => '31914000014247774',
+                    '1000Mbps/400Mbps'        => '31914000014247772',
+                    'Fixed Wireless Plus'     => '31914000014247770',
+                    '500Mbps/50Mbps'          => '31914000014247806',
+                    '750Mbps/50Mbps'          => '31914000014247802',
+                    '1000Mbps/100Mbps'        => '31914000014247798',
+                    '250Mbps/20Mbps'          => '31914000014247794',
+                    '400Mbps/40Mbps'          => '31914000014247790',
+                    '2000Mbps/100Mbps'        => '31914000014247784',
+                ];
+            }
             $NBNSpeed = $speedMap[$speed->speed] ?? null;
+
+            $layoutId = $this->layout_id;
+            $selectedTerm = $data['customfield_dropdown14'] ?? '0'; // 0,12,24,36,48
+
+            $map = [];
+
+            if ($layoutId == '31914000001903207') { // NBN New
+                $map = [
+                    '0'  => '31914000014247692',
+                    '12' => '31914000014247690',
+                    '24' => '31914000014247688',
+                    '36' => '31914000014247686',
+                    '48' => '31914000014247684',
+                ];
+
+            } elseif ($layoutId == '31914000000046029') { // NBN Transfer
+                $map = [
+                    '0'  => '31914000014247832',
+                    '12' => '31914000014247830',
+                    '24' => '31914000014247828',
+                    '36' => '31914000014247826',
+                    '48' => '31914000014247824',
+                ];
+
+            } 
+
+            //Get picklist ID from selected month
+            $contractTermId = $map[$selectedTerm] ?? null;
+
             $postData = [
                 'title'                   => $data['customfield_shorttext22'].' - '.$data['customfield_shorttext14'], // Buroflow Reference + LOC ID
                 'customfield_shorttext53' => $data['user']['name'], // Buroflow User Name (Like Assignee)
@@ -1085,7 +1290,7 @@ class UpdateService extends Component implements HasForms
                     ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
                     : null, 
                 'customfield_dropdown6'   => $NBNSpeed, // NBN Speed
-                'customfield_dropdown14'  => $data['customfield_dropdown14'], // Contract term                    
+                'customfield_dropdown14'  => $contractTermId, // Contract term                    
                 'customfield_shorttext11' => $data['customfield_shorttext11'], // Post Code
                 'customfield_shorttext13' => $data['customfield_shorttext13'], // State
                 'customfield_shorttext14' => $data['customfield_shorttext14'], // Location ID

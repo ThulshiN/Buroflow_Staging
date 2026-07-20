@@ -129,11 +129,13 @@ class UpdateServiceAction extends Command
                                     $admin_buroflow_order = Order::where('order_id',$admin_mobile_service->mobile_service_id)->first();
                                     $completed_bu_selcomm_service_order = SelcommServiceOrder::where('status','completed')
                                         ->where('order_id',$admin_mobile_service->mobile_service_id)
+                                    	->where('action_type','assign-service-bu-user')
                                         ->where('is_bu',true)
                                         ->orderBy('id', 'asc')->first();
 
                                     $completed_bw_selcomm_service_order = SelcommServiceOrder::where('status','completed')
                                         ->where('order_id',$admin_mobile_service->mobile_service_id)
+                                    	->where('action_type','assign-service-bw-user')
                                         ->where('is_bu',false)
                                         ->orderBy('id', 'asc')->first();
 
@@ -375,7 +377,7 @@ class UpdateServiceAction extends Command
                                                     $new_simcard->save();
                                                 }
                                                 else{
-                                                    $last_batch_order_id = SimBatchOrder::latest()->first()->id;
+                                                    $last_batch_order_id = SimBatchOrder::latest()->value('id');
                                                     $simcard = new SimCard();
                                                     $simcard->puk_code = rand(100000, 999999);
                                                     $simcard->sim_card_code = $resourceValue;
@@ -383,7 +385,7 @@ class UpdateServiceAction extends Command
                                                     $simcard->mobile_number = $data['mobile_number'];
                                                     $simcard->status = 'Allocated';
                                                     $simcard->shipvia_id = 1;
-                                                    $simcard->reseller_id = $reseller->reseller_id;
+                                                    $simcard->reseller_id = $reseller->id;
                                                     $simcard->company_id = 1;
                                                     $simcard->save();
 
@@ -425,7 +427,7 @@ class UpdateServiceAction extends Command
                                                     $admin_buroflow_order->save();
                                                 }
                                                 else{
-                                                    $last_batch_order_id = SimBatchOrder::latest()->first()->id;
+                                                    $last_batch_order_id = SimBatchOrder::latest()->value('id');
                                                     $simcard = new SimCard();
                                                     $simcard->puk_code = rand(100000, 999999);
                                                     $simcard->sim_card_code = $resourceValue;
@@ -433,7 +435,7 @@ class UpdateServiceAction extends Command
                                                     $simcard->mobile_number = $data['mobile_number'];
                                                     $simcard->status = 'Allocated';
                                                     $simcard->shipvia_id = 1;
-                                                    $simcard->reseller_id = $reseller->reseller_id;
+                                                    $simcard->reseller_id = $reseller->id;
                                                     $simcard->company_id = 1;
                                                     $simcard->save();
 

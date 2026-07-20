@@ -24,21 +24,21 @@
             <div class="flex items-center gap-3">
 
                 <!-- Cancel Order Button -->
-                <button
-                    type="button"
-                    class="btn red"
-                    wire:click="cancelOrder"
-                    wire:loading.attr="disabled"
-                    wire:target="cancelOrder"
-                    @if($isCancelDisabled) disabled @endif
-                >
-                    <span wire:loading.remove wire:target="cancelOrder">
-                        Cancel Order
-                    </span>
-                    <span wire:loading wire:target="cancelOrder">
-                        Cancelling...
-                    </span>
-                </button>
+				<button
+    				type="button"
+    				class="btn red"
+    				wire:click="cancelOrder"
+    				wire:loading.attr="disabled"
+    				wire:target="cancelOrder"
+					@if($isCancelDisabled) disabled @endif
+				>
+    				<span wire:loading.remove wire:target="cancelOrder">
+        				Cancel Order
+    				</span>
+    				<span wire:loading wire:target="cancelOrder">
+        				Cancelling...
+    				</span>
+				</button>
 
                 @php
                     use Carbon\Carbon;

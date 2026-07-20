@@ -30,7 +30,7 @@ class NBNDailyNotifications extends Command
     	$today = Carbon::today()->toDateString();
 		$mailData = [
     		'emails' => [
-        		'thulshinavodya@gmail.com',
+        		'thulshibitzify@gmail.com',
             	'waranga.perera@bitzify.com',
             	'ritu.agarwal@buroserv.com.au',
             	'akshar.gajjar@buroserv.com.au',

@@ -32,6 +32,10 @@ class ResellerConfig extends Component
 
     public function mount()
     {
+    	if (!tenant() || tenant()->id !== 'admin2') {
+        	abort(403, 'Unauthorized');
+    	}	
+    
         $this->resellers = $this->fetchResellers();
         $this->speeds = NBNSpeeds::on('mysql')->get();
         $this->loadDefaultSpeeds();
@@ -39,27 +43,49 @@ class ResellerConfig extends Component
 
     protected function fetchResellers()
     {
-        $collection = new Collection();
         $currentTenant = tenant();
 
-        foreach (Tenant::all() as $ten) {
-            if ($ten->id !== 'admin2') {
-                DB::setDefaultConnection('tenant');
+        // Admin tenant - show all resellers
+        if ($currentTenant && $currentTenant->id === 'admin2') {
+
+            $collection = collect();
+
+            foreach (Tenant::all() as $ten) {
+
+                if ($ten->id === 'admin2') {
+                    continue;
+                }
+
                 Config::set('database.connections.tenant.database', 'tenant' . $ten->id);
+                DB::purge('tenant');
                 DB::reconnect('tenant');
 
-                $res = Reseller::find(1);
-                if ($res !== null) {
-                    $collection->push((object)[
-                        'reseller_id' => $res->reseller_id,
-                        'reseller_name' => $res->reseller_name
+                $res = Reseller::on('tenant')->find(1);
+
+                if ($res) {
+                    $collection->push((object) [
+                        'reseller_id'   => $res->reseller_id,
+                        'reseller_name' => $res->reseller_name,
                     ]);
                 }
             }
+
+            return $collection
+                ->unique('reseller_name')
+                ->sortBy('reseller_name')
+                ->values();
         }
 
-        $collection = $collection->unique('reseller_name')->sortBy('reseller_name')->values();
-        return $collection;
+        $reseller = Reseller::find(1);
+
+        return collect(
+            $reseller ? [
+                (object) [
+                    'reseller_id'   => $reseller->reseller_id,
+                    'reseller_name' => $reseller->reseller_name,
+                ]
+            ] : []
+        );
     }
 
     public function updatedSelectedReseller($resellerId)

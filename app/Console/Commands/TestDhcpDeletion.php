@@ -23,9 +23,9 @@ class TestDhcpDeletion extends Command
             'gsmktipoe.buroserv.com.au',
         ];
 
-        $filterComment = '113.61.96.237';
-        $dhcpName = 'Vlan208.219';
-        $vlanName = 'Vlan208.219';
+        $filterComment = 'ip';
+        $dhcpName = 'Vlan207.11';
+        $vlanName = 'Vlan207.11';
 
         foreach ($routers as $router) {
             $this->info("Checking router: {$router}");

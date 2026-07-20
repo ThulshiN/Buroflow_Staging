@@ -246,7 +246,7 @@ class AdminCreateTest extends Component implements HasForms
 						   		->columnSpan(5),
                                 // ->afterStateUpdated(fn (callable $set) => $set('customfield_dropdown6', null)),
                         Hidden::make('customfield_dropdown9')
-                            ->default('31914000000046195'),
+                            ->default('31914000014247822'),
                         Hidden::make('user') // Logged in User to Qntrl
                             ->default($this->user['name']),
                         Hidden::make('user_email') // Logged in User email to Qntrl
@@ -446,7 +446,7 @@ class AdminCreateTest extends Component implements HasForms
 
                         // Qntrl Order Status
                         Hidden::make('customfield_dropdown20')
-                            ->default('1399000000201373') // Set to Error 31914000000046151 for testing. Production should be 31914000000046147 Order Submitted.
+                            ->default('31914000014247748') // Set to Error 31914000000046151 for testing. Production should be 31914000000046147 Order Submitted.
                             ->disabled(),
 
                         // Address Details
@@ -1022,13 +1022,13 @@ class AdminCreateTest extends Component implements HasForms
                             Select::make('customfield_dropdown14')
                                 ->label('Contract Term')
                                 ->options([
-                                    '31914000001197934' => '0 Months',
-                                    '31914000001197935' => '12 Months',
-                                    '31914000001197936' => '24 Months',
-                                    '31914000001197937' => '36 Months',
-                                    '31914000001197938' => '48 Months'
+                                    '0 Months' => '0 Months',
+                                    '12 Months' => '12 Months',
+                                    '24 Months' => '24 Months',
+                                    '36 Months' => '36 Months',
+                                    '48 Months' => '48 Months'
                                 ])
-                                ->default('31914000000046215')
+                                ->default('31914000014247832')
                                 ->columnSpan(2),
 
                             // Only show for AAPT

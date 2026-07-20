@@ -10,8 +10,12 @@ use Filament\Forms\Components\Grid;
 use Filament\Forms\Contracts\HasForms;
 use Illuminate\Support\Facades\Redirect;
 use Filament\Forms\Concerns\InteractsWithForms;
-use App\Http\Integrations\APIHub\Requests\{SuperloopSearchLocationRequest, SuperloopLocationRequestResults};
 use Filament\Notifications\Notification;
+use Firebase\JWT\JWT;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Http;
+use App\Services\AuthTokenService;
+
 
 class LocationSearch extends Component implements HasForms
 {
@@ -33,6 +37,9 @@ class LocationSearch extends Component implements HasForms
     public $locId;
 
     protected $listeners = ['autocompleted'];
+    private $api_url = "https://sso.superloop.com/auth/realms/superloop/protocol/openid-connect/token";
+    private $clientId = "sl-360-buroserv";
+    private $passphrase = "Bm@8T4mo";
 
     public function render()
     {
@@ -60,12 +67,6 @@ class LocationSearch extends Component implements HasForms
                         ])->default('nbn')
                         ->disablePlaceholderSelection()
                         ->disabled(),
-                    // Components\Select::make('searchType')->required()->columnSpan(6)
-                    //     ->options([
-                    //         'address' => 'Address search'
-                    //     ])->default('address')
-                    //     ->disablePlaceholderSelection()
-                    //     ->disabled(),
                     Components\Hidden::make('searchType')->required()->columnSpan(6)
                        ->default('address'),
                     Components\TextInput::make('streetNumber')->columnSpan([
@@ -154,63 +155,44 @@ class LocationSearch extends Component implements HasForms
         ];
     }
 
-//     public function addressSearch()
-//     {
-//         $this->reset(['locIds']);
-
-//         $state = $this->searchForm->getState();
-//         $request = new SuperloopSearchLocationRequest();
-
-//         $request->mergeData($state);
-
-//         $response = $request->send();
-
-//         $this->getLocationIdList($response->json('data.url'));
-//     }
-
-    public function addressSearch()
+    public function addressSearch(AuthTokenService $authService)
     {
         try {
+
             $this->reset(['locIds']);
 
             $state = $this->searchForm->getState();
             
-            $request = new SuperloopSearchLocationRequest(); 
-
-            $request->mergeData($state);
-
-            $response = $request->send();
-
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $authService->getToken()['access_token'],
+                'X-API-VERSION' => '8',
+                'Content-Type'  => 'application/json;charset=UTF-8',
+            ])
+            ->post('https://360-api.superloop.com/api/connect/location-searches/request', $state);
             if ($response->successful()) {
-                $this->getLocationIdList($response->json('data.url'));
+                $location = $response->header('Location');
+                $requestID = $location ? basename($location) : null;
+                $this->getLocationIdList($requestID, $authService);
             } else {
                 Notification::make()
-                    ->title('Error 5- Please wait a few minutes before you try again')
+                    ->title('Error - Please wait a few minutes before you try again')
                     ->danger()
                     ->persistent()
                     ->send();
             }
         } catch (\Exception $e) {
             Notification::make()
-                ->title('Error 6- Please wait a few minutes before you try again')
+                ->title('Error - Please wait a few minutes before you try again')
                 ->danger()
                 ->persistent()
                 ->send();
         }
     }
 
-    // private function getLocationIdList($url)
-    // {
-    //     $poll = new SuperloopLocationRequestResults($url);
-    //     $result = $poll->send();
-    //     $locIds = (array) Arr::pluck($result->json("data"), 'description', 'id');
-    //     $this->locIds = Arr::sort($locIds);
-    // }
-
-	private function getLocationIdList($url)
+    private function getLocationIdList($url, $authService)
     {
         try {
-        	if (empty($url)) {
+                if (empty($url)) {
                 Notification::make()
                     ->title('Error - Connection Timeout')
                     ->danger()
@@ -218,25 +200,43 @@ class LocationSearch extends Component implements HasForms
                     ->send();
             }
             else{
-            	$poll = new SuperloopLocationRequestResults($url);
-            
-            	$result = $poll->send();
-            	if ($result->successful()) {
-                
-                	$locIds = (array) Arr::pluck($result->json('data'), 'description', 'id');
-                
-                	$this->locIds = Arr::sort($locIds);
-            	} else {
-                	Notification::make()
-                    	->title('Error A- Please wait a few minutes before you try again')
-                    	->danger()
-                    	->persistent()
-                    	->send();
-            	}
+
+            $maxAttempts = 10;
+            $attempt = 0;
+            do {
+                    $result = Http::withHeaders([
+                        'Authorization' => 'Bearer ' . $authService->getToken()['access_token'],
+                        'X-API-VERSION' => '5',
+                        'Content-Type'  => 'application/json',
+                    ])->get(
+                        'https://360-api.superloop.com/api/connect/location-searches/requests/' . $url
+                    );
+                    if ($result->status() == 200) {
+
+                        $data = $result->json() ?? [];
+
+                        if (is_array($data)) {
+                            $locIds = Arr::pluck($data, 'description', 'id');
+                            $this->locIds = Arr::sort($locIds);
+                        }
+
+                        return;
+                    }
+
+                    sleep(2);
+                    $attempt++;
+
+                } while ($result->status() == 202 && $attempt < $maxAttempts);
+
+                Notification::make()
+                    ->title('Search timeout. Please try again.')
+                    ->danger()
+                    ->persistent()
+                    ->send();
             }
         } catch (\Exception $e) {
             Notification::make()
-                    ->title('Error B- Please wait a few minutes before you try again')
+                    ->title('Error - Please wait a few minutes before you try again')
                     ->danger()
                     ->persistent()
                     ->send();
@@ -252,4 +252,5 @@ class LocationSearch extends Component implements HasForms
     {
         $this->reset();
     }
+
 }

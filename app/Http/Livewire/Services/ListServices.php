@@ -98,13 +98,13 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
         if (tenant()) {
             $this->tenant_id = tenant()->id;
         }else{
-            $this->tenant_id = "admin2";
+        	abort(403, 'Tenant context not initialized.');
         }
-
     }
 
     protected function getTableQuery(): Builder
     {
+    	tenancy()->initialize($this->tenant_id);
         $services = MobileService::with('customers')
         ->with('reseller')
         ->orderBy('id', 'desc');
@@ -1545,7 +1545,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                 })
                                 ->afterStateUpdated(fn ($state) => $this->onResellerRetailsSelectChange($state))
                                 ->options(function (MobileService $record) {
-                                    return  RetailPackage::where('reseller_id',$record->reseller_id)->whereIn('id',$this->match_retail_package_ids)->pluck('retail_package_name','id');;
+                                    return  RetailPackage::where('reseller_id',$record->reseller_id)->where('status', 'active')->whereIn('id',$this->match_retail_package_ids)->pluck('retail_package_name','id');
                             }),
                             Forms\Components\Select::make('retail_package_option_id')
                                 ->label("Retail Package Option")
@@ -3114,7 +3114,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                                     }
                                                     else
                                                     {
-                                                        dd($simSwap_responese);
+                                                        // dd($simSwap_responese);
                                                         Notification::make('Sim Swap Failed')
                                                         ->title('Error')
                                                         ->duration(5000)

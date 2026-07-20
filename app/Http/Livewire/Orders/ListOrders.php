@@ -1742,7 +1742,7 @@ class ListOrders extends Component implements Tables\Contracts\HasTable
                                         <msn>'.$mobile_number.'</msn>
                                         <simNo>'.$sim_number.'</simNo>
                                         <cycleNo>1</cycleNo>
-                                        <spendCode>80700</spendCode>
+                                        <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                         <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                         </wmeNewReqItem>
                                     </orderItems>
@@ -1786,7 +1786,7 @@ class ListOrders extends Component implements Tables\Contracts\HasTable
                                         <isEsim>true</isEsim>
                                         <isQRcode>true</isQRcode>
                                         <cycleNo>1</cycleNo>
-                                        <spendCode>80700</spendCode>
+                                        <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                         <notificationEmail>'.$new_email.'</notificationEmail>
                                         </wmeNewReqItem>
                                     </orderItems>
@@ -1930,7 +1930,7 @@ class ListOrders extends Component implements Tables\Contracts\HasTable
                                                 <msn>'.$mobile_number.'</msn>
                                                 <simNo>'.$sim_number.'</simNo>
                                                 <cycleNo>1</cycleNo>
-                                                <spendCode>80700</spendCode>
+                                                <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                                 <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                                 <arn>'.$lossing_carrier_account.'</arn>
                                                 </wmePortInReqItem>
@@ -1976,7 +1976,7 @@ class ListOrders extends Component implements Tables\Contracts\HasTable
                                                 <isEsim>true</isEsim>
                                                 <isQRcode>true</isQRcode>
                                                 <cycleNo>1</cycleNo>
-                                                <spendCode>80700</spendCode>
+                                                <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                                 <notificationEmail>'.$new_email.'</notificationEmail>
                                                 <arn>'.$lossing_carrier_account.'</arn>
                                                 </wmePortInReqItem>
@@ -2025,7 +2025,7 @@ class ListOrders extends Component implements Tables\Contracts\HasTable
                                             <msn>'.$mobile_number.'</msn>
                                             <simNo>'.$sim_number.'</simNo>
                                             <cycleNo>1</cycleNo>
-                                            <spendCode>80700</spendCode>
+                                            <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                             <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                             <dob>'.$lossing_carrier_dob.'</dob>
                                             </wmePortInReqItem>
@@ -2072,7 +2072,7 @@ class ListOrders extends Component implements Tables\Contracts\HasTable
                                                 <isEsim>true</isEsim>
                                                 <isQRcode>true</isQRcode>
                                                 <cycleNo>1</cycleNo>
-                                                <spendCode>80700</spendCode>
+                                                <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                                 <notificationEmail>'.$new_email.'</notificationEmail>
                                                 <dob>'.$lossing_carrier_dob.'</dob>
                                                 </wmePortInReqItem>
@@ -2086,7 +2086,7 @@ class ListOrders extends Component implements Tables\Contracts\HasTable
                 }
             }
 
-//dd($postData);
+// dd($postData);
         curl_setopt_array($curl, array(
             CURLOPT_URL =>  env('OCTANE_BASE_URL','https://benzine.telcoinabox.com/tiab').'/UtbOrder?wsdl',
             CURLOPT_RETURNTRANSFER => true,

@@ -122,8 +122,6 @@ class Create extends Component implements HasForms
     {
         if (tenant()) {
             $this->tenant_id = tenant()->id;
-        }else{
-            $this->tenant_id = "admin2";
         }
     
 		if($this->tenant_id == 'admin2'){

@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Livewire\Superloop\NbnServicesList;
+use App\Http\Livewire\Superloop\OrderDetail;
+use App\Http\Livewire\Superloop\ServiceDetail;
+use App\Http\Livewire\Superloop\OrdersList;
 use App\Http\Controllers\CarrierController;
 use App\Http\Controllers\SimCardController;
 use App\Http\Controllers\LoginController;
@@ -37,7 +41,9 @@ use App\Http\Livewire\Superloop\UpdateService;
 use App\Http\Livewire\Superloop\ServiceDetails;
 use App\Http\Livewire\Superloop\OrderDetails;
 use App\Http\Livewire\Superloop\RadiusIPList;
-
+use App\Http\Controllers\Api\Auth\NBNController;
+use App\Http\Livewire\Superloop\AddServices;
+use App\Http\Livewire\Superloop\UpdateServices;
 // use App\Http\Controllers\TraceLogsController;
 
 /*
@@ -132,7 +138,7 @@ Route::middleware([
         return view('superloop.location.qualificationtest');
     })->name('sq.qualifytest');
 
-	Route::get('/nbn/orders/create', function () {
+	Route::get('/nbn/orders/create', function () { 
         return view('superloop.orders.createtest');
     })->name('nbn.order.createtest');
 
@@ -278,4 +284,41 @@ Route::middleware([
    Route::get('/unit-types', function () {
         return view('mobileplans.unit_types');
     })->name('unit.types');
+
+    // Test NBN Routes - Start
+	Route::resource('sqlist', ServiceQualificationControllerTest::class);
+
+    Route::get('/nbn/locationsearch', function () { // Location Search
+        return view('superloop.location.search');
+    })->name('sq.search');
+    Route::get('/superloop/qualifylocation', function () { // Qualify Location
+        return view('superloop.location.qualification');
+    })->name('sq.qualify');
+
+    Route::get('/nbn/order/create', function () { //Create Order
+        return view('superloop.orders.create');
+    })->name('nbn.order.create');
+
+	Route::get('/nbn-orders/{type}', OrdersList::class)->name('nbn.orders')
+    ->whereIn('type', ['new', 'transfer']);
+
+	Route::get('/nbn-services', NbnServicesList::class)->name('nbn.services');
+
+    Route::get('services/show/{id}', ServiceDetail::class)
+	->name('show.nbn-service');
+	
+	Route::get('orders/show/{id}', OrderDetail::class)
+    	->name('show.nbn-order');
+
+	Route::get('/add/nbn-service', AddServices::class)
+    ->name('add.nbn-service');
+
+	Route::get('/update/nbn-service/{id}', UpdateServices::class)
+	->name('update.nbn-service');
+//     Route::post('qntrl/store', [QntrlController::class, 'store'])->name('qntrl.store'); //Save Order
+
+    Route::get('/service/status/{username}', [NBNController::class, 'showStatus'])->name('status');
+    Route::get('/service/auth/{username}', [NBNController::class, 'showAuth'])->name('authentications');
+    Route::post('/delete-appointment', [NBNController::class, 'deleteAppointment'])->name('deleteAppointment');
+    // Test NBN Routes - End
 });

@@ -27,80 +27,23 @@ class SuperloopQntrlController extends Controller
 {
     private const API_URL = 'https://sso.superloop.com/auth/realms/superloop/protocol/openid-connect/token';
     private const CLIENT_ID = 'sl-360-buroserv';
-    private const PASSPHRASE = 'Bm@8T4mo';
-    
+    private const PASSPHRASE = 'Bm@8T4mo';    
     private const ZOHO_BASE_URL = 'https://orchestly.zoho.com/blueprint/api/buroserv/job';
-    private const SUPERLOOP_API_BASE = 'https://360-api.superloop.com/api/connect';
-
-    // Order Status Constants
-    private const ORDER_STATUS_MAPPING = [
-        '31914000000046147' => 'Submitted',
-        '31914000000046148' => 'Awaiting Transfer',
-    	'31914000010021065' => 'Order Submitted',
-    	'31914000010021054' => 'Awaiting Order Submission',
-        '31914000000046150' => 'Cancelled',
-        '31914000000046151' => 'Error',
-        '31914000000046152' => 'Closed',
-        '31914000001903501' => 'Service Delivered',
-        '31914000008967953' => 'Appointment Booked',
-        '31914000008967954' => 'Awaiting Appointment',
-    	'31914000009803403' => 'Terminated',
-    ];
-    
-    // Installation Options
-    private const NTD_INSTALLATION_MAPPING = [
-        'nbn-dispatch' => '31914000008967977',
-        'nbn-no-action' => '31914000008967976',
-        'nbn-tech' => '31914000008967975',
-    ];
-    
-    // Service Types
-    private const SERVICE_TYPE_MAPPING = [
-        'IPOE' => '31914000009002008',
-        'PPPOE' => '31914000009002007',
-    ];
-
     private string $privateKeyFile;
-
     public function __construct()
     {
         $this->privateKeyFile = storage_path('app/public/buroserv.key');
     }
 
-    public function index()
-    {
-        $reseller = Reseller::find(1);
-        $tenant = tenant();
-        $accessToken = $this->getZohoAccessToken();
-        
-        $cards = $this->fetchCardsFromZoho($accessToken, $reseller, $tenant);
-        
-        return view('api.auth.qntrlsuperloop.index', compact('cards'));
-    }
-
     public function store(array $data, $sq)
     {
+    // dd($data);
         $superloopToken = $this->getSuperloopToken();
         $availableProducts = $sq->raw['availableProducts']['tc4']['options'] ?? null;
         $plan = $this->resolvePlan($data['customfield_dropdown6'],$availableProducts);
         $cardData = $this->buildCardData($data, $sq, $superloopToken, $plan);
 
         $response = $this->createZohoCard($cardData);
-        $statusMap = [
-                '31914000000046147' => 'Submitted',
-                '31914000000046148' => 'Awaiting Transfer',
-                '31914000000046149' => 'Transfer Completed',
-                '31914000001903501' => 'Service Delivered',
-                '31914000000046150' => 'Cancelled',
-                '31914000000046151' => 'Error',
-                '31914000000046152' => 'Closed',
-                '31914000008967953' => 'Appointment Booked',
-                '31914000008967954' => 'Awaiting Appointment',
-                '31914000010021065' => 'Order Submitted',
-                '31914000010021054' => 'Awaiting Order Submission',
-                '31914000009803403' => 'Terminated',
-            ];            
-    	
     		$layout = $cardData['layout_id'];
     		if (in_array($layout, [
                 '31914000008967923', 
@@ -120,7 +63,6 @@ class SuperloopQntrlController extends Controller
             $responseBody = $response->json();
         	$rawScheduledTime = $responseBody['fields']['customfield_date25_utc'] ?? null;
 			$scheduled_time = null;
-			$orderStatus = $statusMap[$responseBody['fields']['customfield_dropdown4']] ?? '';
         	$createdDate = isset($responseBody['fields']['customfield_date3'])
                 ? Carbon::createFromTimestampMs((int) $responseBody['fields']['customfield_date3'])->format('Y-m-d H:i:s')
                 : null;
@@ -178,7 +120,7 @@ class SuperloopQntrlController extends Controller
                 'reseller_id'       => isset($responseBody['fields']['customfield_shorttext46']) ? $responseBody['fields']['customfield_shorttext46'] : null,
                 'reseller'          => isset($responseBody['fields']['customfield_shorttext24']) ? $responseBody['fields']['customfield_shorttext24'] : null,
 				'card_stage'		=> isset($responseBody['stage_name']) ? $responseBody['stage_name'] : null,
-            	'order_status'      => $orderStatus,
+            	'order_status'      => 'Submitted',
                 'loc_id'        	=> isset($responseBody['fields']['customfield_shorttext14']) ? $responseBody['fields']['customfield_shorttext14'] : null,
                 'address' 			=> 
             		(isset($responseBody['fields']['customfield_shorttext20']) ? $responseBody['fields']['customfield_shorttext20'] . ' ' : '') .
@@ -226,153 +168,6 @@ class SuperloopQntrlController extends Controller
             return to_route('orders.nbn', ['type' => 'transfer']);
         }        
     }
-
-    public function show($cardId)
-    {
-        $accessToken = $this->getZohoAccessToken();
-        $card = $this->fetchCardDetails($cardId, $accessToken);
-
-        if (!$card) {
-            return view('api.auth.qntrlsuperloop.show', ['card' => null]);
-        }
-
-        $card = $this->mapOrderStatus($card);
-
-        $orderId = $card['customfield_shorttext35'] ?? null;
-        $reschedulePending = false;
-
-        if ($orderId) {
-            $reschedulePending = \App\Models\AppointmentDetail::on('mysql')
-                ->where('order_id', $orderId)
-                ->where('activity', 'Rescheduled')
-                ->where('status', 'pending')
-                ->exists();
-        }
-
-        // Superloop-specific helpers
-        $appointmentData = $this->fetchAppointmentData($card);
-        [$stag, $ctag, $serviceId] = $this->fetchServiceData($card);
-        
-        $layout = $card['layout_id'];
-
-        if ($card['customfield_shorttext101'] === 'IPOE') {
-            $liveStatus = $this->checkStatus($card['customfield_shorttext100']);
-        } elseif ($card['customfield_shorttext101'] === 'PPPOE') {
-            $liveStatus = $this->checkStatusPPPOE($card['customfield_shorttext47']);
-        }
-        return view('api.auth.qntrlsuperloop.show', [
-            'card' => $card,
-            'liveStatus' => $liveStatus ?? null,
-            'appointmentData' => $appointmentData,
-            'stag' => $stag,
-            'ctag' => $ctag,
-            'serviceId' => $serviceId,
-            'reschedulePending' => $reschedulePending,
-        ]);
-    }
-
-
-
-    public function update(Request $request)   
-    {
-        $accessToken = $this->getZohoAccessToken();
-        $superloopToken = $this->getSuperloopToken();
-        $cardId = $request['cardId'];
-
-        $formData = [];
-        if ($request['customfield_dropdown4'] != null) {
-            $formData['customfield_dropdown4'] = $request['customfield_dropdown4'];
-            $formData['customfield_longtext9'] = $superloopToken['access_token'];
-
-            $response = Http::asForm()->withHeaders([
-            'Authorization' => $accessToken
-            ])->post('https://orchestly.zoho.com/blueprint/api/buroserv/job/'.$cardId, $formData);
-            if ($response->successful()) {
-                $updateStatus = json_decode($response, true);
-                Notification::make()
-                    ->title('Order Cancelled Successfully.')
-                    ->success()
-                    ->persistent()
-                    ->send();
-            }
-
-        }
-
-
-        if ($request['due_date'] != null) {
-            $show_date = new DateTime($request['due_date']);
-            $formData['customfield_date25'] = $show_date->format('Y-m-d\TH:i:sO');
-            $newDate = $request['due_date'];
-
-            $response = Http::asForm()->withHeaders([
-            'Authorization' => $accessToken
-            ])->post('https://orchestly.zoho.com/blueprint/api/buroserv/job/'.$cardId, $formData);
-
-            if ($response->successful()) {
-	            $updateStatus = json_decode($response, true);
-        	    $scheduled_task = SuperloopOrder::on('mysql')->where('card_id', $cardId)->first();
-                $NbnOrder = NbnOrder::on('mysql')->where('card_id', $cardId)->first();
-                if ($scheduled_task) {
-                    $scheduled_task->scheduled_time = Carbon::parse($newDate); // ensures proper datetime format
-                    $scheduled_task->save();
-
-                    Log::info("Scheduled time updated for card ID {$cardId} to {$scheduled_task->scheduled_time}");
-                } else {
-                    Log::warning("SuperloopOrder not found for card ID: {$cardId}");
-                }
-
-                if ($NbnOrder) {
-                    $NbnOrder->schedule_date = Carbon::parse($newDate); // ensures proper datetime format
-                    $NbnOrder->save();
-
-                    Log::info("Scheduled time updated for card ID {$cardId} to {$NbnOrder->schedule_date}");
-                } else {
-                    Log::warning("SuperloopOrder not found for card ID: {$cardId}");
-                }
-    		}else {
-            Log::error("API request failed while updating due_date. Card ID: {$cardId}. Response: " . $response->body());
-            }
-        }
-        return to_route('superloop.show-nbn-order', $cardId);
-    }
-
-    // private function fetchCardsFromZoho(string $accessToken, Reseller $reseller, $tenant): array
-    // {
-    //     $cards = [];
-        
-    //     foreach (self::LAYOUT_IDS as $layoutId) {
-    //         $response = Http::withHeaders(['Authorization' => $accessToken])
-    //             ->get(self::ZOHO_BASE_URL, [
-    //                 'layout_id' => $layoutId,
-    //                 'sort_by' => 'modified_date',
-    //                 'sort_order' => 'descending'
-    //             ]);
-
-    //         if ($response->successful()) {
-    //             $returnCards = $response->json();
-    //             $cards = array_merge($cards, $this->filterCardsByTenant($returnCards['job_list'], $tenant, $reseller));
-    //         } else {
-    //             Log::error("Zoho API request failed for layout_id {$layoutId}", [
-    //                 'status' => $response->status(),
-    //                 'body' => $response->body()
-    //             ]);
-    //         }
-    //     }
-        
-    //     return $cards;
-    // }
-
-    // private function filterCardsByTenant(array $cards, $tenant, Reseller $reseller): array
-    // {
-    //     if ($tenant->id === 'admin') {
-    //         return $cards;
-    //     }
-        
-    //     return array_filter($cards, function ($card) use ($reseller) {
-    //         return isset($card['fields']['customfield_shorttext46']) &&
-    //                $card['fields']['customfield_shorttext46'] === $reseller->reseller_id;
-    //     });
-    // }
 
     private function resolvePlan(string $nbnSpeedId, array $availableProducts): ?array
     {
@@ -424,7 +219,7 @@ class SuperloopQntrlController extends Controller
 		} elseif($data['ordersType'] === false) {
 		    $ntdInstallation =	'nbn-no-action';
     	}
-
+// dd($ntdInstallation);
     	$fee = 0;
 
 		// Check if infrastructures exist and have subsequent installation charge add this charge
@@ -472,16 +267,150 @@ class SuperloopQntrlController extends Controller
     		}
 		}
 
+        $layoutId = $data['layout_id'] ?? '';
+
+        $installationTypeMapping = [];
+
+        switch($layoutId) {
+            case '31914000008967923': // IPOE New
+                $installationTypeMapping = [
+                    'nbn-dispatch' => '31914000014247656',
+                    'nbn-no-action' => '31914000014247658',
+                    'nbn-tech'      => '31914000014247660',
+                ];
+                break;
+
+            case '31914000009019507': // IPOE Transfer
+                $installationTypeMapping = [
+                    'nbn-dispatch' => '31914000014247598',
+                    'nbn-no-action' => '31914000014247600',
+                    'nbn-tech'      => '31914000014247602',
+                ];
+                break;
+
+            case '31914000009020091': // PPPOE New
+                $installationTypeMapping = [
+                    'nbn-dispatch' => '31914000014247540',
+                    'nbn-no-action' => '31914000014247542',
+                    'nbn-tech'      => '31914000014247544',
+                ];
+                break;
+
+            case '31914000009009787': // PPPOE Transfer
+                $installationTypeMapping = [
+                    'nbn-dispatch' => '31914000008967977',
+                    'nbn-no-action' => '31914000008967976',
+                    'nbn-tech'      => '31914000008967975',
+                ];
+                break;
+        }
+
+        $aggregationMethodId = [];
+
+        switch($layoutId) {
+            case '31914000008967923': // IPOE New
+                $aggregationMethodId = '31914000014247662';
+                break;
+
+            case '31914000009019507': // IPOE Transfer
+                $aggregationMethodId = '31914000014247604';
+                break;
+
+            case '31914000009020091': // PPPOE New
+                $aggregationMethodId = '31914000014247548';
+                break;
+
+            case '31914000009009787': // PPPOE Transfer
+                $aggregationMethodId = '31914000009002007';
+                break;
+        }
+
+        $contractTermMapping = [];
+
+        switch ($layoutId) {
+            case '31914000008967923': // IPOE New
+                $contractTermMapping = [
+                    '0 Months'  => '31914000014247650',
+                    '12 Months' => '31914000014247648',
+                    '24 Months' => '31914000014247646',
+                    '36 Months' => '31914000014247644',
+                    '48 Months' => '31914000014247642',
+                ];
+                break;
+
+            case '31914000009019507': // IPOE Transfer
+                $contractTermMapping = [
+                    '0 Months'  => '31914000014247592',
+                    '12 Months' => '31914000014247590',
+                    '24 Months' => '31914000014247588',
+                    '36 Months' => '31914000014247586',
+                    '48 Months' => '31914000014247584',
+                ];
+                break;
+
+            case '31914000009020091': // PPPOE New
+                $contractTermMapping = [
+                    '0 Months'  => '31914000014247534',
+                    '12 Months' => '31914000014247532',
+                    '24 Months' => '31914000014247530',
+                    '36 Months' => '31914000014247528',
+                    '48 Months' => '31914000014247526',
+                ];
+                break;
+
+            case '31914000009009787': // PPPOE Transfer
+                $contractTermMapping = [
+                    '0 Months'  => '31914000001197934',
+                    '12 Months' => '31914000001197935',
+                    '24 Months' => '31914000001197936',
+                    '36 Months' => '31914000001197937',
+                    '48 Months' => '31914000001197938',
+                ];
+                break;
+        }
+    
+    // dd($data['customfield_dropdown14']);
+
+        $contractTermId = $contractTermMapping[$data['customfield_dropdown14']] ?? null;
+// dd($contractTermId);
         $orderId = $sq->raw['orderId'] ?? null;
         $technologyType = $sq->raw['technologyType'] ?? null;
-        $ntdInstallationId = self::NTD_INSTALLATION_MAPPING[$ntdInstallation] ?? '';
-        $aggregationMethodId = self::SERVICE_TYPE_MAPPING[$data['service_type']] ?? '';
+    
+        $ntdInstallationId = $installationTypeMapping[$ntdInstallation] ?? '';
+    // dd($ntdInstallationId);
         $planSpeed = $plan['speed_mbps'];
         $planName = $plan['plan_name'];
     	$portId = $data['portId'] ?? '';
     	$ntdType = $data['ntdType'] ?? null;
     	$ntd_installation_fee = null;
     
+$appointmentRequired = null;
+
+$appointmentRequiredMapping = [
+    'IPOE'  => [
+        'true'  => '31914000014247682',
+        'false' => '31914000014247680',
+    ],
+    'PPPOE' => [
+        'true'  => '31914000009002103',
+        'false' => '31914000009002104',
+    ],
+];
+
+if ($ntdInstallation === 'nbn-tech') {
+    $serviceType = $data['service_type'] ?? null;
+
+    if (isset($appointmentRequiredMapping[$serviceType])) {
+        $appointmentRequired = $appointmentRequiredMapping[$serviceType]['true'];
+    }
+}else{
+$serviceType = $data['service_type'] ?? null;
+
+    if (isset($appointmentRequiredMapping[$serviceType])) {
+        $appointmentRequired = $appointmentRequiredMapping[$serviceType]['false'];
+    }
+}
+
 		if($ntdType != null){
         	$generationTwoNtds = $sq->raw['generationTwoNtds'] ?? [];
     		foreach ($generationTwoNtds as $ntd) {
@@ -497,6 +426,48 @@ class SuperloopQntrlController extends Controller
         		}
     		}
         }
+        
+        $slaDropdownId = '';
+
+        switch ($layoutId) {
+            case '31914000008967923': // IPOE New
+                $slaDropdownId = '31914000014247654';
+                break;
+
+            case '31914000009019507': // IPOE Transfer
+                $slaDropdownId = '31914000014247596';
+                break;
+
+            case '31914000009020091': // PPPOE New
+                $slaDropdownId = '31914000014247538';
+                break;
+
+            case '31914000009009787': // PPPOE Transfer
+                $slaDropdownId = '31914000001903310';
+                break;
+        }
+    
+    	$submittedId = '';
+
+        switch ($layoutId) {
+            case '31914000008967923': // IPOE New
+                $submittedId = '31914000014247636';
+                break;
+
+            case '31914000009019507': // IPOE Transfer
+                $submittedId = '31914000014247578';
+                break;
+
+            case '31914000009020091': // PPPOE New
+                $submittedId = '31914000014247524';
+                break;
+
+            case '31914000009009787': // PPPOE Transfer
+                $submittedId = '31914000000046147';
+                break;
+        }
+
+
         return [
             'title' => ($data['customfield_shorttext22'] ?? '') . ' - ' . ($data['customfield_shorttext14'] ?? ''),
             'creation_date' => $data['creation_date'] ?? Carbon::now(),
@@ -504,7 +475,7 @@ class SuperloopQntrlController extends Controller
             'reseller' => $data['reseller'] ?? '',
             'service_type' => $data['service_type'] ?? '',
             'reseller_id' => $data['resellerId'] ?? '',
-            'order_status' => '31914000000046147',
+            'order_status' => $submittedId,
             'reseller_mobile_contact' => $data['customfield_shorttext7'] ?? '',
             'buroflow_reference' => $data['customfield_shorttext22'] ?? '',
             'reseller_email' => $data['customfield_shorttext25'] ?? '',
@@ -530,7 +501,7 @@ class SuperloopQntrlController extends Controller
             'ntd_installation' => $ntdInstallationId,
             'traffic_class' => 'tc4',
             '360_qualification_id' => $qualificationSearchId,
-            'service_restoration_sla' => '31914000001903310',
+            'service_restoration_sla' => $slaDropdownId,
             'nbn_order_id' => $orderId,
             'infrastructure_id' => $data['infrastructureId'] ?? '',
             'port_id' => ($portId === 0 || $portId === '000') ? '' : $portId,
@@ -544,14 +515,14 @@ class SuperloopQntrlController extends Controller
             'password' => $data['rad_pass'] ?? '',
             'ip_address' => $data['rad_ip'] ?? '',
             'realm_id' => $data['realmId'] ?? '',
-        	'contract_term'  => $data['customfield_dropdown14'],
+        	'contract_term'  => $contractTermId,
             // 'slp_access_token' => 'access_token',
             // 'slp_access_token' => $superloopToken['access_token'],
             'technicianFee' => $data['technicianFee'] ?? '',
         	'contact_name' => $data['contact_name'] ?? '',
             'contact_email' => $data['contact_email'] ?? '',
             'contact_phone' => $data['contact_phone'] ?? '',
-            'appointment_required' => ($ntdInstallation === 'nbn-tech') ? '31914000009002103' : '31914000009002104',
+            'appointment_required' => $appointmentRequired,
             'avc_id' => $data['avc_id'] ?? '',
             'layout_id' => $data['layout_id'] ?? '',
             'gateway_ip1' => $GatewayIP1,
@@ -586,99 +557,6 @@ class SuperloopQntrlController extends Controller
         return Http::asForm()
             ->withHeaders(['Authorization' => $accessToken])
             ->post(self::ZOHO_BASE_URL, $postData);
-    }
-
-    private function fetchCardDetails(string $cardId, string $accessToken): ?array
-    {
-        $response = Http::withHeaders(['Authorization' => $accessToken])
-            ->get(self::ZOHO_BASE_URL . '/' . $cardId);
-        
-        if ($response->successful()) {
-            $data = $response->json();
-            return $data['job_details'] ?? null;
-        }
-        
-        Log::error("Failed to fetch card details for ID: {$cardId}");
-        return null;
-    }
-
-    private function mapOrderStatus(array $card): array
-    {
-        $orderStatus = $card['customfield_dropdown4'] ?? '';
-        $card['customfield_dropdown4'] = self::ORDER_STATUS_MAPPING[$orderStatus] ?? '';
-        return $card;
-    }
-
-    private function fetchAppointmentData(array $card): ?array
-    {
-        $appointmentId = $card['customfield_shorttext60'] ?? null;
-        $orderId = $card['customfield_shorttext122'] ?? null;
-        $ntdInstallation = $card['customfield_dropdown30'] ?? null;
-        
-        if ($ntdInstallation !== '31914000008967975' || $appointmentId !== '0' || !$orderId) {
-            return null;
-        }
-        
-        $token = $this->getSuperloopToken();
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-            'x-api-version' => '6',
-            'Authorization' => 'Bearer ' . $token['access_token']
-        ])->get(self::SUPERLOOP_API_BASE . "/orders/{$orderId}");
-        
-        if ($response->successful()) {
-            $data = $response->json();
-            return $data['appointments'][0] ?? null;
-        }
-        
-        Log::warning("Failed to fetch Superloop order for ID: {$orderId}");
-        return null;
-    }
-
-    private function fetchServiceData(array $card): array
-    {
-        $cardServiceId = $card['customfield_shorttext10'] ?? null;
-        $orderId = $card['customfield_shorttext110'] ?? null;
-        
-        if ((!empty($cardServiceId) && $cardServiceId !== '0') || empty($orderId)) {
-            return [null, null, null];
-        }
-        
-        $token = $this->getSuperloopToken();
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-            'x-api-version' => '6',
-            'Authorization' => 'Bearer ' . $token['access_token']
-        ])->get(self::SUPERLOOP_API_BASE . "/orders/{$orderId}");
-        
-        if (!$response->successful()) {
-            return [null, null, null];
-        }
-        
-        $data = $response->json();
-        $serviceId = $data['360ServiceId'] ?? null;
-        
-        if (!$serviceId) {
-            return [null, null, null];
-        }
-        
-        $serviceResponse = Http::withHeaders([
-            'Content-Type' => 'application/json',
-            'x-api-version' => '5',
-            'Authorization' => 'Bearer ' . $token['access_token']
-        ])->get(self::SUPERLOOP_API_BASE . "/services/{$serviceId}");
-        
-        if ($serviceResponse->successful()) {
-            $serviceData = $serviceResponse->json();
-            return [
-                $serviceData['subscriberSTag'] ?? null,
-                $serviceData['subscriberCTag'] ?? null,
-                $serviceId
-            ];
-        }
-        
-        Log::warning("Failed to fetch service info for ID: {$serviceId}");
-        return [null, null, $serviceId];
     }
 
     private function mapCardDataForZoho(array $data): array
@@ -748,7 +626,7 @@ class SuperloopQntrlController extends Controller
 		if ($data['service_type'] === 'PPPOE') {
 		    $return['customfield_shorttext30'] = $data['radius1'];
 		} 
-		if($data['ntd_installation'] === '31914000008967977'){
+        if (in_array($data['ntd_installation'], ['31914000014247540', '31914000014247598', '31914000008967977', '31914000008967976'])) {
         	$return['customfield_shorttext163'] = $data['ntdName'];
         	$return['customfield_shorttext164'] = $data['ntdPhoneNumber'];
         	$return['customfield_shorttext169'] = $data['ntdBusinessName'];
@@ -761,7 +639,7 @@ class SuperloopQntrlController extends Controller
 			$return['customfield_shorttext171'] = ($data['ntdSameAddressDelivery'] == 1) ? 'true' : 'false';
         	$return['customfield_shorttext170'] = $data['ntdDeliveryInstructions'];
         }
-    	if($data['ntd_installation'] === '31914000008967975'){
+    	if (in_array($data['ntd_installation'], ['31914000008967975', '31914000014247660', '31914000014247602', '31914000014247544'])) {
         	$return['customfield_shorttext172'] = $data['technicianFee'];
         }
         // dd($return);
@@ -866,7 +744,7 @@ class SuperloopQntrlController extends Controller
         $accessToken = 'Zoho-oauthtoken ' . $token->access_token;
 
         $scheduled_task = SuperloopOrder::on('mysql')->where('card_id', $QntrlcardId)->first();
-
+        $layoutId = $scheduled_task->layout_id ?? 'unknown';
         if (!$scheduled_task) {
             Log::warning("No SuperloopOrder found with card_id: {$QntrlcardId}");
             return;
@@ -878,10 +756,14 @@ class SuperloopQntrlController extends Controller
             $notes = strtolower(trim($scheduled_task->notes));
             Log::info("Notes content: {$notes}");
 
-            if (str_contains($notes, 'transfer order')) {
+            if (str_contains($notes, 'pppoe transfer order')) {
                 $dropdownValue = '31914000000046148';
-            } elseif (str_contains($notes, 'new order')) {
-                $dropdownValue = '31914000010021054';
+            } elseif (str_contains($notes, 'pppoe new order')) {
+                $dropdownValue = '31914000014247520';
+            } elseif (str_contains($notes, 'ipoe new order')) {
+                $dropdownValue = '31914000014247634';
+            } elseif (str_contains($notes, 'ipoe transfer order')) {
+                $dropdownValue = '31914000014247576';
             } else {
                 Log::warning("Notes did not match expected values: {$notes}");
                 $scheduled_task->status_updated = 'error';
@@ -935,43 +817,6 @@ class SuperloopQntrlController extends Controller
                 $this->QntrlScheduler($qntrlId);
         }
 
-    }   
-
-    public function checkStatus(string $avc)
-    {
-        $requestUrl = "https://gsmktipoe.buroserv.com.au/rest/ip/dhcp-server/lease?agent-circuit-id=";
-        $fullUrl = $requestUrl . urlencode($avc);
-
-        try {
-            $username = env('DHCP_API_USERNAME');
-            $password = env('DHCP_API_PASSWORD');
-
-            $response = Http::withBasicAuth($username, $password)
-                ->withHeaders(['Content-Type' => 'application/json'])
-                ->withOptions(['connect_timeout' => 10, 'timeout' => 30])
-                ->get($fullUrl);
-
-            if ($response->successful()) {
-                $data = $response->json();
-
-                if (!empty($data)) {
-                    return 'ONLINE';
-                } else {
-                    return 'OFFLINE';
-                }
-            }
-        } catch (\Exception $e) {
-            return $e->getMessage();
-        }
-    }
-
-	function checkStatusPPPOE($username){
-    // Filter rows where Username matches $username
-		$online = Radacct::where('username', $username)
-                     ->whereNull('acctstoptime')
-                     ->exists();
-
-    	return $online ? 'ONLINE' : 'OFFLINE';
-	}	
+    }   	
 
 }
