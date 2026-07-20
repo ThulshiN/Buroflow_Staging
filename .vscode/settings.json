@@ -1,0 +1,29 @@
+{
+    "workbench.colorCustomizations": {
+        "activityBar.background": "#EE82EE",
+        "titleBar.activeBackground": "#FBE3FB",
+        "titleBar.activeForeground": "#300730"
+    },
+    "cSpell.words": [
+        "aaptline",
+        "aaptntd",
+        "aaptuni",
+        "fillable",
+        "Froot",
+        "getaddress",
+        "getalt",
+        "getdetails",
+        "getloc",
+        "getregion",
+        "getsource",
+        "getstatus",
+        "gettechnology",
+        "neworders",
+        "orderdetails",
+        "Prunable",
+        "qntrlnew",
+        "slas",
+        "UNID"
+    ],
+    "php.validate.executablePath": "/usr/bin/php"
+}
