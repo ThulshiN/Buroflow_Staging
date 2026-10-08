@@ -13,4 +13,11 @@ class IPOERadcheck extends Model
     protected $table = 'radcheck';
     public $incrementing = false;
     public $timestamps = false;
+
+	protected $fillable = [
+        'username',
+        'attribute',
+        'op',
+        'value',
+    ];
 }

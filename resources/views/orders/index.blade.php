@@ -17,10 +17,18 @@
                 {{ __('Orders') }}
             @endif
         </h2>
-        <div class="flex justify-end">
+        <div class="flex justify-end gap-3">
             <a class="btn indigo" type="submit" href="{{ route('mobileplans.assign')}}">
                 <span>Create Order</span>
             </a>
+            @php
+                $tenant_id = tenant()->id;
+            @endphp
+            @if ($tenant_id === 'admin2')
+            <a class="btn indigo" type="submit" href="{{ route('bulkporting')}}">
+                <span>Bulk Actions</span>
+            </a>
+            @endif
         </div>
     </x-slot>
 

@@ -61,6 +61,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
         'tableSortColumn',
         'tableSortDirection',
         'tableSearchQuery' => ['except' => ''],
+    	'tableColumnSearchQueries' => ['except' => []],
     ];
 
     public $services;
@@ -98,13 +99,13 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
         if (tenant()) {
             $this->tenant_id = tenant()->id;
         }else{
-            $this->tenant_id = "admin2";
+        	abort(403, 'Tenant context not initialized.');
         }
-
     }
 
     protected function getTableQuery(): Builder
     {
+    	tenancy()->initialize($this->tenant_id);
         $services = MobileService::with('customers')
         ->with('reseller')
         ->orderBy('id', 'desc');
@@ -443,6 +444,9 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
 
 
                         })
+                        ->visible(function (MobileService $record) {
+                            return $record->service_status === 'Active';
+                        })
                         ->form([
                         ])
                         ->requiresConfirmation()
@@ -533,6 +537,9 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
 
 
 
+                        })
+                		->visible(function (MobileService $record) {
+                            return $record->service_status === 'Suspended';
                         })
                         ->form([
                         ])
@@ -1369,6 +1376,15 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                                     ->status('success')
                                                     ->send();
                                                 }
+                                                tenancy()->initialize('admin2');
+                                                $service_log = new ServicesLog();
+                                                $service_log->mobile_number = $record->mobile_number;
+                                                $service_log->order_id =$record->order_id;
+                                                $service_log->action = 'service-plan-change';
+                                                $service_log->octane_order_id = $order_id;
+                                                $service_log->performed_by = auth()->user()->name;
+                                                $service_log->performed_by_tenant = $this->tenant_id;
+                                                $service_log->save();
 
                                             }
                                             else{
@@ -1536,7 +1552,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                 })
                                 ->afterStateUpdated(fn ($state) => $this->onResellerRetailsSelectChange($state))
                                 ->options(function (MobileService $record) {
-                                    return  RetailPackage::where('reseller_id',$record->reseller_id)->whereIn('id',$this->match_retail_package_ids)->pluck('retail_package_name','id');;
+                                    return  RetailPackage::where('reseller_id',$record->reseller_id)->where('status', 'active')->whereIn('id',$this->match_retail_package_ids)->pluck('retail_package_name','id');
                             }),
                             Forms\Components\Select::make('retail_package_option_id')
                                 ->label("Retail Package Option")
@@ -3105,7 +3121,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                                     }
                                                     else
                                                     {
-                                                        dd($simSwap_responese);
+                                                        // dd($simSwap_responese);
                                                         Notification::make('Sim Swap Failed')
                                                         ->title('Error')
                                                         ->duration(5000)

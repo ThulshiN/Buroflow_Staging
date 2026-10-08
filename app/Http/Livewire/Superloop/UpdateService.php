@@ -41,6 +41,7 @@ use App\Models\Radusergroup;
 use App\Models\IPOERadcheck;
 use App\Models\IPOERadreply;
 use App\Models\IPOERadusergroup;
+use App\Models\NBNServiceActionLog;
 
 
 class UpdateService extends Component implements HasForms
@@ -193,6 +194,7 @@ class UpdateService extends Component implements HasForms
     {
 
 		$layoutId = $card['layout_id'] ?? null;
+        $this->layout_id = $layoutId;
 
 		if ($layoutId === '31914000001903207'|| $layoutId === '31914000008967923'|| $layoutId === '31914000009020091') {
     		$orderType = 'new';
@@ -227,30 +229,60 @@ class UpdateService extends Component implements HasForms
 			if($service_provider === 'superloop'){
 			$speed = NBNSpeeds::on('mysql')->where('speed',$card['customfield_shorttext104'])->first();
 			}elseif($service_provider === 'aapt'){
-                $speedMap = [
-                    "12Mbps/1Mbps"            => "31914000000046201",
-                    "25Mbps/5Mbps"            => "31914000000046202",
-                    "25Mbps/10Mbps"           => "31914000000046205",
-                    "50Mbps/20Mbps"           => "31914000000046206",
-                    "100Mbps/20Mbps"          => "31914000000046207",
-                    "100Mbps/40Mbps"          => "31914000000046209",
-                    "250Mbps/25Mbps"          => "31914000000046210",
-                    "250Mbps/100Mbps"         => "31914000000046212",
-                    "500Mbps/200Mbps"         => "31914000000046211",
-                    "1000Mbps/50Mbps"         => "31914000000046214",
-                    "1000Mbps/400Mbps"        => "31914000000046213",        	
-                    "500Mbps/50Mbps"          => "31914000011832277",
-                    "750Mbps/50Mbps"          => "31914000011832278",
-                    "1000Mbps/100Mbps"        => "31914000011832279",
-                    "2000Mbps/100Mbps"        => "31914000011832282",        
-                    "250Mbps/20Mbps"		  => "31914000011832280", //User select 250Mbps/20Mbps it need to send to qntrl as 200-250Mbps/8-20Mbps
-                    "100Mbps/40Mbps"		  => "31914000000046208", //User select 100Mbps/40Mbps it need to send to qntrl as 25-100Mbps/5-40Mbps       
-                    "50Mbps/20Mbps"		  	  => "31914000000046204", //User select 50Mbps/20Mbps it need to send to qntrl as 25-50Mbps/5-20Mbps
-                    "25Mbps/10Mbps"		  	  => "31914000000046203", //User select 25Mbps/10Mbps it need to send to qntrl as 25Mbps/5-10Mbps
-                    "400Mbps/40Mbps"		  => "31914000011832281", //User select 400Mbps/40Mbps it need to send to qntrl as 400Mbps/10-40Mbps
-                    "100Mbps/40Mbps"		  => "31914000009361996", //User select 100Mbps/40Mbps it need to send to qntrl as 50-100Mbps/20-40Mbps
-                    "Fixed Wireless Plus"     => "31914000000046216", //User select Fixed Wireless Plus it need to send to qntrl as FW Plus
-                ];
+                if ($layoutId == '31914000001903207') {
+                    // New Order
+                    $speedMap = [
+                        '12Mbps/1Mbps'            => '31914000000046201',
+                        '25Mbps/5Mbps'            => '31914000000046202',
+                        '25Mbps/10Mbps'           => '31914000000046203',
+                        '25Mbps/10Mbps'           => '31914000000046205',
+                        '50Mbps/20Mbps'           => '31914000000046204',
+                        '50Mbps/20Mbps'           => '31914000000046206',
+                        '100Mbps/20Mbps'          => '31914000000046207',
+                        '100Mbps/40Mbps'          => '31914000009361996',
+                        '100Mbps/40Mbps'          => '31914000000046208',
+                        '100Mbps/40Mbps'          => '31914000000046209',
+                        '250Mbps/25Mbps'          => '31914000000046210',
+                        '250Mbps/100Mbps'         => '31914000000046212',
+                        '500Mbps/200Mbps'         => '31914000000046211',
+                        '1000Mbps/50Mbps'         => '31914000000046214',
+                        '1000Mbps/400Mbps'        => '31914000000046213',
+                        'Fixed Wireless Plus'     => '31914000000046216',
+                        '500Mbps/50Mbps'          => '31914000011832277',
+                        '750Mbps/50Mbps'          => '31914000011832278',
+                        '1000Mbps/100Mbps'        => '31914000011832279',
+                        '250Mbps/20Mbps'          => '31914000011832280',
+                        '400Mbps/40Mbps'          => '31914000011832281',
+                        '2000Mbps/100Mbps'        => '31914000011832282',
+                    ];
+
+                } elseif ($layoutId == '31914000000046029') {
+                    // Transfer Order
+                    $speedMap = [
+                        '12Mbps/1Mbps'            => '31914000014247810',
+                        '25Mbps/5Mbps'            => '31914000014247808',
+                        '25Mbps/10Mbps'           => '31914000014247804',
+                        '25Mbps/10Mbps'           => '31914000014247796',
+                        '50Mbps/20Mbps'           => '31914000014247800',
+                        '50Mbps/20Mbps'           => '31914000014247792',
+                        '100Mbps/20Mbps'          => '31914000014247788',
+                        '100Mbps/40Mbps'          => '31914000014247768',
+                        '100Mbps/40Mbps'          => '31914000014247786',
+                        '100Mbps/40Mbps'          => '31914000014247782',
+                        '250Mbps/25Mbps'          => '31914000014247780',
+                        '250Mbps/100Mbps'         => '31914000014247778',
+                        '500Mbps/200Mbps'         => '31914000014247776',
+                        '1000Mbps/50Mbps'         => '31914000014247774',
+                        '1000Mbps/400Mbps'        => '31914000014247772',
+                        'Fixed Wireless Plus'     => '31914000014247770',
+                        '500Mbps/50Mbps'          => '31914000014247806',
+                        '750Mbps/50Mbps'          => '31914000014247802',
+                        '1000Mbps/100Mbps'        => '31914000014247798',
+                        '250Mbps/20Mbps'          => '31914000014247794',
+                        '400Mbps/40Mbps'          => '31914000014247790',
+                        '2000Mbps/100Mbps'        => '31914000014247784',
+                    ];
+                }
 
                 $planSpeed = null;
 
@@ -279,11 +311,72 @@ class UpdateService extends Component implements HasForms
             	$showRadius = false;
             }
         }
+
+        $selectedId = $card['customfield_dropdown14'] ?? null;
+
+        $contractTerm = '0'; 
+
+        if ($layoutId == '31914000001903207') { // NBN New
+            $map = [
+                '31914000014247692' => '0',
+                '31914000014247690' => '12',
+                '31914000014247688' => '24',
+                '31914000014247686' => '36',
+                '31914000014247684' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000000046029') { // NBN Transfer
+            $map = [
+                '31914000014247832' => '0',
+                '31914000014247830' => '12',
+                '31914000014247828' => '24',
+                '31914000014247826' => '36',
+                '31914000014247824' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000008967923') { // IPOE New
+            $map = [
+                '31914000014247650' => '0',
+                '31914000014247648' => '12',
+                '31914000014247646' => '24',
+                '31914000014247644' => '36',
+                '31914000014247642' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000009019507') { // IPOE Transfer
+            $map = [
+                '31914000014247592' => '0',
+                '31914000014247590' => '12',
+                '31914000014247588' => '24',
+                '31914000014247586' => '36',
+                '31914000014247584' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000009020091') { // PPPOE New
+            $map = [
+                '31914000014247534' => '0',
+                '31914000014247532' => '12',
+                '31914000014247530' => '24',
+                '31914000014247528' => '36',
+                '31914000014247526' => '48',
+            ];
+
+        } elseif ($layoutId == '31914000009009787') { // PPPOE Transfer
+            $map = [
+                '31914000001197934' => '0',
+                '31914000001197935' => '12',
+                '31914000001197936' => '24',
+                '31914000001197937' => '36',
+                '31914000001197938' => '48',
+            ];
+        }
+
+        $contractTerm = $map[$selectedId] ?? '0';
        
     	
 
         $mapped = [
-            'service_type'            => $card['customfield_shorttext101'] ?? '',
+            'service_type'            => $card['customfield_shorttext101'] ?? 'PPPOE',
             'customfield_shorttext22' => $card['customfield_shorttext22'] ?? null,
             'customfield_shorttext14' => $card['customfield_shorttext14'] ?? null,
             'reseller'                => $card['customfield_shorttext24'] ?? null,
@@ -322,7 +415,7 @@ class UpdateService extends Component implements HasForms
             'contact_name'            => $card['customfield_shorttext52'] ?? null,
             'contact_email'           => $card['customfield_shorttext10'] ?? null,
             'contact_phone'           => $card['customfield_shorttext15'] ?? null,
-            'customfield_dropdown14'  => $card['customfield_dropdown14'] ?? null,
+            'customfield_dropdown14'  => $contractTerm ?? null,
         	'service_provider'        => $service_provider ?? null,
         	'customfield_dropdown6'   => $speed->id ?? null, 
         	'duedate'   			  => $card['customfield_date22_utc'] ?? $card['customfield_date6_utc'] ?? null, 
@@ -366,7 +459,7 @@ class UpdateService extends Component implements HasForms
         return [
               Wizard::make([
                 Wizard\Step::make('Update NBN Service')
-                    ->icon('')
+                    ->icon('gmdi-edit-o')
                     ->columns(2)
                     ->schema([
                 // Step 1: Customer Details
@@ -380,6 +473,7 @@ class UpdateService extends Component implements HasForms
                                 'IPOE' => 'DHCP : (IPOE) No username or password is required',
                                 'PPPOE' => 'PPPOE : Authentication - Username and password required',
                             ])
+                    		->disabled()
                     		->afterStateUpdated(function ($state, callable $set, $get) {
 
 						    // Get full IP object instead of just ID
@@ -573,6 +667,7 @@ class UpdateService extends Component implements HasForms
                                 $set('rad_ip', $ordersType ? $this->selected_radius_ip->ip_address ?? null : null);
                                 $set('radiusIP_id', $ordersType ? $this->selected_radius_ip->id ?? null : null);
                             })
+                    		->disabled()
                             ->columnSpan(3),
                     
                     	TextInput::make('orderId')
@@ -817,14 +912,16 @@ class UpdateService extends Component implements HasForms
                     	
 						
 						Checkbox::make('updateRadius')
-							->label('Need to Update Radius')
+							->label('Update Radius')
                             ->visible(fn (callable $get) => $get('show_radius') === true)
+                    		// ->hidden()
 							->columnSpan(12),
 
 						Checkbox::make('updateDHCP')
 							->label('Need to Update DHCP')   
-                            ->visible(fn (callable $get) => $get('show_radius') === true)                 		
-                            ->hidden(fn (\Closure $get): bool =>  $get('service_type') !== 'IPOE')
+                            // ->visible(fn (callable $get) => $get('show_radius') === true)                 		
+                            // ->hidden(fn (\Closure $get): bool =>  $get('service_type') !== 'IPOE')
+                    		->hidden()
 							->columnSpan(12),
                     ])
                     ->columns(12),
@@ -838,6 +935,7 @@ class UpdateService extends Component implements HasForms
 						    ->label('Service Provider')
 							->required()
                             ->reactive()
+                    		->disabled()
                             // ->default(fn (callable $get) => $get('service_type') === 'IPOE' ? 'superloop' : null)
                             ->options(fn (callable $get) => 
                                 $get('service_type') === 'IPOE' 
@@ -901,13 +999,13 @@ class UpdateService extends Component implements HasForms
                         Select::make('customfield_dropdown14')
                             ->label('Contract Term')
                             ->options([
-                                '31914000001197934' => '0 Months',
-                                '31914000001197935' => '12 Months',
-                                '31914000001197936' => '24 Months',
-                                '31914000001197937' => '36 Months',
-                                '31914000001197938' => '48 Months',
+                                '0' => '0 Months',
+                                '12' => '12 Months',
+                                '24' => '24 Months',
+                                '36' => '36 Months',
+                                '48' => '48 Months',
                             ])
-                            ->default('31914000000046215')
+                            ->default('0')
                             ->columnSpan(2),
 
                         // Only show for AAPT
@@ -957,415 +1055,283 @@ class UpdateService extends Component implements HasForms
                 ->send();
             return;
         }
+    
+		if (!empty($data['updateRadius']) && $data['updateRadius'] == 1) {
+    		$updated = $this->updateRadius($oldData, $newData);
 
-        $criticalChanged = $this->criticalFieldsChanged($oldData, $newData);
+    		if (!$updated) {
+        		return;
+    		}
+		}
 
-        if ($criticalChanged) {
-            $postData = [];
-            if ($data['service_type'] === 'PPPOE') {
+        $postData = [];
+        // update existing card
+        if (($data['service_provider'] ?? null) === 'superloop') {
+
+            if($data['service_type'] == 'IPOE'){
+                $username = '';
+            }elseif($data['service_type'] == 'PPPOE'){
                 if (!empty($data['rad_user']) || !empty($data['realm'])) {
                     $username = $this->buildUsername($data);
-
-                    $usernameExists = NbnOrder::on('mysql')
-                        ->where('username', $username)
-                        ->where('service_status', 'Activated')
-                        ->exists();
-
-
-                    if ($usernameExists) {
-                        return Notification::make()
-                            ->title('Username is already allocated to an active service.')
-                            ->danger() 
-                            ->persistent()
-                            ->send();
-                    }
-                }
-            }
-            $GatewayIP1 = null;
-            $GatewayIP2 = null;
-            $layoutId   = '';
-            $serviceTypeDropdown = null;
-            $username = '';
-
-
-            if (($data['service_type'] ?? null) === 'IPOE') {
-                $GatewayIP1 = '103.232.196.1';
-                $GatewayIP2 = '103.232.196.2';
+                } 
             }
 
-
-            if (($data['service_provider'] ?? null) === 'superloop') {
-
-                if (($data['ordersType'] ?? null) === 'new') {
-                    $layoutId = ($data['service_type'] === 'IPOE') ? '31914000008967923' : '31914000009020091';
-                } elseif (($data['ordersType'] ?? null) === 'transfer') {
-                    $layoutId = ($data['service_type'] === 'IPOE') ? '31914000009019507' : '31914000009009787';
-                }
-
-                $serviceTypeDropdown = match ($data['service_type'] ?? null) {
-                    'IPOE'  => '31914000009002008',
-                    'PPPOE' => '31914000009002007',
-                    default => null,
-                };
-
-                if($data['service_type'] == 'IPOE'){
-                    $username = '';
-                }elseif($data['service_type'] == 'PPPOE'){
-                    if (!empty($data['rad_user']) || !empty($data['realm'])) {
-                        $username = $this->buildUsername($data);
-                    } 
-                }
-
-                $plan = $this->resolvePlan($data['customfield_dropdown6']);
-                if (!$plan || empty($plan['speed_mbps'])) {
-                    throw new \Exception('Invalid plan or speed not found');
-                }
-                if(!empty($data['rad_ip'])){
-                    $radIp = RadiusIP::on('mysql')->where('id', $data['rad_ip'])->first();
-                }else{
-                    $radIp = null;
-                }
-
-                $planSpeed = $plan['speed_mbps'];
-                if (!str_contains($planSpeed, '/')) {
-                    throw new \Exception('Invalid speed format');
-                }
-
-                [$downloadSpeed, $uploadSpeed] = explode('/', $planSpeed);
-
-                $download = (int) filter_var($downloadSpeed, FILTER_SANITIZE_NUMBER_INT);
-                $upload   = (int) filter_var($uploadSpeed, FILTER_SANITIZE_NUMBER_INT);
+            $plan = $this->resolvePlan($data['customfield_dropdown6']);
             
-                $postData = [
-                    'title' => ($data['customfield_shorttext22'] ?? '') . ' - ' . ($data['customfield_shorttext14'] ?? ''), //title
-                    'customfield_date3'  => $data['creation_date'] ?? Carbon::now()->format('Y-m-d\TH:i:sO'), //
-                    'customfield_date25' => !empty($data['duedate'])
-                        ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
-                        : null,
-                    'customfield_shorttext24'  => $data['reseller'] ?? '',
-                    'customfield_shorttext101' => $data['service_type'] ?? '',
-                    'customfield_shorttext102' => 'Yes',
-                    'customfield_shorttext46'  => $data['resellerId'] ?? '',
-                    'customfield_dropdown4' => '31914000010021065',
-                    'customfield_shorttext7'  => $data['customfield_shorttext7'] ?? '',
-                    'customfield_shorttext22' => $data['customfield_shorttext22'] ?? '',
-                    'customfield_shorttext25' => $data['customfield_shorttext25'] ?? '',
-                    'customfield_shorttext21' => $data['customer_name'] ?? '',
-                    'customfield_shorttext34' => $data['site_name'] ?? '',
-                    'customfield_shorttext20' => $data['customfield_shorttext20'] ?? '',
-                    'customfield_shorttext23' => $data['customfield_shorttext23'] ?? '',
-                    'customfield_shorttext9'  => $data['customfield_shorttext9'] ?? '',
-                    'customfield_shorttext13' => $data['customfield_shorttext13'] ?? '',
-                    'customfield_shorttext11' => $data['customfield_shorttext11'] ?? '',
-                    'customfield_shorttext18' => $data['customer_reference'] ?? '',
-                    'customfield_shorttext14' => $data['customfield_shorttext14'] ?? '',
-                    'customfield_shorttext8'  => $data['customfield_shorttext8'], // Suburb
-                    'customfield_shorttext105' => 'false',
-                    'customfield_integer3' => 1,
-                    'customfield_shorttext107' => 'tc4',
-                    'customfield_dropdown21' => '31914000001903310',
-                    'customfield_shorttext113' => $data['infrastructureId'] ?? '',
-                    'customfield_shorttext115' => $data['portId'] ?? '',
-                    'customfield_dropdown31' => $serviceTypeDropdown,
-                    'customfield_shorttext47' => $username,
-                    'customfield_shorttext49' => $data['rad_pass'] ?? '',
-                    'customfield_shorttext28' => $radIp->ip_address ?? '',
-                    'customfield_shorttext27' => $data['realmId'] ?? '',
-                    'customfield_shorttext16' => $data['retail_account'] ?? '',
-                    'customfield_shorttext55' => $data['mrc'] ?? '',
-                    'customfield_shorttext56' => $data['install_fee'] ?? '',
-                    'customfield_shorttext52' => $data['contact_name'] ?? '',
-                    'customfield_shorttext10' => $data['contact_email'] ?? '',
-                    'customfield_shorttext15' => $data['contact_phone'] ?? '',
-                    'customfield_dropdown14' => $data['customfield_dropdown14'] ?? '',
-                    'customfield_shorttext116' => 'Access Only',
-                    'layout_id' => $layoutId,
-                    'customfield_shorttext139' => $GatewayIP1,
-                    'customfield_shorttext153' => $GatewayIP2,
-                    'customfield_shorttext179'=> 'Yes', //New card for Update
-                    'customfield_shorttext178'=> 'Yes', //Card Updated
-                    'customfield_shorttext117' => $data['technologyType'] ?? '',
-                    'customfield_shorttext104' => $planSpeed,
-                    'customfield_shorttext114' => $data['cvlan'] ?? '',
-                    'customfield_shorttext106' => $data['svlan'] ?? '',
-                    'customfield_shorttext125' => 'Activated',
-                    'customfield_shorttext35'  => $data['serviceId'] ?? '',
-                    'customfield_shorttext122' => $data['orderId'] ?? '',
-                    'customfield_shorttext100' => $data['avc_id'] ?? '',            	
-                    'customfield_shorttext128' => $download ?? '',
-                    'customfield_shorttext124' => $upload ?? '',
-                    'customfield_date22'   => !empty($data['duedate'])
-                        ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
-                        : null,
-                    
+            if (!$plan || empty($plan['speed_mbps'])) {
+                throw new \Exception('Invalid plan or speed not found');
+            }
+
+            if(!empty($data['rad_ip'])){
+                $radIp = RadiusIP::on('mysql')->where('id', $data['rad_ip'])->first();
+            }else{
+                $radIp = null;
+            }
+
+            $planSpeed = $plan['speed_mbps'];
+            if (!str_contains($planSpeed, '/')) {
+                throw new \Exception('Invalid speed format');
+            }
+
+            [$downloadSpeed, $uploadSpeed] = explode('/', $planSpeed);
+
+            $download = (int) filter_var($downloadSpeed, FILTER_SANITIZE_NUMBER_INT);
+            $upload   = (int) filter_var($uploadSpeed, FILTER_SANITIZE_NUMBER_INT);
+        
+            $layoutId = $this->layout_id;
+            $selectedTerm = $data['customfield_dropdown14'] ?? '0'; // 0,12,24,36,48
+
+            $map = [];
+
+            if ($layoutId == '31914000008967923') { // IPOE New
+                $map = [
+                    '0'  => '31914000014247650',
+                    '12' => '31914000014247648',
+                    '24' => '31914000014247646',
+                    '36' => '31914000014247644',
+                    '48' => '31914000014247642',
                 ];
 
-                // Create new card with details
-                $this->createNewCard($newData, $oldData, $postData  );
-                $this->deactivateOldCard($oldData['card_id']);
+            } elseif ($layoutId == '31914000009019507') { // IPOE Transfer
+                $map = [
+                    '0'  => '31914000014247592',
+                    '12' => '31914000014247590',
+                    '24' => '31914000014247588',
+                    '36' => '31914000014247586',
+                    '48' => '31914000014247584',
+                ];
 
-                Notification::make()
-                    ->success()
-                    ->title('Service Update Submitted Successfully')
-                    ->body('The service update has been submitted and is being processed.')
-                    ->send();
+            } elseif ($layoutId == '31914000009020091') { // PPPOE New
+                $map = [
+                    '0'  => '31914000014247534',
+                    '12' => '31914000014247532',
+                    '24' => '31914000014247530',
+                    '36' => '31914000014247528',
+                    '48' => '31914000014247526',
+                ];
 
-            } elseif (($data['service_provider'] ?? null) === 'aapt') {
-                $speed = NBNSpeeds::on('mysql')->find($data['customfield_dropdown6']);
-                if (!$speed) {
-                    throw new \Exception('Invalid NBN speed selected');
-                }
-                if(!empty($data['rad_ip'])){
-                    $radIp = RadiusIP::on('mysql')->where('id', $data['rad_ip'])->first();
-                }else{
-                    $radIp = null;
-                }
+            } elseif ($layoutId == '31914000009009787') { // PPPOE Transfer
+                $map = [
+                    '0'  => '31914000001197934',
+                    '12' => '31914000001197935',
+                    '24' => '31914000001197936',
+                    '36' => '31914000001197937',
+                    '48' => '31914000001197938',
+                ];
+            }
 
+            //Get picklist ID from selected month
+            $contractTermId = $map[$selectedTerm] ?? null;
+
+            $postData = [
+                'title' => ($data['customfield_shorttext22'] ?? '') . ' - ' . ($data['customfield_shorttext14'] ?? ''), //title
+                'customfield_shorttext24'  => $data['reseller'] ?? '', //Reseller Name
+                'customfield_shorttext46'  => $data['resellerId'] ?? '', //Reseller Id
+                'customfield_shorttext7'  => $data['customfield_shorttext7'] ?? '', //Reseller Phone
+                'customfield_shorttext25' => $data['customfield_shorttext25'] ?? '', //Reseller Email
+                'customfield_shorttext21' => $data['customer_name'] ?? '', //Customer Name
+                'customfield_shorttext34' => $data['site_name'] ?? '', //Site Name
+                'customfield_shorttext20' => $data['customfield_shorttext20'] ?? '', // Unit Number
+                'customfield_shorttext23' => $data['customfield_shorttext23'] ?? '', // Street Number
+                'customfield_shorttext9'  => $data['customfield_shorttext9'] ?? '', // Street
+                'customfield_shorttext13' => $data['customfield_shorttext13'] ?? '', // State
+                'customfield_shorttext11' => $data['customfield_shorttext11'] ?? '', // Post Code
+                'customfield_shorttext18' => $data['customer_reference'] ?? '', // Customer Ref
+                'customfield_shorttext14' => $data['customfield_shorttext14'] ?? '', // Location Id
+                'customfield_shorttext8'  => $data['customfield_shorttext8'], // Suburb
+                'customfield_shorttext113' => $data['infrastructureId'] ?? '', // Infrastructure Id
+                'customfield_shorttext115' => $data['portId'] ?? '', //Port Id
+                'customfield_shorttext47' => $username, // User Name
+                'customfield_shorttext49' => $data['rad_pass'] ?? '', // Radius Password
+                'customfield_shorttext28' => $radIp->ip_address ?? '', // Radius IP Address
+                'customfield_shorttext27' => $data['realmId'] ?? '',// Realm ID
+                'customfield_shorttext16' => $data['retail_account'] ?? '', // Retail Account Number
+                'customfield_shorttext55' => $data['mrc'] ?? '', // Mrc
+                'customfield_shorttext56' => $data['install_fee'] ?? '', // Installation Fee
+                'customfield_shorttext52' => $data['contact_name'] ?? '', // Contact Name
+                'customfield_shorttext10' => $data['contact_email'] ?? '', //Contact Email
+                'customfield_shorttext15' => $data['contact_phone'] ?? '', // Contact Phone
+                'customfield_dropdown14' => $contractTermId ?? '', // Contract Term
+                'customfield_shorttext117' => $data['technologyType'] ?? '', // Technology Type
+                'customfield_shorttext104' => $planSpeed, // Plan Speed
+                'customfield_shorttext114' => $data['cvlan'] ?? '', // cvlan
+                'customfield_shorttext106' => $data['svlan'] ?? '', // svlan
+                'customfield_shorttext35'  => $data['serviceId'] ?? '', // Service ID
+                'customfield_shorttext122' => $data['orderId'] ?? '', // Order ID
+                'customfield_shorttext100' => $data['avc_id'] ?? '', // AVC ID           	
+                'customfield_shorttext128' => $download ?? '', //Download Speed
+                'customfield_shorttext124' => $upload ?? '', // Upload Speed
+                'customfield_shorttext178'=> 'Yes', //Card Updated
+                'customfield_date22'   => !empty($data['duedate']) 
+                    ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
+                    : null,
+                
+            ];
+            $this->updateCard($card_id,$oldData, $newData,$postData);
+        
+        }elseif(($data['service_provider'] ?? null) === 'aapt'){
+            $speed = NBNSpeeds::on('mysql')->find($data['customfield_dropdown6']);
+            if(!empty($data['rad_ip'])){
+                $radIp = RadiusIP::on('mysql')->where('id', $data['rad_ip'])->first();
+            }else{
+                $radIp = null;
+            }
+
+            $layoutId = $this->layout_id;
+            if ($layoutId == '31914000001903207') {
+                // New Order
                 $speedMap = [
-                    "12Mbps/1Mbps"            => "31914000000046201",
-                    "25Mbps/5Mbps"            => "31914000000046202",
-                    "25Mbps/5-10Mbps"         => "31914000000046203",
-                    "25Mbps/10Mbps"           => "31914000000046205",
-                    "25-50Mbps/5-20Mbps"      => "31914000000046204",
-                    "50Mbps/20Mbps"           => "31914000000046206",
-                    "100Mbps/20Mbps"          => "31914000000046207",
-                    "50-100Mbps/20-40Mbps"    => "31914000009361996",
-                    "25-100Mbps/5-40Mbps"     => "31914000000046208",
-                    "100Mbps/40Mbps"          => "31914000000046209",
-                    "250Mbps/25Mbps"          => "31914000000046210",
-                    "250Mbps/100Mbps"         => "31914000000046212",
-                    "500Mbps/200Mbps"         => "31914000000046211",
-                    "1000Mbps/50Mbps"         => "31914000000046214",
-                    "1000Mbps/400Mbps"        => "31914000000046213",
-                    "FW Plus"                 => "31914000000046216",
-                ];
-                if (($data['ordersType'] ?? null) === 'new') {
-                    $layout_id = "31914000001903207"; 
-                } elseif(($data['ordersType'] ?? null) === 'transfer') {
-                    $layout_id = "31914000000046029"; 
-                }
-                $NBNSpeed = $speedMap[$speed->speed] ?? null;
-                $postData = [
-                    'title'                   => $data['customfield_shorttext22'].' - '.$data['customfield_shorttext14'], // Buroflow Reference + LOC ID
-                    'layout_id'               => $layout_id, // Qntrl Layout ID
-                    'customfield_shorttext53' => $data['user']['name'], // Buroflow User Name (Like Assignee)
-                    'customfield_shorttext54' => $data['user']['email'], // Buroflow User Email (Like Assignee)
-                    'duedate'                 => !empty($data['duedate'])
-                        ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
-                        : null, // Qntrl Default field - Preferred Transfer Date
-                    'customfield_date6'       => !empty($data['duedate'])
-                        ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
-                        : null, 
-                    'customfield_date5'       => $data['creation_date'] ?? Carbon::now()->format('Y-m-d\TH:i:sO'), // Customer Authority Date
-                    'customfield_date3'       => $data['creation_date'] ?? Carbon::now()->format('Y-m-d\TH:i:sO'), // Card Creation Date
-                    'customfield_dropdown4'   => '31914000000046147', // Order Status
-                    'customfield_dropdown6'   => $NBNSpeed, // NBN Speed
-                    'customfield_dropdown14'  => $data['customfield_dropdown14'], // Contract term                    
-                    'customfield_shorttext11' => $data['customfield_shorttext11'], // Post Code
-                    'customfield_shorttext13' => $data['customfield_shorttext13'], // State
-                    'customfield_shorttext14' => $data['customfield_shorttext14'], // Location ID
-                    'customfield_shorttext20' => $data['customfield_shorttext20'], // Unit Number
-                    'customfield_shorttext22' => $data['customfield_shorttext22'], // Buroflow Reference
-                    'customfield_shorttext23' => $data['customfield_shorttext23'], // Street Number
-                    'customfield_shorttext24' => $data['reseller'], // Reseller Name
-                    'customfield_shorttext25' => $data['customfield_shorttext25'], // Reseller Email
-                    'customfield_shorttext46' => $data['resellerId'], // Reseller ID
-                    'customfield_shorttext55' => $data['mrc'], // Copper pair ID (copper services)  
-                    'customfield_shorttext56' => $data['install_fee'], // Reseller ID
-                    'customfield_shorttext7'  => $data['customfield_shorttext7'], // Reseller Mobile Contact
-                    'customfield_shorttext8'  => $data['customfield_shorttext8'], // Suburb
-                    'customfield_shorttext9'  => $data['customfield_shorttext9'], // Street Name
-                    //New Reseller Customer Details
-                    'customfield_shorttext16' => $data['retail_account'], // Retail Account Number
-                    'customfield_shorttext18' => $data['customer_reference'], // Customer Reference
-                    'customfield_shorttext21' => $data['customer_name'], // Customer Name
-                    'customfield_shorttext34' => $data['site_name'], // Site Name
-                    'customfield_shorttext47' => $data['rad_user'].$data['realm'], // Radius Username
-                    'customfield_shorttext49' => $data['rad_pass'], // Radius Password
-                    'customfield_shorttext28' => $radIp->ip_address ?? '', // Radius IP 
-                    'customfield_shorttext27' => $data['realmId'], // IMS Realm ID
-                    'customfield_shorttext39' =>  $data['portId'] ?? '',
-                    'customfield_shorttext35'  => $data['serviceId'] ?? '',
-                    'customfield_shorttext122' => $data['orderId'] ?? '',
-                    'customfield_shorttext100' => $data['avc_id'] ?? '',
-                    'customfield_shorttext179'=> 'Yes', //New card for Update
-                    'customfield_shorttext178'=> 'Yes', //Card Updated
-                    'customfield_shorttext45' => $data['access_id'] ?? '',
+                    '12Mbps/1Mbps'            => '31914000000046201',
+                    '25Mbps/5Mbps'            => '31914000000046202',
+                    '25Mbps/10Mbps'           => '31914000000046203',
+                    '25Mbps/10Mbps'           => '31914000000046205',
+                    '50Mbps/20Mbps'           => '31914000000046204',
+                    '50Mbps/20Mbps'           => '31914000000046206',
+                    '100Mbps/20Mbps'          => '31914000000046207',
+                    '100Mbps/40Mbps'          => '31914000009361996',
+                    '100Mbps/40Mbps'          => '31914000000046208',
+                    '100Mbps/40Mbps'          => '31914000000046209',
+                    '250Mbps/25Mbps'          => '31914000000046210',
+                    '250Mbps/100Mbps'         => '31914000000046212',
+                    '500Mbps/200Mbps'         => '31914000000046211',
+                    '1000Mbps/50Mbps'         => '31914000000046214',
+                    '1000Mbps/400Mbps'        => '31914000000046213',
+                    'Fixed Wireless Plus'     => '31914000000046216',
+                    '500Mbps/50Mbps'          => '31914000011832277',
+                    '750Mbps/50Mbps'          => '31914000011832278',
+                    '1000Mbps/100Mbps'        => '31914000011832279',
+                    '250Mbps/20Mbps'          => '31914000011832280',
+                    '400Mbps/40Mbps'          => '31914000011832281',
+                    '2000Mbps/100Mbps'        => '31914000011832282',
                 ];
 
-                if (isset($data['infrastructureId'])) {
-                    if (str_starts_with($data['infrastructureId'], 'NTD')) {
-                        $postData['customfield_shorttext37'] = $data['infrastructureId']; // NTD ID
-                    } elseif (str_starts_with($data['infrastructureId'], 'CPI')) {
-                        $postData['customfield_shorttext42'] = $data['infrastructureId']; // Copper pair ID
-                    }
-                }
-                // Create new card with details
-                $this->createNewCard($newData, $oldData, $postData  );
-                $this->deactivateOldCard($oldData['card_id']);
-                Notification::make()
-                    ->success()
-                    ->title('Service Update Submitted Successfully')
-                    ->body('The service update has been submitted and is being processed.')
-                    ->send();
-            }
-
-        } else {
-        	$postData = [];
-            // update existing card
-            if (($data['service_provider'] ?? null) === 'superloop') {
-
-                if($data['service_type'] == 'IPOE'){
-                    $username = '';
-                }elseif($data['service_type'] == 'PPPOE'){
-                    if (!empty($data['rad_user']) || !empty($data['realm'])) {
-                        $username = $this->buildUsername($data);
-                    } 
-                }
-
-                $plan = $this->resolvePlan($data['customfield_dropdown6']);
-                if (!$plan || empty($plan['speed_mbps'])) {
-                    throw new \Exception('Invalid plan or speed not found');
-                }
-                if(!empty($data['rad_ip'])){
-                    $radIp = RadiusIP::on('mysql')->where('id', $data['rad_ip'])->first();
-                }else{
-                    $radIp = null;
-                }
-
-                $planSpeed = $plan['speed_mbps'];
-                if (!str_contains($planSpeed, '/')) {
-                    throw new \Exception('Invalid speed format');
-                }
-
-                [$downloadSpeed, $uploadSpeed] = explode('/', $planSpeed);
-
-                $download = (int) filter_var($downloadSpeed, FILTER_SANITIZE_NUMBER_INT);
-                $upload   = (int) filter_var($uploadSpeed, FILTER_SANITIZE_NUMBER_INT);
-            
-                $postData = [
-                    'title' => ($data['customfield_shorttext22'] ?? '') . ' - ' . ($data['customfield_shorttext14'] ?? ''), //title
-                    'customfield_shorttext24'  => $data['reseller'] ?? '', //Reseller Name
-                    'customfield_shorttext46'  => $data['resellerId'] ?? '', //Reseller Id
-                    'customfield_shorttext7'  => $data['customfield_shorttext7'] ?? '', //Reseller Phone
-                    'customfield_shorttext25' => $data['customfield_shorttext25'] ?? '', //Reseller Email
-                    'customfield_shorttext21' => $data['customer_name'] ?? '', //Customer Name
-                    'customfield_shorttext34' => $data['site_name'] ?? '', //Site Name
-                    'customfield_shorttext20' => $data['customfield_shorttext20'] ?? '', // Unit Number
-                    'customfield_shorttext23' => $data['customfield_shorttext23'] ?? '', // Street Number
-                    'customfield_shorttext9'  => $data['customfield_shorttext9'] ?? '', // Street
-                    'customfield_shorttext13' => $data['customfield_shorttext13'] ?? '', // State
-                    'customfield_shorttext11' => $data['customfield_shorttext11'] ?? '', // Post Code
-                    'customfield_shorttext18' => $data['customer_reference'] ?? '', // Customer Ref
-                    'customfield_shorttext14' => $data['customfield_shorttext14'] ?? '', // Location Id
-                    'customfield_shorttext8'  => $data['customfield_shorttext8'], // Suburb
-                    'customfield_shorttext113' => $data['infrastructureId'] ?? '', // Infrastructure Id
-                    'customfield_shorttext115' => $data['portId'] ?? '', //Port Id
-                    'customfield_shorttext47' => $username, // User Name
-                    'customfield_shorttext49' => $data['rad_pass'] ?? '', // Radius Password
-                    'customfield_shorttext28' => $radIp->ip_address ?? '', // Radius IP Address
-                    'customfield_shorttext27' => $data['realmId'] ?? '',// Realm ID
-                    'customfield_shorttext16' => $data['retail_account'] ?? '', // Retail Account Number
-                    'customfield_shorttext55' => $data['mrc'] ?? '', // Mrc
-                    'customfield_shorttext56' => $data['install_fee'] ?? '', // Installation Fee
-                    'customfield_shorttext52' => $data['contact_name'] ?? '', // Contact Name
-                    'customfield_shorttext10' => $data['contact_email'] ?? '', //Contact Email
-                    'customfield_shorttext15' => $data['contact_phone'] ?? '', // Contact Phone
-                    'customfield_dropdown14' => $data['customfield_dropdown14'] ?? '', // Contract Term
-                    'customfield_shorttext117' => $data['technologyType'] ?? '', // Technology Type
-                    'customfield_shorttext104' => $planSpeed, // Plan Speed
-                    'customfield_shorttext114' => $data['cvlan'] ?? '', // cvlan
-                    'customfield_shorttext106' => $data['svlan'] ?? '', // svlan
-                    'customfield_shorttext35'  => $data['serviceId'] ?? '', // Service ID
-                    'customfield_shorttext122' => $data['orderId'] ?? '', // Order ID
-                    'customfield_shorttext100' => $data['avc_id'] ?? '', // AVC ID           	
-                    'customfield_shorttext128' => $download ?? '', //Download Speed
-                    'customfield_shorttext124' => $upload ?? '', // Upload Speed
-                    'customfield_shorttext178'=> 'Yes', //Card Updated
-                    'customfield_date22'   => !empty($data['duedate']) 
-                        ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
-                        : null,
-                    
-                ];
-                $this->updateCard($card_id,$oldData, $newData,$postData);
-            
-            }elseif(($data['service_provider'] ?? null) === 'aapt'){
-                $speed = NBNSpeeds::on('mysql')->find($data['customfield_dropdown6']);
-                if(!empty($data['rad_ip'])){
-                    $radIp = RadiusIP::on('mysql')->where('id', $data['rad_ip'])->first();
-                }else{
-                    $radIp = null;
-                }
-
+            } elseif ($layoutId == '31914000000046029') {
+                // Transfer Order
                 $speedMap = [
-                    "12Mbps/1Mbps"            => "31914000000046201",
-                    "25Mbps/5Mbps"            => "31914000000046202",
-                    "25Mbps/5-10Mbps"         => "31914000000046203",
-                    "25Mbps/10Mbps"           => "31914000000046205",
-                    "25-50Mbps/5-20Mbps"      => "31914000000046204",
-                    "50Mbps/20Mbps"           => "31914000000046206",
-                    "100Mbps/20Mbps"          => "31914000000046207",
-                    "50-100Mbps/20-40Mbps"    => "31914000009361996",
-                    "25-100Mbps/5-40Mbps"     => "31914000000046208",
-                    "100Mbps/40Mbps"          => "31914000000046209",
-                    "250Mbps/25Mbps"          => "31914000000046210",
-                    "250Mbps/100Mbps"         => "31914000000046212",
-                    "500Mbps/200Mbps"         => "31914000000046211",
-                    "1000Mbps/50Mbps"         => "31914000000046214",
-                    "1000Mbps/400Mbps"        => "31914000000046213",
-                    "FW Plus"                 => "31914000000046216",
+                    '12Mbps/1Mbps'            => '31914000014247810',
+                    '25Mbps/5Mbps'            => '31914000014247808',
+                    '25Mbps/10Mbps'           => '31914000014247804',
+                    '25Mbps/10Mbps'           => '31914000014247796',
+                    '50Mbps/20Mbps'           => '31914000014247800',
+                    '50Mbps/20Mbps'           => '31914000014247792',
+                    '100Mbps/20Mbps'          => '31914000014247788',
+                    '100Mbps/40Mbps'          => '31914000014247768',
+                    '100Mbps/40Mbps'          => '31914000014247786',
+                    '100Mbps/40Mbps'          => '31914000014247782',
+                    '250Mbps/25Mbps'          => '31914000014247780',
+                    '250Mbps/100Mbps'         => '31914000014247778',
+                    '500Mbps/200Mbps'         => '31914000014247776',
+                    '1000Mbps/50Mbps'         => '31914000014247774',
+                    '1000Mbps/400Mbps'        => '31914000014247772',
+                    'Fixed Wireless Plus'     => '31914000014247770',
+                    '500Mbps/50Mbps'          => '31914000014247806',
+                    '750Mbps/50Mbps'          => '31914000014247802',
+                    '1000Mbps/100Mbps'        => '31914000014247798',
+                    '250Mbps/20Mbps'          => '31914000014247794',
+                    '400Mbps/40Mbps'          => '31914000014247790',
+                    '2000Mbps/100Mbps'        => '31914000014247784',
                 ];
-                $NBNSpeed = $speedMap[$speed->speed] ?? null;
-                $postData = [
-                    'title'                   => $data['customfield_shorttext22'].' - '.$data['customfield_shorttext14'], // Buroflow Reference + LOC ID
-                    'customfield_shorttext53' => $data['user']['name'], // Buroflow User Name (Like Assignee)
-                    'customfield_shorttext54' => $data['user']['email'], // Buroflow User Email (Like Assignee)
-                    'customfield_date6'       => !empty($data['duedate'])
-                        ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
-                        : null, 
-                    'customfield_dropdown6'   => $NBNSpeed, // NBN Speed
-                    'customfield_dropdown14'  => $data['customfield_dropdown14'], // Contract term                    
-                    'customfield_shorttext11' => $data['customfield_shorttext11'], // Post Code
-                    'customfield_shorttext13' => $data['customfield_shorttext13'], // State
-                    'customfield_shorttext14' => $data['customfield_shorttext14'], // Location ID
-                    'customfield_shorttext20' => $data['customfield_shorttext20'], // Unit Number
-                    'customfield_shorttext22' => $data['customfield_shorttext22'], // Buroflow Reference
-                    'customfield_shorttext23' => $data['customfield_shorttext23'], // Street Number
-                    'customfield_shorttext24' => $data['reseller'], // Reseller Name
-                    'customfield_shorttext25' => $data['customfield_shorttext25'], // Reseller Email
-                    'customfield_shorttext46' => $data['resellerId'], // Reseller ID
-                    'customfield_shorttext55' => $data['mrc'], // Copper pair ID (copper services)  
-                    'customfield_shorttext56' => $data['install_fee'], // Reseller ID
-                    'customfield_shorttext7'  => $data['customfield_shorttext7'], // Reseller Mobile Contact
-                    'customfield_shorttext8'  => $data['customfield_shorttext8'], // Suburb
-                    'customfield_shorttext9'  => $data['customfield_shorttext9'], // Street Name
-                    //New Reseller Customer Details
-                    'customfield_shorttext16' => $data['retail_account'], // Retail Account Number
-                    'customfield_shorttext18' => $data['customer_reference'], // Customer Reference
-                    'customfield_shorttext21' => $data['customer_name'], // Customer Name
-                    'customfield_shorttext34' => $data['site_name'], // Site Name
-                    'customfield_shorttext47' => $data['rad_user'].$data['realm'], // Radius Username
-                    'customfield_shorttext49' => $data['rad_pass'], // Radius Password
-                    'customfield_shorttext28' => $radIp->ip_address ?? '', // Radius IP 
-                    'customfield_shorttext27' => $data['realmId'], // IMS Realm ID
-                    'customfield_shorttext39' =>  $data['portId'] ?? '',
-                    'customfield_shorttext35'  => $data['serviceId'] ?? '',
-                    'customfield_shorttext122' => $data['orderId'] ?? '',
-                    'customfield_shorttext100' => $data['avc_id'] ?? '',
-                    'customfield_shorttext45' => $data['access_id'] ?? '',
-                    'customfield_shorttext178'=> 'Yes', //Card Updated
+            }
+            $NBNSpeed = $speedMap[$speed->speed] ?? null;
+
+            $layoutId = $this->layout_id;
+            $selectedTerm = $data['customfield_dropdown14'] ?? '0'; // 0,12,24,36,48
+
+            $map = [];
+
+            if ($layoutId == '31914000001903207') { // NBN New
+                $map = [
+                    '0'  => '31914000014247692',
+                    '12' => '31914000014247690',
+                    '24' => '31914000014247688',
+                    '36' => '31914000014247686',
+                    '48' => '31914000014247684',
                 ];
 
-                if (isset($data['infrastructureId'])) {
-                    if (str_starts_with($data['infrastructureId'], 'NTD')) {
-                        $postData['customfield_shorttext37'] = $data['infrastructureId']; // NTD ID
-                    } elseif (str_starts_with($data['infrastructureId'], 'CPI')) {
-                        $postData['customfield_shorttext42'] = $data['infrastructureId']; // Copper pair ID
-                    }
+            } elseif ($layoutId == '31914000000046029') { // NBN Transfer
+                $map = [
+                    '0'  => '31914000014247832',
+                    '12' => '31914000014247830',
+                    '24' => '31914000014247828',
+                    '36' => '31914000014247826',
+                    '48' => '31914000014247824',
+                ];
+
+            } 
+
+            //Get picklist ID from selected month
+            $contractTermId = $map[$selectedTerm] ?? null;
+
+            $postData = [
+                'title'                   => $data['customfield_shorttext22'].' - '.$data['customfield_shorttext14'], // Buroflow Reference + LOC ID
+                'customfield_shorttext53' => $data['user']['name'], // Buroflow User Name (Like Assignee)
+                'customfield_shorttext54' => $data['user']['email'], // Buroflow User Email (Like Assignee)
+                'customfield_date6'       => !empty($data['duedate'])
+                    ? Carbon::parse($data['duedate'])->format('Y-m-d\TH:i:sO')
+                    : null, 
+                'customfield_dropdown6'   => $NBNSpeed, // NBN Speed
+                'customfield_dropdown14'  => $contractTermId, // Contract term                    
+                'customfield_shorttext11' => $data['customfield_shorttext11'], // Post Code
+                'customfield_shorttext13' => $data['customfield_shorttext13'], // State
+                'customfield_shorttext14' => $data['customfield_shorttext14'], // Location ID
+                'customfield_shorttext20' => $data['customfield_shorttext20'], // Unit Number
+                'customfield_shorttext22' => $data['customfield_shorttext22'], // Buroflow Reference
+                'customfield_shorttext23' => $data['customfield_shorttext23'], // Street Number
+                'customfield_shorttext24' => $data['reseller'], // Reseller Name
+                'customfield_shorttext25' => $data['customfield_shorttext25'], // Reseller Email
+                'customfield_shorttext46' => $data['resellerId'], // Reseller ID
+                'customfield_shorttext55' => $data['mrc'], // Copper pair ID (copper services)  
+                'customfield_shorttext56' => $data['install_fee'], // Reseller ID
+                'customfield_shorttext7'  => $data['customfield_shorttext7'], // Reseller Mobile Contact
+                'customfield_shorttext8'  => $data['customfield_shorttext8'], // Suburb
+                'customfield_shorttext9'  => $data['customfield_shorttext9'], // Street Name
+                //New Reseller Customer Details
+                'customfield_shorttext16' => $data['retail_account'], // Retail Account Number
+                'customfield_shorttext18' => $data['customer_reference'], // Customer Reference
+                'customfield_shorttext21' => $data['customer_name'], // Customer Name
+                'customfield_shorttext34' => $data['site_name'], // Site Name
+                'customfield_shorttext47' => $data['rad_user'].$data['realm'], // Radius Username
+                'customfield_shorttext49' => $data['rad_pass'], // Radius Password
+                'customfield_shorttext28' => $radIp->ip_address ?? '', // Radius IP 
+                'customfield_shorttext27' => $data['realmId'], // IMS Realm ID
+                'customfield_shorttext39' =>  $data['portId'] ?? '',
+                'customfield_shorttext35'  => $data['serviceId'] ?? '',
+                'customfield_shorttext36' => $data['orderId'] ?? '',
+                'customfield_shorttext100' => $data['avc_id'] ?? '',
+                'customfield_shorttext45' => $data['access_id'] ?? '',
+                'customfield_shorttext178'=> 'Yes', //Card Updated
+            ];
+
+            if (isset($data['infrastructureId'])) {
+                if (str_starts_with($data['infrastructureId'], 'NTD')) {
+                    $postData['customfield_shorttext37'] = $data['infrastructureId']; // NTD ID
+                } elseif (str_starts_with($data['infrastructureId'], 'CPI')) {
+                    $postData['customfield_shorttext42'] = $data['infrastructureId']; // Copper pair ID
                 }
-        		$this->updateCard($card_id,$oldData, $newData,$postData);
             }
+            $this->updateCard($card_id,$oldData, $newData,$postData);
         }
+        
     }
 
     public function createNewCard($newData, $oldData, $postData){
@@ -1529,6 +1495,7 @@ class UpdateService extends Component implements HasForms
                 $user_id  = Auth::id();                
                 $radiusIP->buroflow_reference = $newData['customfield_shorttext22'];
                 $radiusIP->user_id = $user_id;
+            	$radiusIP->status = 'Reserved';
                 $radiusIP->save();
 
             }
@@ -1537,8 +1504,19 @@ class UpdateService extends Component implements HasForms
     			->success()
     			->persistent()
     			->send();
-
-			return redirect()->route('qntrlservices.show', $card_id);
+			
+    		NBNServiceActionLog::on('mysql')->create([
+        		'service_id'     => $responseBody['fields']['customfield_shorttext35'],
+        		'username'       => $responseBody['fields']['customfield_shorttext47'],
+        		'password'       => $responseBody['fields']['customfield_shorttext49'],
+        		'ipAddress'      => $responseBody['fields']['customfield_shorttext28'],
+        		'service_type'   => $oldData['service_type'],
+        		'action'         => 'Updated',
+        		'triggered_user' => Auth::user()->name ?? 'system',
+        		'status'		 => 'Completed',
+        		'tenant'         => tenant('id') ?? 'unknown',
+    		]);
+			return redirect()->route('superloop.show-nbn-service', $card_id);
     }
 
     private function resolvePlan(string $nbnSpeedId): ?array
@@ -1563,19 +1541,6 @@ class UpdateService extends Component implements HasForms
             'speed_mbps' => $formattedSpeed,
         ];
     } 
-
-	protected function criticalFieldsChanged(array $old, array $new): bool
-	{
-		$fields = ['service_type', 'ordersType', 'service_provider'];
-
-		foreach ($fields as $field) {
-			if (($old[$field] ?? null) !== ($new[$field] ?? null)) {
-				return true;
-			}
-		}
-
-		return false;
-	}
 
     public function radiusIPList($service_type) 
     {
@@ -1627,6 +1592,190 @@ class UpdateService extends Component implements HasForms
         $this->customfield_shorttext13      = $address['state_territory'];
         $this->customfield_shorttext11      = $address['postcode'];
 
+    }
+
+    protected function updateRadius(array $oldData, array $newData){
+        DB::transaction(function () use ($oldData, $newData) {
+
+            // Get correct IP from ID
+            $oldIp = RadiusIP::on('mysql')
+                ->where('id', $oldData['rad_ip'] ?? null)
+                ->value('ip_address');
+
+            $newIp = RadiusIP::on('mysql')
+                ->where('id', $newData['rad_ip'] ?? null)
+                ->value('ip_address');
+
+            // PPPOE username
+            $pppoeOldUsername = ($oldData['rad_user'] ?? '') . ($oldData['realm'] ?? '');
+            $pppoeNewUsername = ($newData['rad_user'] ?? '') . ($newData['realm'] ?? '');
+
+            // IPOE username
+            $ipoeOldUsername = $oldData['avc_id'] ?? null;
+            $ipoeNewUsername = $newData['avc_id'] ?? null;
+
+            $oldUsername = $this->service_type === 'PPPOE'
+                ? $pppoeOldUsername
+                : $ipoeOldUsername;
+
+            $newUsername = $this->service_type === 'PPPOE'
+                ? $pppoeNewUsername
+                : $ipoeNewUsername;
+
+            // If new username is already exist return error
+            if ($oldUsername !== $newUsername && $newUsername) {
+                if ($this->radiusUsernameExists($newUsername)) {
+                    Notification::make()
+                        ->danger()
+                        ->title("Radius record already exists for username: {$newUsername}. Please Contact Support")
+                        ->send();
+                     return false; 
+                }
+            }
+
+            // Get old records
+            $radCheckId = null;
+            $radReplyId = null;
+            $radUserGroupId = null;
+            $ipoeRadCheckId = null;
+            $ipoeRadReplyId = null;
+            $ipoeRadUserGroupId = null;
+
+            if ($oldUsername) {
+
+                // Common tables
+                $radCheckId = Radcheck::where('username', $oldUsername)->first();
+
+                $radReplyId = Radreply::where('username', $oldUsername)
+                    ->where('value', $oldIp)
+                    ->first();
+
+                $radUserGroupId = Radusergroup::where('username', $oldUsername)->first();
+
+                // IPOE tables
+                if ($this->service_type === 'IPOE') {
+                    $ipoeRadCheckId = IPOERadcheck::where('username', $oldUsername)->first();
+
+                    $ipoeRadReplyId = IPOERadreply::where('username', $oldUsername)
+                        ->where('value', $oldIp)
+                        ->first();
+
+                    $ipoeRadUserGroupId = IPOERadusergroup::where('username', $oldUsername)->first();
+                }
+            }
+
+            // Update or Create Username
+            if ($oldUsername !== $newUsername && $newUsername) {
+
+                $radCheckId
+                    ? Radcheck::where('id', $radCheckId->id)
+                        ->update(['username' => $newUsername])
+                    : Radcheck::create([
+                        'username'  => $newUsername,
+                        'attribute' => $this->service_type === 'PPPOE'
+                            ? 'Cleartext-Password'
+                            : 'Auth-Type',
+                        'op'        => ':=',
+                        'value'     => $this->service_type === 'PPPOE'
+                            ? ($newData['rad_pass'] ?? '')
+                            : 'Accept',
+                    ]);
+
+                $radReplyId
+                    ? Radreply::where('id', $radReplyId->id)
+                        ->update(['username' => $newUsername])
+                    : Radreply::create([
+                        'username'  => $newUsername,
+                        'attribute' => 'Framed-IP-Address',
+                        'op'        => ':=',
+                        'value'     => $newIp ?? '',
+                    ]);
+
+                $radUserGroupId
+                    ? Radusergroup::where('username', $oldUsername)
+                        ->update(['username' => $newUsername])
+                    : Radusergroup::create([
+                        'username'  => $newUsername,
+                        'groupname' => $this->service_type === 'PPPOE'
+                            ? 'NBN-UNLIMITED'
+                            : 'IPOE',
+                        'priority'  => 0,
+                    ]);
+
+                // IPOE Tables
+                if ($this->service_type === 'IPOE') {
+
+                    $ipoeRadCheckId
+                        ? IPOERadcheck::where('id', $ipoeRadCheckId->id)
+                            ->update(['username' => $newUsername])
+                        : IPOERadcheck::create([
+                            'username'  => $newUsername,
+                            'attribute' => 'Auth-Type',
+                            'op'        => ':=',
+                            'value'     => 'Accept',
+                        ]);
+
+                    $ipoeRadReplyId
+                        ? IPOERadreply::where('id', $ipoeRadReplyId->id)
+                            ->update(['username' => $newUsername])
+                        : IPOERadreply::create([
+                            'username'  => $newUsername,
+                            'attribute' => 'Framed-IP-Address',
+                            'op'        => ':=',
+                            'value'     => $newIp ?? '',
+                        ]);
+
+                    $ipoeRadUserGroupId
+                        ? IPOERadusergroup::where('username', $oldUsername)
+                            ->update(['username' => $newUsername])
+                        : IPOERadusergroup::create([
+                            'username'  => $newUsername,
+                            'groupname' => 'IPOE',
+                            'priority'  => 0,
+                        ]);
+                }
+            }
+
+            // Update IP
+            if ($oldIp !== $newIp) {
+
+                if ($radReplyId) {
+                    Radreply::where('id', $radReplyId->id)
+                        ->update(['value' => $newIp]);
+                }
+
+                if ($this->service_type === 'IPOE' && $ipoeRadReplyId) {
+                    IPOERadreply::where('id', $ipoeRadReplyId->id)
+                        ->update(['value' => $newIp]);
+                }
+            }
+
+            // Update Password
+            if (($oldData['rad_pass'] ?? null) !== ($newData['rad_pass'] ?? null)) {
+
+                if ($radCheckId) {
+                    Radcheck::where('id', $radCheckId->id)
+                        ->update(['value' => $newData['rad_pass']]);
+                }
+
+                if ($this->service_type === 'IPOE' && $ipoeRadCheckId) {
+                    IPOERadcheck::where('id', $ipoeRadCheckId->id)
+                        ->update(['value' => $newData['rad_pass']]);
+                }
+            }
+        });
+        
+        return true;
+    }
+
+    protected function radiusUsernameExists(string $username): bool
+    {
+        return Radcheck::where('username', $username)->exists()
+            || Radreply::where('username', $username)->exists()
+            || Radusergroup::where('username', $username)->exists()
+            || IPOERadcheck::where('username', $username)->exists()
+            || IPOERadreply::where('username', $username)->exists()
+            || IPOERadusergroup::where('username', $username)->exists();
     }
 
     public function render()

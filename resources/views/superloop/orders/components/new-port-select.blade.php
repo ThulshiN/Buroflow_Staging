@@ -58,12 +58,31 @@ $atLeastOneUsed = collect($ports)->contains(fn($port) => $port['status'] === 'Us
                                   Status: <strong>{{ $port['status'] }}</strong>
                             </span>
                             
+                             <!-- <span id="portId-{{ $port['portId'] }}-fees" class="text-sm font-semibold">
+                                New Development Charge: <strong class="{{ $allPortsFree ? 'text-green-600' : ($atLeastOneUsed ? 'text-red-600' : '') }}">
+                                    {{ $allPortsFree ? 'Yes' : 'No' }}
+                                </strong>
+                            </span>-->
+                            
+                                @php
+    							    $chargeApplies = false;
+                                    $amount = 0;
+                                    if(isset($port['subsequentInstallationCharge']) && $port['subsequentInstallationCharge']['applies']) {
+                                        $fee = $port['subsequentInstallationCharge']['fees']['tc4'][0]['oneTimeCharge'] ?? null;
+                                        if($fee && floatval($fee['amount']) > 0) {
+                                            $chargeApplies = true;
+                                            $amount = $fee['amount'];
+                                        }
+                                    }
+                                @endphp
+								<span>New Installation Charge:<strong class="{{ $chargeApplies ? 'text-green-600' : 'text-red-600' }}">{{ $chargeApplies ? 'Yes' : 'No' }}</strong></span>
+
 
                             <span id="portId-{{ $port['portId'] }}-service-provider" class="text-gray-500">
                                 Service Class: <strong>{{ $serviceClass }}</strong> <br>
                                 <strong>{{ $serviceClassDescription }}</strong>
                             </span>
-
+							
                             @if (data_get($port, 'referencedData.serviceProviderId') == '0003') 
                                 <span id="portId-{{ $port['portId'] }}-label"
                                 class="block text-sm font-medium text-blue-600">
@@ -100,11 +119,7 @@ $atLeastOneUsed = collect($ports)->contains(fn($port) => $port['status'] === 'Us
             @empty
                 <div class="relative p-4 bg-white border border-gray-300 rounded-lg shadow-sm cursor-pointer focus:outline-none">
                 @if (Str::startsWith($idLabel, 'CPI'))
-                    @if ( $serviceabilityClass != '13' )
-                        <span class="block text-sm font-medium text-red-600">
-                            <strong>Not Available</strong><br />Select another copper pair or raise a provisioning ticket.
-                        </span>
-                    @elseif ( $status == 'Line In Use' )
+                    @if ( $status == 'Line In Use' )
                         <span class="block text-sm font-medium text-red-600">
                             <strong>Not Available</strong><br />Select another copper pair or raise a provisioning ticket.
                         </span>
@@ -115,6 +130,17 @@ $atLeastOneUsed = collect($ports)->contains(fn($port) => $port['status'] === 'Us
                     <strong>Upstream:</strong> {{ $upstream['lowerRate'] }} - {{ $upstream['upperRate'] }}<br>
                     <strong>Downstream:</strong> {{ $downstream['lowerRate'] }} - {{ $downstream['upperRate'] }}<br>
                     <strong>Coexistence:</strong> {{ data_get($infrastructure, 'networkCoexistence') }}<br>
+
+					@php
+    					$subsequentCharge = data_get($infrastructure, 'subsequentInstallationCharge');
+    					$feeAmount = 'No';
+
+    					if ($subsequentCharge && data_get($subsequentCharge, 'applies') === true) {
+    			    		$feeAmount = 'Yes';
+    					}
+					@endphp
+
+					<strong>New Installation Fee:</strong> {{ $feeAmount }}<br>
                     <br>
                 @endif
                 No ports on infrastructure

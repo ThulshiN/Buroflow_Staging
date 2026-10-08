@@ -27,33 +27,42 @@ class Kernel extends ConsoleKernel
     	$schedule->command('zoauth:prune')->daily();
     	$schedule->command('model:prune')->weekly();
 
-    	//To Be Activated After Go Live
-    	$schedule->call(function () {
-        $scheduled_tasks = QntrlCard::where('scheduled_time', '<=', now())->whereNotIn('status_updated', ['updated'])->get();
-        // dd($scheduled_tasks);
-        foreach ($scheduled_tasks as $task) {
+//     	//To Be Activated After Go Live
+//     	$schedule->call(function () {
+//         $scheduled_tasks = QntrlCard::where('scheduled_time', '<=', now())->whereNotIn('status_updated', ['updated'])->get();
+//         // dd($scheduled_tasks);
+//         foreach ($scheduled_tasks as $task) {
 
-            // Update Qntrl Card
-            $qntrlId = $task->qntrl_id;
-            $updateStatus = new QntrlController();
-            $orderStatus = $updateStatus->QntrlScheduler($qntrlId);
-        }
+//             // Update Qntrl Card
+//             $qntrlId = $task->qntrl_id;
+//             $updateStatus = new QntrlController();
+//             $orderStatus = $updateStatus->QntrlScheduler($qntrlId);
+//         }
 
-    	})->everyMinute();
+//     	})->everyMinute();
    	
-    	$schedule->call(function () {
-        $scheduled_tasks = SuperloopOrder::on('mysql')->where('scheduled_time', '<=', now())->whereNotIn('status_updated', ['updated'])->get();
-        foreach ($scheduled_tasks as $task) {
+//     	$schedule->call(function () {
+//         $scheduled_tasks = SuperloopOrder::on('mysql')->where('scheduled_time', '<=', now())->whereNotIn('status_updated', ['updated'])->get();
+//         foreach ($scheduled_tasks as $task) {
 
-            $qntrlId = $task->card_id;
-            $updateStatus = new SuperloopQntrlController();
-            $orderStatus = $updateStatus->QntrlScheduler($qntrlId);
-        }
+//             $qntrlId = $task->card_id;
+//             $updateStatus = new SuperloopQntrlController();
+//             $orderStatus = $updateStatus->QntrlScheduler($qntrlId);
+//         }
 
-    	})->everyMinute();
+//     	})->everyMinute();
 
 
     // $schedule->job(new FetchNewQntrlRecords)->everyFiveMinutes(); // daily limit is 1000 calls per 24hours
+    	
+    	$schedule->command('superloop:createOrders')
+        ->everyMinute();
+    
+    	$schedule->command('aapt:create-orders')
+        ->everyMinute();
+    
+    	$schedule->command('aapt:get-service')
+        ->everyFifteenMinutes();
 
         $schedule->command('orders:complete admin2')
         ->everyTenMinutes();
@@ -224,6 +233,46 @@ class Kernel extends ConsoleKernel
     	$schedule->command('orders:complete amdinnovations')
         ->everyTenMinutes();   
     	$schedule->command('orders:complete ozitc')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete enabla')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete digibean')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete essentialtech')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete cybernova')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete buroservaustralia')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete commstogo')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete futuretechnologies')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete coastcomtech')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete nbnservices')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete aussielocalservices')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete tektris')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete datrys-tech')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete icthub')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete weconnectyou')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete atstelecoms')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete austphone-services')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete madovergroup')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete pvccabling')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete soundwave-retail')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete telequip')
         ->everyTenMinutes();
     
     
@@ -403,6 +452,258 @@ class Kernel extends ConsoleKernel
             ->everyFifteenMinutes();
     	$schedule->command('services:completeactions ozitc')
             ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions enabla')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions digibean')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions essentialtech')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions cybernova')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions buroservaustralia')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions commstogo')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions futuretechnologies')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions coastcomtech')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions nbnservices')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions aussielocalservices')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions tektris')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions datrys-tech')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions icthub')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions weconnectyou')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions atstelecoms')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions austphone-services')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions madovergroup')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions pvccabling')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions soundwave-retail')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions telequip')
+            ->everyFifteenMinutes();
+    
+		//update 27th
+		$schedule->command('services:completeactions_month_end admin2')
+            ->monthlyOn(27, '23:45');
+        $schedule->command('services:completeactions_month_end aussiecom')
+            ->monthlyOn(27, '23:45');
+        $schedule->command('services:completeactions_month_end utelecom')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end tridigital')
+            ->monthlyOn(27, '23:45');
+        $schedule->command('services:completeactions_month_end bigtel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end nacdigital')
+            ->monthlyOn(27, '23:45');
+        $schedule->command('services:completeactions_month_end soundwave')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end vosip')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end muletech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end coveragesolutionsaustralia')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end plexuscomputing')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end socloudy')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end digitalconsulting')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end ormond')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end inspired')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end simply5')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end lpsolutions')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end testreseller')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end rbwifi')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end bunnji')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end ehwtech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end voicetelecom')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end pritech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end itsoft')
+            ->monthlyOn(27, '23:45');
+        $schedule->command('services:completeactions_month_end telelinkbiz')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end keyintegration')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end d-ma')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end divinetel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end intechmackay')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end qbit')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end mcit')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end sqsolutions')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end byteway')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end smartel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end vmvault')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end voicecoms')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end bellmax')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end linktel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end o2')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end quatrix')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end en-linc')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end remotenetworks')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end pibxcommunications')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end 365itconsulting')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end cbg')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end citadel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end digitalworld')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end eltel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end ultimatebroadband')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end asv')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end kentechnologies')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end zahezone')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end r-techit')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end goldlineit')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end venttech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end hubify')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end ippartners')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end digione')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end globalip')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end mqdigital')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end onestop')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end tdpcomms')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end sss-tech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end vire')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end xtremeonline')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end uc8')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end eztel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end telex')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end nuvatel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end chasetelco')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end frenchtech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end quantumblox')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end sbitsolutions')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end 1nexus')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end smartcombusiness')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end asaptg')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end pbit')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end robust')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end resolvergroup')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end cnmtechnologysolutions')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end purecomm')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end estyla')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end siptel')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end amdinnovations')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end ozitc')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end enabla')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end digibean')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end essentialtech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end cybernova')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end buroservaustralia')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end commstogo')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end futuretechnologies')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end coastcomtech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end nbnservices')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end aussielocalservices')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end tektris')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end datrys-tech')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end icthub')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end weconnectyou')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end atstelecoms')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end austphone-services')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end madovergroup')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end pvccabling')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end soundwave-retail')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end telequip')
+            ->monthlyOn(27, '23:45');
     
     
        $schedule->command('assign:selcommservices admin2')
@@ -416,6 +717,9 @@ class Kernel extends ConsoleKernel
     
        $schedule->command('octane:ordersstatusemail admin2')
          ->dailyAt('23:50');
+    
+       $schedule->command('octane:pendingordersstatusemail admin2')
+         ->dailyAt('17:00');
     
 	   $schedule->command('service:refreshpoolserviceusage')
             ->dailyAt('21:00');
@@ -542,6 +846,26 @@ class Kernel extends ConsoleKernel
     	 $schedule->command('service:terminate siptel')->dailyAt('23:55');
     	 $schedule->command('service:terminate amdinnovations')->dailyAt('23:55');
     	 $schedule->command('service:terminate ozitc')->dailyAt('23:55');
+    	 $schedule->command('service:terminate enabla')->dailyAt('23:55');
+    	 $schedule->command('service:terminate digibean')->dailyAt('23:55');
+    	 $schedule->command('service:terminate essentialtech')->dailyAt('23:55');
+    	 $schedule->command('service:terminate cybernova')->dailyAt('23:55');
+    	 $schedule->command('service:terminate buroservaustralia')->dailyAt('23:55');
+    	 $schedule->command('service:terminate commstogo')->dailyAt('23:55');
+    	 $schedule->command('service:terminate futuretechnologies')->dailyAt('23:55');
+    	 $schedule->command('service:terminate coastcomtech')->dailyAt('23:55');
+    	 $schedule->command('service:terminate nbnservices')->dailyAt('23:55');
+    	 $schedule->command('service:terminate aussielocalservices')->dailyAt('23:55');
+    	 $schedule->command('service:terminate tektris')->dailyAt('23:55');
+    	 $schedule->command('service:terminate datrys-tech')->dailyAt('23:55');
+    	 $schedule->command('service:terminate icthub')->dailyAt('23:55');
+    	 $schedule->command('service:terminate weconnectyou')->dailyAt('23:55');
+    	 $schedule->command('service:terminate atstelecoms')->dailyAt('23:55');
+    	 $schedule->command('service:terminate austphone-services')->dailyAt('23:55');
+    	 $schedule->command('service:terminate madovergroup')->dailyAt('23:55');
+    	 $schedule->command('service:terminate pvccabling')->dailyAt('23:55');
+    	 $schedule->command('service:terminate soundwave-retail')->dailyAt('23:55');
+    	 $schedule->command('service:terminate telequip')->dailyAt('23:55');
     
          $schedule->command('mobileService:completePendingMobileServiceJobs admin2')
                   ->everyFiveMinutes();
@@ -550,175 +874,215 @@ class Kernel extends ConsoleKernel
                   //->appendOutputTo('scheduler.log');
 
         $schedule->command('datapool:completePendingDatapoolJobs admin2')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
         $schedule->command('datapool:completePendingDatapoolJobs aussiecom')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
         $schedule->command('datapool:completePendingDatapoolJobs utelecom')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs tridigital')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs bigtel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs nacdigital')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
         $schedule->command('datapool:completePendingDatapoolJobs soundwave')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs vosip')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs muletech')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs coveragesolutionsaustralia')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs plexuscomputing')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs socloudy')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs digitalconsulting')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs ormond')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs inspired')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs simply5')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs lpsolutions')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs testreseller')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs rbwifi')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs bunnji')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs ehwtech')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs voicetelecom')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs pritech')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs itsoft')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs telelinkbiz')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs keyintegration')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs d-ma')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs divinetel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs intechmackay')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs qbit')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs mcit')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs sqsolutions')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs byteway')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs smartel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs vmvault')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs voicecoms')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs bellmax')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs linktel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs o2')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs quatrix')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs en-linc')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs remotenetworks')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs pibxcommunications')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs 365itconsulting')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs cbg')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs citadel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs digitalworld')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs eltel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs ultimatebroadband')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs asv')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs kentechnologies')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs r-techit')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs zahezone')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs goldlineit')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs venttech')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs hubify')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs ippartners')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs digione')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs globalip')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs mqdigital')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs onestop')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs tdpcomms')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs sss-tech')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs vire')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs xtremeonline')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs uc8')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs eztel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs telex')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs nuvatel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs chasetelco')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs frenchtech')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs quantumblox')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs sbitsolutions')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs 1nexus')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs smartcombusiness')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs asaptg')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs pbit')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs robust')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs resolvergroup')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs cnmtechnologysolutions')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs purecomm')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs estyla')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs siptel')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs amdinnovations')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs ozitc')
-                 ->everyTenMinutes();
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs enabla')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs digibean')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs essentialtech')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs cybernova')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs buroservaustralia')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs commstogo')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs futuretechnologies')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs coastcomtech')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs nbnservices')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs aussielocalservices')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs tektris')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs datrys-tech')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs icthub')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs weconnectyou')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs atstelecoms')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs austphone-services')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs madovergroup')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs pvccabling')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs soundwave-retail')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs telequip')
+                 ->everyFifteenMinutes();
     
     	
     
@@ -807,6 +1171,26 @@ class Kernel extends ConsoleKernel
     	$schedule->command('send:esim-emails siptel')->everyMinute();
     	$schedule->command('send:esim-emails amdinnovations')->everyMinute();
     	$schedule->command('send:esim-emails ozitc')->everyMinute();
+    	$schedule->command('send:esim-emails enabla')->everyMinute();
+    	$schedule->command('send:esim-emails digibean')->everyMinute();
+    	$schedule->command('send:esim-emails essentialtech')->everyMinute();
+    	$schedule->command('send:esim-emails cybernova')->everyMinute();
+    	$schedule->command('send:esim-emails buroservaustralia')->everyMinute();
+    	$schedule->command('send:esim-emails commstogo')->everyMinute();
+    	$schedule->command('send:esim-emails futuretechnologies')->everyMinute();
+    	$schedule->command('send:esim-emails coastcomtech')->everyMinute();
+    	$schedule->command('send:esim-emails nbnservices')->everyMinute();
+    	$schedule->command('send:esim-emails aussielocalservices')->everyMinute();
+    	$schedule->command('send:esim-emails tektris')->everyMinute();
+    	$schedule->command('send:esim-emails datrys-tech')->everyMinute();
+    	$schedule->command('send:esim-emails icthub')->everyMinute();
+    	$schedule->command('send:esim-emails weconnectyou')->everyMinute();
+    	$schedule->command('send:esim-emails atstelecoms')->everyMinute();
+    	$schedule->command('send:esim-emails austphone-services')->everyMinute();
+    	$schedule->command('send:esim-emails madovergroup')->everyMinute();
+    	$schedule->command('send:esim-emails pvccabling')->everyMinute();
+    	$schedule->command('send:esim-emails soundwave-retail')->everyMinute();
+    	$schedule->command('send:esim-emails telequip')->everyMinute();
     }
 
     /**

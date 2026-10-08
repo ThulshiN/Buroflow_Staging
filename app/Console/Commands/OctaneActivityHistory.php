@@ -19,7 +19,7 @@ class OctaneActivityHistory extends Command
         tenancy()->initialize($tenant);
 
         $maildata = [
-            "email" => ["thulshinavodya@gmail.com","waranga.perera@bitzify.com","Akshar.Gajjar@buroserv.com.au","Ritu.Agarwal@buroserv.com.au","dhirendra.panambalana@buroserv.com.au","provisioning@buroserv.com.au"],
+            "email" => ["thulshibitzify@gmail.com","waranga.perera@bitzify.com","Akshar.Gajjar@buroserv.com.au","Ritu.Agarwal@buroserv.com.au","dhirendra.panambalana@buroserv.com.au","provisioning@buroserv.com.au"],
             "title" => "Octane Activity History",
             "body" => "Please find the attached report for your review.",
         ];

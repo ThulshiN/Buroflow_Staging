@@ -9,7 +9,7 @@
         </div>
     @else
         <br>
-        <p class="text-red-500 font-bold">Change pending.  Please wait 15 minutes before making another change.</p>
+        <p class="text-red-500 font-bold"> This action may take 15–30 minutes to complete. Please wait at least 30 minutes before making another change</p>
         {{-- <p class="text-red-500 font-bold">You have already submitted. Please wait 15 minutes before submitting again.</p> --}}
         <div class="flex justify-end py-6">
             <div class="mr-auto" wire:loading>

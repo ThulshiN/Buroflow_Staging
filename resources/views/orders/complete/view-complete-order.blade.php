@@ -1,6 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-
+        <div class="flex justify-end">
+            <a href="{{ url()->previous() }}" class="btn px-12 py-2 bg-blue-600 rounded hover:bg-blue-700 transition">← Go Back</a>
+        </div>
     </x-slot>
     <style>
         .grid-container {

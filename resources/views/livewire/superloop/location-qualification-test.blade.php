@@ -14,7 +14,7 @@
             @php $locId = data_get(session('message'), 'locationId') @endphp
             <h2 class="text-2xl font-bold text-purple-900">Service Qualification Results -- {{$locId}} </h2>
             <p class="p-6">
-            @php
+            {{--@php
             	$raw = data_get(session('message'), 'raw');
     			$serviceClass = data_get($raw, 'data.serviceClass');
     			$disabledClasses = [0, 4, 7, 8, 9, 10, 20, 30];
@@ -26,7 +26,21 @@
     			class="btn success {{ $isDisabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '' }}" 
     			{{ $isDisabled ? 'aria-disabled=true tabindex=-1' : '' }}>
     			Create Order
-			</a>
+			</a> --}}
+
+            <a 
+                href="#"
+                class="btn success opacity-50 cursor-not-allowed pointer-events-none"
+                aria-disabled="true"
+                tabindex="-1">
+                Create Order
+            </a>
+
+            <p class="text-red-600 font-bold mt-2">
+                The site is currently under maintenance due to an internal upgrade. The portal for placing NBN orders will be available again as soon as possible. We apologize for the inconvenience. In the meantime, please contact Buroserv Support to place orders.
+            </p>
+                
+            <Br>
 			
 
             @php $details = data_get(session('message'), 'details'); @endphp

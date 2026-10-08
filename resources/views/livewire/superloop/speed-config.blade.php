@@ -32,11 +32,16 @@
         </tbody>
     </table>
 
-<x-filament::button
-            type="button"
-            color="primary"
-            wire:click="saveChanges"
-        >
-        Save Configuration
-        </x-filament::button>
+	<br>
+    <strong>Important Notice:</strong>
+    This is the default configuration and applies to all resellers unless a reseller-specific configuration is defined.        
+
+    <br>
+    <x-filament::button
+        type="button"
+        color="primary"
+        wire:click="saveChanges"
+    >
+    Save Configuration
+    </x-filament::button>
 </div>

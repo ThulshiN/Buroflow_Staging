@@ -35,7 +35,7 @@ class SendLodgeOrdersEmail extends Command
         tenancy()->initialize($tenant);
     
         $maildata = [
-            "email" => ["thulshinavodya@gmail.com", "Akshar.Gajjar@buroserv.com.au","Ritu.Agarwal@buroserv.com.au", "dhirendra.panambalana@buroserv.com.au", "waranga.perera@bitzify.com"],
+            "email" => ["thulshibitzify@gmail.com", "Akshar.Gajjar@buroserv.com.au","Ritu.Agarwal@buroserv.com.au", "dhirendra.panambalana@buroserv.com.au", "waranga.perera@bitzify.com"],
             "title" => "Lodge Orders",
             "body" => "Please find the attached report for your review.",
         ];

@@ -13,4 +13,11 @@ class IPOERadreply extends Model
     protected $table = 'radreply';
     public $incrementing = false;
     public $timestamps = false;
+
+	protected $fillable = [
+        'username',
+        'attribute',
+        'op',
+        'value',
+    ];
 }

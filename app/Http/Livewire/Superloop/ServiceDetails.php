@@ -54,6 +54,7 @@ class ServiceDetails extends Component implements HasForms
 	public $product_id, $subsequent_installation_fee, $new_development_fee;
 	public $technician_fee, $ntd_installation_fee;
 	public $serviceLog;
+	public $serviceLogList =[];
 
     public array $data = [];
 
@@ -66,7 +67,7 @@ class ServiceDetails extends Component implements HasForms
                 ->danger()
                 ->send();
 
-            return redirect()->route('superloop.service-details');
+            return redirect()->route('superloop.nbn-services');
         }
 
         try {
@@ -92,14 +93,13 @@ class ServiceDetails extends Component implements HasForms
                 throw new \Exception('Zoho API request failed: ' . $response->status());
             }
         } catch (\Throwable $e) {
-        dd($e);
             Notification::make()
                 ->title('API Error')
                 ->body('Failed to fetch card details: ' . $e->getMessage())
                 ->danger()
                 ->send();
 
-            return redirect()->route('superloop.service-details');
+            return redirect()->route('superloop.nbn-services');
         }
 
         $this->card_id = $card;
@@ -123,82 +123,13 @@ class ServiceDetails extends Component implements HasForms
     		$orderType = 'New Order';
 		} elseif ($layoutId === '31914000000046029'|| $layoutId === '31914000009019507'|| $layoutId === '31914000009009787') {
     		$orderType = 'Transfer Order';
-		} 
+		}   
     
-    
-        $cardPlan = $card['customfield_dropdown6'] ?? '';
-        switch($cardPlan)
-        {
-            case '31914000000046203':
-                $card['customfield_dropdown6'] = '25Mbps/5-10Mbps';
-                break;
-            case '31914000000046204':
-                $card['customfield_dropdown6'] =  '25-50Mbps/5-20Mbps';
-                break;
-            case '31914000000046208':
-                $card['customfield_dropdown6'] =  '25-100Mbps/5-40Mbps';
-                break;
-            case '31914000000046209':
-                $card['customfield_dropdown6'] =  '100Mbps/40Mbps';
-                break;
-            case '31914000000046201':
-                $card['customfield_dropdown6'] =  '12Mbps/1Mbps';
-                break;
-            case '31914000000046202':
-                $card['customfield_dropdown6'] =  '25Mbps/5Mbps';
-                break;
-            case '31914000000046205':
-                $card['customfield_dropdown6'] =  '25Mbps/10Mbps';
-                break;
-            case '31914000000046206':
-                $card['customfield_dropdown6'] =  '50Mbps/20Mbps';
-                break;
-            case '31914000000046207':
-                $card['customfield_dropdown6'] =  '100Mbps/20Mbps';
-                break;
-            case '31914000000046210':
-                $card['customfield_dropdown6'] =  '250Mbps/25Mbps';
-                break;
-            case '31914000000046212':
-                $card['customfield_dropdown6'] =  '250Mbps/100Mbps';
-                break;
-            case '31914000000046211':
-                $card['customfield_dropdown6'] =  '500Mbps/200Mbps';
-                break;
-            case '31914000000046214':
-                $card['customfield_dropdown6'] =  '1000Mbps/50Mbps';
-                break;
-            case '31914000000046213':
-                $card['customfield_dropdown6'] =  '1000Mbps/400Mbps';
-                break;
-            case '31914000000046216':
-                $card['customfield_dropdown6'] =  'FW Plus';
-                break;
-            case '31914000011832277': 
-                $card['customfield_dropdown6'] =  '500Mbps/50Mbps';
-                break;
-            case '31914000011832278': 
-                $card['customfield_dropdown6'] =  '750Mbps/50Mbps';
-                break;
-            case '31914000011832279': 
-                $card['customfield_dropdown6'] =  '1000Mbps/100Mbps';
-                break;
-            case '31914000011832280': 
-                $card['customfield_dropdown6'] =  '200-250Mbps/8-20Mbps';
-                break;
-            case '31914000011832281': 
-                $card['customfield_dropdown6'] =  '400Mbps/10-40Mbps';
-                break;
-            case '31914000011832282': 
-                $card['customfield_dropdown6'] =  '2000Mbps/100Mbps';
-                break;
-            default:
-                $card['customfield_dropdown6'] =  '';
+        if (!empty($card['customfield_shorttext35'])) {
+            $this->serviceLog = NBNServiceActionLog::on('mysql')->where('service_id',  $card['customfield_shorttext35'])->latest()->first();
+            $this->serviceLogList = NBNServiceActionLog::on('mysql')->where('service_id', $card['customfield_shorttext35'])->get()->toArray();
         }
-    	
-    		if (!empty($card['customfield_shorttext35'])) {
-            	$this->serviceLog = NBNServiceActionLog::on('mysql')->where('service_id',  $card['customfield_shorttext35'])->latest()->first();
-			}
+
         // COMMON 
         $this->reference = $card['customfield_shorttext22'] ?? '';
         $this->qntrl_card_no = ($card['prefix'] ?? '') . '-' . ($card['no'] ?? '');
@@ -214,16 +145,81 @@ class ServiceDetails extends Component implements HasForms
             ? ($card['customfield_shorttext39'] ?? '') 
             : ($card['customfield_shorttext115'] ?? '');
     	$this->old_avc_id = $card['customfield_shorttext99'] ?? ''; 
-        $this->new_avc_id = $card['customfield_shorttext100'] ?? ''; 
-        $this->aggregation_method = ($card['customfield_dropdown31'] ?? null) == 31914000009002007 ? 'L2TP' :
-                            (($card['customfield_dropdown31'] ?? null) == 31914000009002008 ? 'ETHERNET' : 'L2TP');
+        $this->new_avc_id = $card['customfield_shorttext100'] ?? '';  
+
+        $aggregationId = $card['customfield_dropdown31'] ?? null;
+
+        $this->aggregation_method = in_array($aggregationId, [
+            '31914000014247662',
+            '31914000014247604',
+            '31914000014247546',
+            '31914000009002008',
+        ]) ? 'ETHERNET' : 'L2TP';
 
         $this->qntrl_card = $card['id'] ?? ''; 
         $this->ip_address = $card['customfield_shorttext28'] ?? ''; 
         $this->order_type = $orderType ?? ''; 
+
+        if ($layoutId == '31914000001903207') {
+            // NBN New Order
+            $cardPlanMap = [
+                '31914000000046201' => '12Mbps/1Mbps',
+                '31914000000046202' => '25Mbps/5Mbps',
+                '31914000000046203' => '25Mbps/10Mbps',
+                '31914000000046205' => '25Mbps/10Mbps',
+                '31914000000046204' => '50Mbps/20Mbps',
+                '31914000000046206' => '50Mbps/20Mbps',
+                '31914000000046207' => '100Mbps/20Mbps',
+                '31914000009361996' => '100Mbps/40Mbps',
+                '31914000000046208' => '100Mbps/40Mbps',
+                '31914000000046209' => '100Mbps/40Mbps',
+                '31914000000046210' => '250Mbps/25Mbps',
+                '31914000000046212' => '250Mbps/100Mbps',
+                '31914000000046211' => '500Mbps/200Mbps',
+                '31914000000046214' => '1000Mbps/50Mbps',
+                '31914000000046213' => '1000Mbps/400Mbps',
+                '31914000000046216' => 'Fixed Wireless Plus',
+                '31914000011832277' => '500Mbps/50Mbps',
+                '31914000011832278' => '750Mbps/50Mbps',
+                '31914000011832279' => '1000Mbps/100Mbps',
+                '31914000011832280' => '250Mbps/20Mbps',
+                '31914000011832281' => '400Mbps/40Mbps',
+                '31914000011832282' => '2000Mbps/100Mbps',
+            ];
+
+        } elseif ($layoutId == '31914000000046029') {
+            // NBN Transfer Order
+            $cardPlanMap = [
+                '31914000014247810' => '12Mbps/1Mbps',
+                '31914000014247808' => '25Mbps/5Mbps',
+                '31914000014247804' => '25Mbps/10Mbps',
+                '31914000014247796' => '25Mbps/10Mbps',
+                '31914000014247800' => '50Mbps/20Mbps',
+                '31914000014247792' => '50Mbps/20Mbps',
+                '31914000014247788' => '100Mbps/20Mbps',
+                '31914000014247768' => '100Mbps/40Mbps',
+                '31914000014247786' => '100Mbps/40Mbps',
+                '31914000014247782' => '100Mbps/40Mbps',
+                '31914000014247780' => '250Mbps/25Mbps',
+                '31914000014247778' => '250Mbps/100Mbps',
+                '31914000014247776' => '500Mbps/200Mbps',
+                '31914000014247774' => '1000Mbps/50Mbps',
+                '31914000014247772' => '1000Mbps/400Mbps',
+                '31914000014247770' => 'Fixed Wireless Plus',
+                '31914000014247806' => '500Mbps/50Mbps',
+                '31914000014247802' => '750Mbps/50Mbps',
+                '31914000014247798' => '1000Mbps/100Mbps',
+                '31914000014247794' => '250Mbps/20Mbps',
+                '31914000014247790' => '400Mbps/40Mbps',
+                '31914000014247784' => '2000Mbps/100Mbps',
+            ];
+        }
+        
+        $card['customfield_dropdown6'] = $cardPlanMap[$card['customfield_dropdown6'] ?? ''] ?? '';
+
 		$this->plan = $this->carrier === 'AAPT' 
-    		? ($card['customfield_dropdown6'] ?? '') 
-    		: ($this->carrier === 'SUPERLOOP' ? ($card['customfield_shorttext104'] ?? '') : '');
+                ? ($card['customfield_dropdown6'] ?? '') 
+                : ($this->carrier === 'SUPERLOOP' ? ($card['customfield_shorttext104'] ?? '') : '');
     	$this->site_name = $card['customfield_shorttext34'] ?? ''; // AAPT & Superloop
 		$this->infrastructure_id = $this->carrier === 'AAPT' 
     		? ($card['customfield_shorttext37'] ?? $card['customfield_shorttext42'] ?? '') 
@@ -242,15 +238,22 @@ class ServiceDetails extends Component implements HasForms
             $this->log_action = $this->serviceLog->action ?? '';
         }
 
-        // SUPERLOOP
-        if ($this->isSuperloop()) {
+
             $this->download_speed = $card['customfield_shorttext128'] ?? '';
             $this->upload_speed = $card['customfield_shorttext124'] ?? '';
             $this->traffic_class = $card['customfield_shorttext107'] ?? '';
             $this->nbn_poi = $card['customfield_shorttext120'] ?? '';
             $this->region = $card['customfield_shorttext123'] ?? '';
-            $this->service_restoration_sla = $card['customfield_dropdown21'] == 31914000001903312 ? 'Enhanced - 12' :
-                                             ($card['customfield_dropdown21'] == 31914000001903310 ? 'Standard' : '');
+
+            $restorationSla = $card['customfield_dropdown21'] ?? null;
+
+            $this->service_restoration_sla = in_array($restorationSla, [
+                31914000014247734,
+                31914000014247654,
+                31914000014247596,
+                31914000014247538,
+                31914000001903310
+            ]) ? 'Standard' : 'Enhanced - 12';
             $this->cvc_inclusion = $card['customfield_shorttext119'] ?? '';
             $this->slan = $card['customfield_shorttext106'] ?? '';
             $this->clan = $card['customfield_shorttext114'] ?? '';
@@ -260,13 +263,10 @@ class ServiceDetails extends Component implements HasForms
         	$this->new_development_fee = $card['customfield_decimal2'] ?? false; // Superloop
         	$this->technician_fee = $card['customfield_shorttext172'] ?? false; // Superloop
         	$this->ntd_installation_fee = $card['customfield_shorttext173'] ?? ''; // Superloop
-        }
 
-        // AAPT
-        if ($this->isAapt()) {
-            $this->username = str_contains(strtoupper((string)$this->service_type), 'PPPOE') ? $card['customfield_shorttext47'] ?? '' : '';
-            $this->password = str_contains(strtoupper((string)$this->service_type), 'PPPOE') ? $card['customfield_shorttext49'] ?? '' : '';
-        }
+            $this->username = !str_contains(strtoupper((string)$this->service_type), 'IPOE') ? $card['customfield_shorttext47'] ?? '' : '';
+            $this->password = !str_contains(strtoupper((string)$this->service_type), 'IPOE') ? $card['customfield_shorttext49'] ?? '' : '';
+        
     	
     	$this->manuallyUpdated = $card['customfield_shorttext175'] ?? '';
     	$this->getStatus($card);
@@ -407,8 +407,8 @@ class ServiceDetails extends Component implements HasForms
                     Grid::make(3)->schema([
                         TextInput::make('reference')->disabled(),
                         TextInput::make('reseller')->disabled(),
-                        TextInput::make('site_name')->disabled(),
-                        TextInput::make('loc_id')->disabled(),
+                        TextInput::make('site_name')->label('Site Name')->disabled(),
+                        TextInput::make('loc_id')->label('LOC ID')->disabled(),
                     ]),
                 ])
                 ->columns(3),
@@ -417,11 +417,11 @@ class ServiceDetails extends Component implements HasForms
             Section::make('Order Details')
                 ->schema([
                     Grid::make(3)->schema([
-                        TextInput::make('order_id')->disabled(),
-                        TextInput::make('order_type')->disabled(),
-                        TextInput::make('service_id')->disabled(),
-                        TextInput::make('qntrl_card_no')->label('Qntrl Card')->disabled(),
-                        TextInput::make('qntrl_card')->disabled(),
+                        TextInput::make('order_id')->label('Order ID')->disabled(),
+                        TextInput::make('order_type')->label('Order Type')->disabled(),
+                        TextInput::make('service_id')->label('Service ID')->disabled(),
+                        TextInput::make('qntrl_card_no')->label('Qntrl Card No')->disabled(),
+                        TextInput::make('qntrl_card')->label('Qntrl Card')->disabled(),
                     ]),
                 ])
                 ->columns(3),
@@ -430,29 +430,29 @@ class ServiceDetails extends Component implements HasForms
             Section::make('Service Details')
                 ->schema([
                     Grid::make(3)->schema([
-                        TextInput::make('service_type')->disabled(),
-                        TextInput::make('service_activation_date')->disabled(),
+                        TextInput::make('service_type')->label('Service Type')->disabled(),
+                        TextInput::make('service_activation_date')->label('Service Activation Date')->disabled(),
                         TextInput::make('plan')->disabled(),
-                        TextInput::make('aggregation_method')->disabled(),
-                        TextInput::make('new_avc_id')->disabled(),
-                        TextInput::make('old_avc_id')->disabled(),
-                        TextInput::make('product_id')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('download_speed')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('upload_speed')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('traffic_class')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('nbn_poi')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('aggregation_method')->label('Aggregation Method')->disabled(),
+                        TextInput::make('new_avc_id')->label('New AVC ID')->disabled(),
+                        TextInput::make('old_avc_id')->label('Old AVC ID')->disabled(),
+                        TextInput::make('product_id')->label('Product ID')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('download_speed')->label('Download Speed')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('upload_speed')->label('Upload Speed')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('traffic_class')->label('Traffic Class')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('nbn_poi')->label('NBN POI')->visible(fn () => $this->isSuperloop())->disabled(),
                         TextInput::make('region')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('service_restoration_sla')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('cvc_inclusion')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('port_id')->disabled(),
-                        TextInput::make('infrastructure_id')->disabled(),
-                        TextInput::make('slan')->visible(fn () => $this->isSuperloop() && str_contains(strtoupper($this->service_type), 'IPOE'))->disabled(),
-                        TextInput::make('clan')->visible(fn () => $this->isSuperloop() && str_contains(strtoupper($this->service_type), 'IPOE'))->disabled(),
-                        TextInput::make('technology_type')->visible(fn () => $this->isSuperloop())->disabled(),
-                        TextInput::make('subsequent_installation_fee')->disabled()->visible(fn () =>$this->isSuperloop() && !is_null($this->subsequent_installation_fee) && $this->subsequent_installation_fee > 0),
-                        TextInput::make('new_development_fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->new_development_fee) && $this->new_development_fee > 0),
-                        TextInput::make('technician_fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->technician_fee) && $this->technician_fee > 0),
-                        TextInput::make('ntd_installation_fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->ntd_installation_fee) && $this->ntd_installation_fee > 0),
+                        TextInput::make('service_restoration_sla')->label('Service Restoration SLA')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('cvc_inclusion')->label('CVC Inclusion')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('port_id')->label('Port ID')->disabled(),
+                        TextInput::make('infrastructure_id')->label('Infrastructure ID')->disabled(),
+                        TextInput::make('slan')->label('SLAN')->visible(fn () => $this->isSuperloop() && str_contains(strtoupper($this->service_type), 'IPOE'))->disabled(),
+                        TextInput::make('clan')->label('CLAN')->visible(fn () => $this->isSuperloop() && str_contains(strtoupper($this->service_type), 'IPOE'))->disabled(),
+                        TextInput::make('technology_type')->label('Technology Type')->visible(fn () => $this->isSuperloop())->disabled(),
+                        TextInput::make('subsequent_installation_fee')->label('Subsequent Installation Fee')->disabled()->visible(fn () =>$this->isSuperloop() && !is_null($this->subsequent_installation_fee) && $this->subsequent_installation_fee > 0),
+                        TextInput::make('new_development_fee')->disabled()->label('New Development Fee')->visible(fn () => $this->isSuperloop() && !is_null($this->new_development_fee) && $this->new_development_fee > 0),
+                        TextInput::make('technician_fee')->label('Technician Fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->technician_fee) && $this->technician_fee > 0),
+                        TextInput::make('ntd_installation_fee')->label('NTD Installation Fee')->disabled()->visible(fn () => $this->isSuperloop() && !is_null($this->ntd_installation_fee) && $this->ntd_installation_fee > 0),
                     ]),
                 ])
                 ->columns(3),
@@ -461,9 +461,9 @@ class ServiceDetails extends Component implements HasForms
             Section::make('Radius Details')
                 ->schema([
                     Grid::make(3)->schema([
-                        TextInput::make('username')->disabled()->visible(fn () => str_contains(strtoupper($this->service_type), 'PPPOE')),
-                        TextInput::make('ip_address')->disabled(),            	
-                        TextInput::make('password')->disabled()->visible(fn () => str_contains(strtoupper($this->service_type), 'PPPOE')),
+                        TextInput::make('username')->disabled()->hidden(fn () => str_contains(strtoupper($this->service_type), 'IPOE')),
+                        TextInput::make('ip_address')->label('IP Address')->disabled(),            	
+                        TextInput::make('password')->disabled()->hidden(fn () => str_contains(strtoupper($this->service_type), 'IPOE')),
                     ]),
                 ])
                 ->columns(3),

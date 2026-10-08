@@ -76,7 +76,7 @@ class SendDailyEmails extends Command
             ->leftJoin('resellers', 'resellers.reseller_id', '=', 'mobile_services.reseller_id')->get()->toArray();
 
         $maildata = [
-            "email" => 'thulshinavodya@gmail.com',
+            "email" => 'thulshibitzify@gmail.com',
             "title" => 'Buroserv Daily Reports',
             "body" => 'This email contains Mobile Services Billed Past 24 Hours report and Last 24hr Changes To Mobile Services report.',
         ];

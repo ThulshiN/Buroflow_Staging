@@ -147,7 +147,7 @@
                                 $username = $serviceType === 'IPOE' ? $fields['customfield_shorttext100'] : $fields['customfield_shorttext47'];
                             @endphp
                             <td class="px-4 whitespace-nowrap relative flex items-center space-x-2">
-                                <a href="{{ route('qntrlservices.show', $card['id']) }}" class="btn info">Show</a>
+                                <a href="{{ route('superloop.show-nbn-service', $card['id']) }}" class="btn info">Show</a>
 
                                 <div class="relative">
                                     <button class="action-menu-btn" data-id="{{ $card['id'] }}">&#x22EE;</button>

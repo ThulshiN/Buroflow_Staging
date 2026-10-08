@@ -931,7 +931,7 @@ $this->info('BU Override Body: '.$body);
 
         try
         {
-            $now = Carbon::now();
+            $now = Carbon::now()->subMinutes(60);
 
             $wholesale_package_option = WholesalePackageOption::find($order->wholesale_package_option_id);
 
@@ -1428,7 +1428,7 @@ $this->error($e);
     public function assignServiceBWSelcomm($order,$res_mobile_no,$access_token){
         try
         {
-            $now = Carbon::now();
+            $now = Carbon::now()->subMinutes(60);
 
         $reseller = Reseller::find($order->reseller_id);
 

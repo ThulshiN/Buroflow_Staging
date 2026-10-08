@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Http;
 use Njoguamos\LaravelZohoOauth\Models\ZohoOauth;
 use App\Models\SimBatchOrder;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Reseller;
 
 
 class CompleteOrders extends Command
@@ -107,7 +108,7 @@ class CompleteOrders extends Command
                                         foreach ($serviceDetailResponse['data']->Instances->Instance->serviceNumberDetail->lineSeqno as $e4)
                                         {
                                             $res_line_seq_number = (string) $e4;
-                                            break;
+                                            // break; 2026-07-17 Removed the break line becouse the api sequence has been updated. Need to get the last instance line SQ.
                                         }
 
                                         if($order->sim_type == "eSIM"){
@@ -182,10 +183,12 @@ class CompleteOrders extends Command
                                         $mobileService->save();
 
                                         //Update the simcard table with allocated it
-                                        $simcard = SimCard::find($order->simcard_id);
+                                        // $simcard = SimCard::find($order->simcard_id);
+                                        $simcard = SimCard::where('sim_card_code',$sim_nbr)->first();
                                         if($simcard !== null)
                                         {
                                             $simcard->mobile_number = $res_mobile_no;
+                                        	$simcard->status = 'Allocated';
                                             $simcard->save();
                                         }
                                         else{
@@ -218,33 +221,39 @@ class CompleteOrders extends Command
                                         $order->save();
 
                                         if($tenant == "admin2"){
-                                            //CREATE A SELCOMM SERVICE ORDERs RECORD BOTH RESELLER AND USER
-                                            if($order->customer_id != null && $order->customer_id != 0)
-                                            {
+                                            $reseller = Reseller::where('id', $order->reseller_id)->first();
+                                            $tenantId = $reseller->tenant_id;
+                                            if($tenantId == 'nbnservices'){
+                                                return;
+                                            }else{
+                                                //CREATE A SELCOMM SERVICE ORDERs RECORD BOTH RESELLER AND USER
+                                                if($order->customer_id != null && $order->customer_id != 0)
+                                                {
+                                                    $selcom_service_order = new SelcommServiceOrder();
+                                                    $selcom_service_order->service_id = $order->order_id;
+                                                    $selcom_service_order->order_id = $order->order_id;
+                                                    $selcom_service_order->action_type = 'assign-service-bu-user';
+                                                    $selcom_service_order->status = 'pending';
+                                                    $selcom_service_order->attempt = 0;
+                                                    $selcom_service_order->response = "";
+                                                    $selcom_service_order->metadata = "";
+                                                    $selcom_service_order->contact_code = $order->customer_id;
+                                                    $selcom_service_order->is_bu = true;
+                                                    $selcom_service_order->save();
+                                                }
+
                                                 $selcom_service_order = new SelcommServiceOrder();
                                                 $selcom_service_order->service_id = $order->order_id;
                                                 $selcom_service_order->order_id = $order->order_id;
-                                                $selcom_service_order->action_type = 'assign-service-bu-user';
+                                                $selcom_service_order->action_type = 'assign-service-bw-user';
                                                 $selcom_service_order->status = 'pending';
                                                 $selcom_service_order->attempt = 0;
                                                 $selcom_service_order->response = "";
                                                 $selcom_service_order->metadata = "";
-                                                $selcom_service_order->contact_code = $order->customer_id;
-                                                $selcom_service_order->is_bu = true;
+                                                $selcom_service_order->contact_code = $order->reseller_id;
+                                                $selcom_service_order->is_bu = false;
                                                 $selcom_service_order->save();
                                             }
-
-                                            $selcom_service_order = new SelcommServiceOrder();
-                                            $selcom_service_order->service_id = $order->order_id;
-                                            $selcom_service_order->order_id = $order->order_id;
-                                            $selcom_service_order->action_type = 'assign-service-bw-user';
-                                            $selcom_service_order->status = 'pending';
-                                            $selcom_service_order->attempt = 0;
-                                            $selcom_service_order->response = "";
-                                            $selcom_service_order->metadata = "";
-                                            $selcom_service_order->contact_code = $order->reseller_id;
-                                            $selcom_service_order->is_bu = false;
-                                            $selcom_service_order->save();
                                         }
 
 
@@ -349,7 +358,7 @@ class CompleteOrders extends Command
                                         foreach ($serviceDetailResponse['data']->Instances->Instance->serviceNumberDetail->lineSeqno as $e4)
                                         {
                                             $res_line_seq_number = (string) $e4;
-                                            break;
+                                            // break; 2026-07-17 Removed the break line becouse the api sequence has been updated. Need to get the last instance line SQ.
                                         }
 
                                         if($order->sim_type == "eSIM"){
@@ -418,9 +427,11 @@ class CompleteOrders extends Command
                                         $mobileService->save();
 
                                         //Update the simcard table with allocated it
-                                        $simcard = SimCard::find($order->simcard_id);
+                                        // $simcard = SimCard::find($order->simcard_id);
+                                        $simcard = SimCard::where('sim_card_code',$sim_nbr)->first();
                                         if($simcard !== null){
                                             $simcard->mobile_number = $res_mobile_no;
+                                        	$simcard->status = 'Allocated';
                                             $simcard->save();
                                         }
                                         else{
@@ -451,36 +462,42 @@ class CompleteOrders extends Command
                                         $order->rejection_reason = null;
                                         $order->save();
 
+
                                         if($tenant == "admin2"){
+                                            $reseller = Reseller::where('id', $order->reseller_id)->first();
+                                            $tenantId = $reseller->tenant_id;
+                                            if($tenantId == 'nbnservices'){
+                                                return;
+                                            }else{
 
                                                //CREATE A SELCOMM SERVICE ORDERs RECORD BOTH RESELLER AND USER
-                                            if($order->customer_id != null && $order->customer_id != 0)
-                                            {
-                                                $selcom_service_order = new SelcommServiceOrder();
-                                                $selcom_service_order->service_id = $order->order_id;
-                                                $selcom_service_order->order_id = $order->order_id;
-                                                $selcom_service_order->action_type = 'assign-service-bu-user';
-                                                $selcom_service_order->status = 'pending';
-                                                $selcom_service_order->attempt = 0;
-                                                $selcom_service_order->response = "";
-                                                $selcom_service_order->metadata = "";
-                                                $selcom_service_order->contact_code = $order->customer_id;
-                                                $selcom_service_order->is_bu = true;
-                                                $selcom_service_order->save();
+                                            	if($order->customer_id != null && $order->customer_id != 0)
+                                            	{
+                                                	$selcom_service_order = new SelcommServiceOrder();
+                                                	$selcom_service_order->service_id = $order->order_id;
+                                                	$selcom_service_order->order_id = $order->order_id;
+                                                	$selcom_service_order->action_type = 'assign-service-bu-user';
+                                                	$selcom_service_order->status = 'pending';
+                                                	$selcom_service_order->attempt = 0;
+                                                	$selcom_service_order->response = "";
+                                                	$selcom_service_order->metadata = "";
+                                                	$selcom_service_order->contact_code = $order->customer_id;
+                                                	$selcom_service_order->is_bu = true;
+                                                	$selcom_service_order->save();
+                                            	}
+
+                                            	$selcom_service_order = new SelcommServiceOrder();
+                                            	$selcom_service_order->service_id = $order->order_id;
+                                            	$selcom_service_order->order_id = $order->order_id;
+                                            	$selcom_service_order->action_type = 'assign-service-bw-user';
+                                            	$selcom_service_order->status = 'pending';
+                                            	$selcom_service_order->attempt = 0;
+                                            	$selcom_service_order->response = "";
+                                            	$selcom_service_order->metadata = "";
+                                            	$selcom_service_order->contact_code = $order->reseller_id;
+                                            	$selcom_service_order->is_bu = false;
+                                            	$selcom_service_order->save();
                                             }
-
-                                            $selcom_service_order = new SelcommServiceOrder();
-                                            $selcom_service_order->service_id = $order->order_id;
-                                            $selcom_service_order->order_id = $order->order_id;
-                                            $selcom_service_order->action_type = 'assign-service-bw-user';
-                                            $selcom_service_order->status = 'pending';
-                                            $selcom_service_order->attempt = 0;
-                                            $selcom_service_order->response = "";
-                                            $selcom_service_order->metadata = "";
-                                            $selcom_service_order->contact_code = $order->reseller_id;
-                                            $selcom_service_order->is_bu = false;
-                                            $selcom_service_order->save();
-
 
                                         }
                                     }

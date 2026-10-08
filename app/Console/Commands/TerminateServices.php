@@ -53,10 +53,10 @@ class TerminateServices extends Command
             tenancy()->initialize("admin2");
     // dd($serviceNumber);
 
-            $admin_mobile_service = MobileService::where('mobile_number', $serviceNumber)->where('service_status', 'Active')->first();
+            $admin_mobile_service = MobileService::where('mobile_number', $serviceNumber)->whereIn('service_status', ['Active', 'Suspended'])->first();
             if($admin_mobile_service){
                 $reseller = Reseller::where('id', $admin_mobile_service->reseller_id)->first();
-                $admin_buroflow_order = MobileService::select('order_id')->where('mobile_number', $serviceNumber)->where('service_status', 'Active')->first();
+                $admin_buroflow_order = MobileService::select('order_id')->where('mobile_number', $serviceNumber)->whereIn('service_status', ['Active', 'Suspended'])->first();
     // dd($serviceNumber);
                 if ($admin_mobile_service->service_status != 'Terminated') {
                     // Service terminate
@@ -220,7 +220,7 @@ class TerminateServices extends Command
                     
                     if ($reseller->tenant_id != 'admin2') {
                         tenancy()->initialize($reseller->tenant_id);
-                        $tenant_mobile_service = MobileService::where('mobile_number', $serviceNumber)->where('service_status', 'Active')->first();
+                        $tenant_mobile_service = MobileService::where('mobile_number', $serviceNumber)->whereIn('service_status', ['Active', 'Suspended'])->first();
                         if ($tenant_mobile_service) {
                             $tenant_mobile_service->service_status = 'Terminated';
                             $tenant_mobile_service->save();

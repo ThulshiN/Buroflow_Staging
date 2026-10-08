@@ -12,6 +12,8 @@ class RadiusIP extends Model
     protected $table = 'radius_i_p_s';
         protected $fillable = [
         'ip_address',
+        'gateway_ip1',
+        'gateway_ip2',
         'buroflow_reference',
         'user_id',
         'pppoe',

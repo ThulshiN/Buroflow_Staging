@@ -305,6 +305,7 @@ class Assign extends Component implements HasForms
 	public $sim_type = "Physical";
     public $tenant_id;
     public $reseller;
+	public $excess_spend_limit = '80700';
 
     public $tenant_datapool;
   	public $datapool;
@@ -842,8 +843,11 @@ class Assign extends Component implements HasForms
                 "EFXId": null
               }';
 
-
-                $r = $client->request('POST', 'https://api.selcomm.com/CostCenters/Contacts/'.$reseller_billing_acc_no.'?api-version=1.2', [
+				### Web Service endpoint updated on 26032026 in Selcomm Cost Centers
+                #$r = $client->request('POST', 'https://api.selcomm.com/CostCenters/Contacts/'.$reseller_billing_acc_no.'?api-version=1.2', [
+                #    'body' => $body
+                #]);
+        		$r = $client->request('POST', 'https://api.selcomm.com/CostCenters/Contacts/'.$reseller_billing_acc_no.'?SkipRecords=0&TakeRecords=100&CountRecords=Y&api-version=1.2', [
                     'body' => $body
                 ]);
                 $response = $r->getBody()->getContents();
@@ -1034,7 +1038,7 @@ class Assign extends Component implements HasForms
 
 
 
-                $r = $client->request('GET', 'https://api.selcomm.com/CostCenters/Contacts/'.$reseller_billing_account_no.'?api-version=1.2&SkipRecords=0&CountRecords=Y', [
+                $r = $client->request('GET', 'https://api.selcomm.com/CostCenters/Contacts/'.$reseller_billing_account_no.'?api-version=1.2&SkipRecords=0&TakeRecords=100&CountRecords=Y', [
 
                 ]);
                 $response = $r->getBody()->getContents();
@@ -1406,7 +1410,14 @@ class Assign extends Component implements HasForms
                                                 }
                                         
                                                 return $options;
-                                            })
+                                            }),
+                                		Forms\Components\Select::make('excess_spend_limit')
+                                        	->label("Excess Spend Limit")
+                                            ->default('80700')
+                                			->disabled(fn (): bool => $this->reseller_tenant_id === 'nbnservices')
+                                            ->options(['80700' => '$0 Excess Limit', '80600' => '$10 Excess Limit', '80610' => '$50 Excess Limit', '80620' => '$100 Excess Limit', '80630' => '$200 Excess Limit', '80640' => '$400 Excess Limit', '80641' => '$1000 Excess Limit'])
+                                            ->hidden(fn (Closure $get): bool => $get('show_reseller_wholesale_options_packages') == false),
+
                                 //->options(DataPool::query()->where('reseller_id',$this->reseller_id)->whereNot('datapool_id', 0)->whereNot('status', 3)->pluck('description', 'id'))
                             ]),
                             Card::make()
@@ -3945,6 +3956,7 @@ class Assign extends Component implements HasForms
                     $order->vendor_product_id = $this->vendor_product_id;
                     $order->data_pool_id = $tenant_datapool_id;
                     $order->end_user_billing_address = $this->retail_account_billing_address;
+                	$order->excess_spend_limit = isset($data['excess_spend_limit']) ? $data['excess_spend_limit'] : 80700;
                     $order->save();
 
                     $tenant_order =Order::latest()->first();
@@ -4037,6 +4049,7 @@ class Assign extends Component implements HasForms
 
                             if($this->tenant_datapool != null)
                             {
+                                tenancy()->initialize(tenant: "admin2");
                                 $admin_datapool   = DataPool::where('datapool_id',$this->tenant_datapool->datapool_id)->first();
 
                                 if($admin_datapool != null)
@@ -4108,6 +4121,7 @@ class Assign extends Component implements HasForms
                 $order->vendor_product_id = $this->vendor_product_id;
                 $order->data_pool_id = $datapool_id_in_adminDB;
             	$order->end_user_billing_address = $this->retail_account_billing_address;
+                $order->excess_spend_limit = isset($data['excess_spend_limit']) ? $data['excess_spend_limit'] : 80700;
                 $order->save();
 
                 if(isset($data['port_or_new_number'])){

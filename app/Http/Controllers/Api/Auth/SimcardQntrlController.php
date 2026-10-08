@@ -1162,7 +1162,7 @@ class SimcardQntrlController extends Controller
                                         <msn>'.$mobile_number.'</msn>
                                         <simNo>'.$sim_number.'</simNo>
                                         <cycleNo>1</cycleNo>
-                                        <spendCode>80700</spendCode>
+                                        <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                         <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                         </wmeNewReqItem>
                                     </orderItems>
@@ -1206,7 +1206,7 @@ class SimcardQntrlController extends Controller
                                         <isEsim>true</isEsim>
                                         <isQRcode>true</isQRcode>
                                         <cycleNo>1</cycleNo>
-                                        <spendCode>80700</spendCode>
+                                        <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                         <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                         </wmeNewReqItem>
                                     </orderItems>
@@ -1352,7 +1352,7 @@ class SimcardQntrlController extends Controller
                                                 <msn>'.$mobile_number.'</msn>
                                                 <simNo>'.$sim_number.'</simNo>
                                                 <cycleNo>1</cycleNo>
-                                                <spendCode>80700</spendCode>
+                                                <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                                 <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                                 <arn>'.$lossing_carrier_account.'</arn>
                                                 </wmePortInReqItem>
@@ -1398,7 +1398,7 @@ class SimcardQntrlController extends Controller
                                                 <isEsim>true</isEsim>
                                                 <isQRcode>true</isQRcode>
                                                 <cycleNo>1</cycleNo>
-                                                <spendCode>80700</spendCode>
+                                                <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                                 <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                                 <arn>'.$lossing_carrier_account.'</arn>
                                                 </wmePortInReqItem>
@@ -1447,7 +1447,7 @@ class SimcardQntrlController extends Controller
                                             <msn>'.$mobile_number.'</msn>
                                             <simNo>'.$sim_number.'</simNo>
                                             <cycleNo>1</cycleNo>
-                                            <spendCode>80700</spendCode>
+                                            <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                             <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                             <dob>'.$lossing_carrier_dob.'</dob>
                                             </wmePortInReqItem>
@@ -1493,7 +1493,7 @@ class SimcardQntrlController extends Controller
                                                 <isEsim>true</isEsim>
                                                 <isQRcode>true</isQRcode>
                                                 <cycleNo>1</cycleNo>
-                                                <spendCode>80700</spendCode>
+                                                <spendCode>'.$order->excess_spend_limit.'</spendCode>
                                                 <notificationEmail>'.$order->end_user_email.'</notificationEmail>
                                                 <dob>'.$lossing_carrier_dob.'</dob>
                                                 </wmePortInReqItem>

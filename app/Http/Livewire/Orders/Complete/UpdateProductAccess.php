@@ -66,14 +66,13 @@ class UpdateProductAccess extends Component implements HasForms
     public $roaming_hint="";
 	public $call_forward_hint="";
     public $tenant_id;
+    public $previous_callforwarding_number;
 
 
     public function mount(Order $order)
     {
     	if (tenant()) {
             $this->tenant_id = tenant()->id;
-        }else{
-            $this->tenant_id = "admin2";
         }
 
         $this->order = $order;
@@ -151,6 +150,7 @@ class UpdateProductAccess extends Component implements HasForms
         $this->previous_roaming = $service->roaming;
 		$this->previous_callforwarding = $service->call_forwarding;
         $this->call_forwarding = $service->call_forwarding;
+        $this->previous_callforwarding_number = ($this->previous_callforwarding !== false && $this->previous_callforwarding != 0) ? $service->call_forward_number : null;
 
         // dd($this->previous_international_call);
         // $customer_details = $this->service->getCustomer($this->service->mobile_service_id);
@@ -836,7 +836,7 @@ class UpdateProductAccess extends Component implements HasForms
                 }
             }
 
-            if($this->call_forwarding != $this->previous_callforwarding){
+            if($this->call_forwarding != $this->previous_callforwarding || $this->call_forward_number != $this->previous_callforwarding_number){
                 $res = $this->callforwarding($this->service->lineSeqNo,$data['call_forward_number'],$data['call_forwarding']);
                 if($res !== null){
                     $xml = new SimpleXMLElement($res);

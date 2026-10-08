@@ -41,92 +41,108 @@ class QntrlControllerTest extends Controller
     protected $group_priority = 0;
     protected $qntrlData;
 
-    public function index() 
-    {
-        $reseller = Reseller::find(1);
-        $tenant = tenant();
-
-        $token = ZohoOauth::on('mysql')->latest()->first();
-        $accessToken = 'Zoho-oauthtoken ' . $token->access_token;
-
-        $cards = [];
-
-        $layoutIds = ['31914000000046029', '31914000009019507', '31914000009009787'];
-
-        foreach ($layoutIds as $layoutId) {
-            $response = Http::withHeaders([
-                'Authorization' => $accessToken
-            ])->get('https://orchestly.zoho.com/blueprint/api/buroserv/job', [
-                'layout_id' => $layoutId,
-                'sort_by' => 'modified_date',
-                'sort_order' => 'descending'
-            ]);
-
-            if ($response->successful()) {
-                $return_cards = $response->json();
-
-                if ($tenant->id == 'admin2') {
-                    $cards = array_merge($cards, $return_cards['job_list']);
-                } else {
-                    foreach ($return_cards['job_list'] as $card) {
-                        if (
-                            isset($card['fields']['customfield_shorttext46']) &&
-                            $card['fields']['customfield_shorttext46'] == $reseller->reseller_id
-                        ) {
-                            $cards[] = $card;
-                        }
-                    }
-                }
-            } else {
-                \Log::error("Zoho API request failed for layout_id {$layoutId}", [
-                    'status' => $response->status(),
-                    'body' => $response->body()
-                ]);
-            }
-        }
-
-        return view('api.auth.qntrltest.index', ['cards' => $cards]);
-    }
-
-    public function create(array $data = null)
-    {
-    
-        return to_route('qntrltest.index');
-    }
-
     public function store(array $data)    
     {
     	$speed = NBNSpeeds::on('mysql')->find($data['customfield_dropdown6']);
-
-    	$speedMap = [
-        	"12Mbps/1Mbps"            => "31914000000046201",
-        	"25Mbps/5Mbps"            => "31914000000046202",
-        	"25Mbps/10Mbps"           => "31914000000046205",
-        	"50Mbps/20Mbps"           => "31914000000046206",
-        	"100Mbps/20Mbps"          => "31914000000046207",
-        	"100Mbps/40Mbps"          => "31914000000046209",
-        	"250Mbps/25Mbps"          => "31914000000046210",
-        	"250Mbps/100Mbps"         => "31914000000046212",
-        	"500Mbps/200Mbps"         => "31914000000046211",
-        	"1000Mbps/50Mbps"         => "31914000000046214",
-        	"1000Mbps/400Mbps"        => "31914000000046213",        	
-        	"500Mbps/50Mbps"          => "31914000011832277",
-        	"750Mbps/50Mbps"          => "31914000011832278",
-        	"1000Mbps/100Mbps"        => "31914000011832279",
-        	"2000Mbps/100Mbps"        => "31914000011832282",        
-        	"250Mbps/20Mbps"		  => "31914000011832280", //User select 250Mbps/20Mbps it need to send to qntrl as 200-250Mbps/8-20Mbps
-        	"100Mbps/40Mbps"		  => "31914000000046208", //User select 100Mbps/40Mbps it need to send to qntrl as 25-100Mbps/5-40Mbps       
-        	"50Mbps/20Mbps"		  	  => "31914000000046204", //User select 50Mbps/20Mbps it need to send to qntrl as 25-50Mbps/5-20Mbps
-           	"25Mbps/10Mbps"		  	  => "31914000000046203", //User select 25Mbps/10Mbps it need to send to qntrl as 25Mbps/5-10Mbps
-        	"400Mbps/40Mbps"		  => "31914000011832281", //User select 400Mbps/40Mbps it need to send to qntrl as 400Mbps/10-40Mbps
-        	"100Mbps/40Mbps"		  => "31914000009361996", //User select 100Mbps/40Mbps it need to send to qntrl as 50-100Mbps/20-40Mbps
-        	"Fixed Wireless Plus"     => "31914000000046216", //User select Fixed Wireless Plus it need to send to qntrl as FW Plus
-    	];
 		if ($data['ordersType']) {
 		    $layout_id = "31914000001903207"; // Example: Transfer Order
 		} else {
 		    $layout_id = "31914000000046029"; // Example: Standard Order
 		}
+
+        if ($layout_id == '31914000001903207') {
+            // New Order
+            $speedMap = [
+                '12Mbps/1Mbps'            => '31914000000046201',
+                '25Mbps/5Mbps'            => '31914000000046202',
+                '25Mbps/10Mbps'           => '31914000000046203',
+                '25Mbps/10Mbps'           => '31914000000046205',
+                '50Mbps/20Mbps'           => '31914000000046204',
+                '50Mbps/20Mbps'           => '31914000000046206',
+                '100Mbps/20Mbps'          => '31914000000046207',
+                '100Mbps/40Mbps'          => '31914000009361996',
+                '100Mbps/40Mbps'          => '31914000000046208',
+                '100Mbps/40Mbps'          => '31914000000046209',
+                '250Mbps/25Mbps'          => '31914000000046210',
+                '250Mbps/100Mbps'         => '31914000000046212',
+                '500Mbps/200Mbps'         => '31914000000046211',
+                '1000Mbps/50Mbps'         => '31914000000046214',
+                '1000Mbps/400Mbps'        => '31914000000046213',
+                'Fixed Wireless Plus'     => '31914000000046216',
+                '500Mbps/50Mbps'          => '31914000011832277',
+                '750Mbps/50Mbps'          => '31914000011832278',
+                '1000Mbps/100Mbps'        => '31914000011832279',
+                '250Mbps/20Mbps'          => '31914000011832280',
+                '400Mbps/40Mbps'          => '31914000011832281',
+                '2000Mbps/100Mbps'        => '31914000011832282',
+            ];
+
+            $orderStatus = '31914000014247710'; // Submitted
+
+            $accessTypeMap = [
+                '31914000000046197' => '31914000000046197',
+                '31914000000046198' => '31914000000046198',
+                '31914000000046199' => '31914000000046199',
+                '31914000000046200' => '31914000000046200',
+            ];
+
+            $accessMethod = '31914000000046195'; // NBN Transfer
+            
+            $contractTermMap = [
+                '0 Months'  => '31914000014247692',
+                '12 Months' => '31914000014247690',
+                '24 Months' => '31914000014247688',
+                '36 Months' => '31914000014247686',
+                '48 Months' => '31914000014247684',
+            ];
+
+        } elseif ($layout_id == '31914000000046029') {
+            // Transfer Order
+            $speedMap = [
+                '12Mbps/1Mbps'            => '31914000014247810',
+                '25Mbps/5Mbps'            => '31914000014247808',
+                '25Mbps/10Mbps'           => '31914000014247804',
+                '25Mbps/10Mbps'           => '31914000014247796',
+                '50Mbps/20Mbps'           => '31914000014247800',
+                '50Mbps/20Mbps'           => '31914000014247792',
+                '100Mbps/20Mbps'          => '31914000014247788',
+                '100Mbps/40Mbps'          => '31914000014247768',
+                '100Mbps/40Mbps'          => '31914000014247786',
+                '100Mbps/40Mbps'          => '31914000014247782',
+                '250Mbps/25Mbps'          => '31914000014247780',
+                '250Mbps/100Mbps'         => '31914000014247778',
+                '500Mbps/200Mbps'         => '31914000014247776',
+                '1000Mbps/50Mbps'         => '31914000014247774',
+                '1000Mbps/400Mbps'        => '31914000014247772',
+                'Fixed Wireless Plus'     => '31914000014247770',
+                '500Mbps/50Mbps'          => '31914000014247806',
+                '750Mbps/50Mbps'          => '31914000014247802',
+                '1000Mbps/100Mbps'        => '31914000014247798',
+                '250Mbps/20Mbps'          => '31914000014247794',
+                '400Mbps/40Mbps'          => '31914000014247790',
+                '2000Mbps/100Mbps'        => '31914000014247784',
+            ];
+
+            $orderStatus = '31914000014247748'; // Submitted
+
+            $accessTypeMap = [
+                    '31914000000046197' => '31914000014247764',
+                    '31914000000046198' => '31914000014247766',
+                    '31914000000046199' => '31914000014247760',
+                    '31914000000046200' => '31914000014247762',
+                ];
+            $accessMethod = '31914000014247822'; // NBN Transfer
+
+            $contractTermMap = [
+                '0 Months'  => '31914000014247832',
+                '12 Months' => '31914000014247830',
+                '24 Months' => '31914000014247828',
+                '36 Months' => '31914000014247826',
+                '48 Months' => '31914000014247824',
+            ]; 
+
+        }
+
     	// $data['duedate']="2030-07-31T00:00:00+1000";
     	$NBNSpeed = $speedMap[$speed->speed] ?? null;
         $postData = [
@@ -138,11 +154,11 @@ class QntrlControllerTest extends Controller
 
             'customfield_date5'       => $data['creation_date'], // Customer Authority Date
             'customfield_date3'       => $data['creation_date'], // Card Creation Date
-            'customfield_dropdown4'   => '31914000000046147', // Order Status
-            'customfield_dropdown5'   => $data['customfield_dropdown5'], // Access Type
+            'customfield_dropdown4'   => $orderStatus, // Order Status
+            'customfield_dropdown5'   => $accessTypeMap[$data['customfield_dropdown5']] ?? null, // Access Type
             'customfield_dropdown6'   => $NBNSpeed, // NBN Speed
-            'customfield_dropdown9'   => $data['customfield_dropdown9'], // Access Method - Type of NBN service
-            'customfield_dropdown14'  => $data['customfield_dropdown14'], // Contract term
+            'customfield_dropdown9'   => $accessMethod, // Access Method - Type of NBN service
+            'customfield_dropdown14'  => $contractTermMap[$data['customfield_dropdown14']] ?? null, // Contract term
             
             'customfield_shorttext11' => $data['customfield_shorttext11'], // Post Code
             'customfield_shorttext13' => $data['customfield_shorttext13'], // State
@@ -261,22 +277,9 @@ class QntrlControllerTest extends Controller
               
         	
         	$responseBody = $response->json();
-        	$statusMap = [
-                '31914000000046147' => 'Submitted',
-                '31914000000046148' => 'Awaiting Transfer',
-                '31914000000046149' => 'Transfer Completed',
-                '31914000001903501' => 'Service Delivered',
-                '31914000000046150' => 'Cancelled',
-                '31914000000046151' => 'Error',
-                '31914000000046152' => 'Closed',
-                '31914000008967953' => 'Appointment Booked',
-                '31914000008967954' => 'Awaiting Appointment',
-                '31914000010021065' => 'Order Submitted',
-                '31914000010021054' => 'Awaiting Order Submission',
-                '31914000009803403' => 'Terminated',
-            ]; 
-        	$orderStatus = $statusMap[$responseBody['fields']['customfield_dropdown4']] ?? '';
+
         	$layout = $responseBody['layout_id'];
+
     		if (in_array($layout, [
                 '31914000001903207',
             ])) {
@@ -295,7 +298,7 @@ class QntrlControllerTest extends Controller
                 'reseller_id'       => isset($responseBody['fields']['customfield_shorttext46']) ? $responseBody['fields']['customfield_shorttext46'] : null,
                 'reseller'          => isset($responseBody['fields']['customfield_shorttext24']) ? $responseBody['fields']['customfield_shorttext24'] : null,
 				'card_stage'		=> isset($responseBody['stage_name']) ? $responseBody['stage_name'] : null,
-            	'order_status'      => $orderStatus,
+            	'order_status'      => 'Submitted',
                 'loc_id'        	=> isset($responseBody['fields']['customfield_shorttext14']) ? $responseBody['fields']['customfield_shorttext14'] : null,
                 'address' 			=> 
                     (isset($responseBody['fields']['customfield_shorttext23']) ? $responseBody['fields']['customfield_shorttext23'] . ' ' : '') .
@@ -325,224 +328,8 @@ class QntrlControllerTest extends Controller
 
     }
 
-    public function show($cardId)
+	public function QntrlScheduler($QntrlcardId)
     {
-        $token = ZohoOauth::on('mysql')->latest()->first();
-        $accessToken = 'Zoho-oauthtoken ' . $token->access_token;
-        
-        if ($cardId) {
-            $response = Http::withHeaders([
-                'Authorization' => $accessToken
-                ])->get('https://orchestly.zoho.com/blueprint/api/buroserv/job/'.$cardId);
-
-            if ($response->successful()) {
-                $card = json_decode($response, true);
-                $card = $card['job_details'];
-                
-                
-            }
-        }
-
-        $orderStatus = $card['customfield_dropdown4'];
-            switch($orderStatus)
-            {
-                case '31914000000046147':
-                    $card['customfield_dropdown4'] =  'Submitted';
-                    break;
-                case '31914000000046148':
-                    $card['customfield_dropdown4'] =  'Awaiting Transfer';
-                    break;
-                case '31914000000046149':
-                    $card['customfield_dropdown4'] =  'Transfer Completed';
-                    break;
-                case '31914000010021054':
-                    $card['customfield_dropdown4'] =  'Awaiting Order Submission';
-                    break;
-                case '31914000000046150':
-                    $card['customfield_dropdown4'] =  'Cancelled';
-                    break;
-                case '31914000010021065':
-                    $card['customfield_dropdown4'] =  'Order Submitted';
-                    break;
-                case '31914000000046151':
-                    $card['customfield_dropdown4'] =  'Error';
-                    break;
-                case '31914000001903501':
-                    $card['customfield_dropdown4'] =  'Service Delivered';
-                    break;
-                case '31914000000046152':
-                    $card['customfield_dropdown4'] =  'Closed';
-                    break;
-                case '31914000009803403':
-                    $card['customfield_dropdown4'] =  'Terminated';
-                    break;
-                default:
-                    $card['customfield_dropdown4'] =  '';
-            }
-
-        $cardPlan = $card['customfield_dropdown6'];
-        switch($cardPlan)
-        {
-            case '31914000000046203':
-                $card['customfield_dropdown6'] = '25Mbps/5-10Mbps';
-                break;
-            case '31914000000046204':
-                $card['customfield_dropdown6'] =  '25-50Mbps/5-20Mbps';
-                break;
-            case '31914000000046208':
-                $card['customfield_dropdown6'] =  '25-100Mbps/5-40Mbps';
-                break;
-            case '31914000000046209':
-                $card['customfield_dropdown6'] =  '100Mbps/40Mbps';
-                break;
-            case '31914000000046201':
-                $card['customfield_dropdown6'] =  '12Mbps/1Mbps';
-                break;
-            case '31914000000046202':
-                $card['customfield_dropdown6'] =  '25Mbps/5Mbps';
-                break;
-            case '31914000000046205':
-                $card['customfield_dropdown6'] =  '25Mbps/10Mbps';
-                break;
-            case '31914000000046206':
-                $card['customfield_dropdown6'] =  '50Mbps/20Mbps';
-                break;
-            case '31914000000046207':
-                $card['customfield_dropdown6'] =  '100Mbps/20Mbps';
-                break;
-            case '31914000000046210':
-                $card['customfield_dropdown6'] =  '250Mbps/25Mbps';
-                break;
-            case '31914000000046212':
-                $card['customfield_dropdown6'] =  '250Mbps/100Mbps';
-                break;
-            case '31914000000046211':
-                $card['customfield_dropdown6'] =  '500Mbps/200Mbps';
-                break;
-            case '31914000000046214':
-                $card['customfield_dropdown6'] =  '1000Mbps/50Mbps';
-                break;
-            case '31914000000046213':
-                $card['customfield_dropdown6'] =  '1000Mbps/400Mbps';
-                break;
-            case '31914000000046216':
-                $card['customfield_dropdown6'] =  'FW Plus';
-                break;
-            case '31914000011832277': 
-                $card['customfield_dropdown6'] =  '500Mbps/50Mbps';
-                break;
-            case '31914000011832278': 
-                $card['customfield_dropdown6'] =  '750Mbps/50Mbps';
-                break;
-            case '31914000011832279': 
-                $card['customfield_dropdown6'] =  '1000Mbps/100Mbps';
-                break;
-            case '31914000011832280': 
-                $card['customfield_dropdown6'] =  '200-250Mbps/8-20Mbps';
-                break;
-            case '31914000011832281': 
-                $card['customfield_dropdown6'] =  '400Mbps/10-40Mbps';
-                break;
-            case '31914000011832282': 
-                $card['customfield_dropdown6'] =  '2000Mbps/100Mbps';
-                break;
-            default:
-                $card['customfield_dropdown6'] =  '';
-        }
-
-        $cardTerm = $card['customfield_dropdown14'];
-        switch($cardTerm)
-        {
-            case '31914000001197934':
-                $card['customfield_dropdown14']  =  '0 Months';
-                break;
-            case '31914000001197935':
-                $card['customfield_dropdown14']  =  '12 Months';
-                break;
-            case '31914000001197936':
-                $card['customfield_dropdown14'] =  '24 Months';
-                break;
-            case '31914000001197937':
-                $card['customfield_dropdown14'] =  '36 Months';
-                break;
-            case '31914000001197938':
-                $card['customfield_dropdown14'] =  '48 Months';
-                break;
-            default:
-                $card['customfield_dropdown14'] =  '';
-        }
-		
-    	$liveStatus = $this->checkStatusPPPOE($card['customfield_shorttext47']);
-        return view('api.auth.qntrltest.show', ['card' => $card,'liveStatus' => $liveStatus ?? null]);
-    }
-
-    public function edit($cardId)
-    {
-        return view('api.auth.qntrltest.edit', ['card' => $cardId]);
-    }
-
-    public function update(Request $request)   
-    {
-        $token = ZohoOauth::on('mysql')->latest()->first();
-        $accessToken = 'Zoho-oauthtoken ' . $token->access_token;
-
-        $cardId = $request['cardId'];
-        
-        $formData = [];
-        if ($request['customfield_dropdown4'] != null) {
-            $formData['customfield_dropdown4'] = $request['customfield_dropdown4'];
-
-            $response = Http::asForm()->withHeaders([
-            'Authorization' => $accessToken
-            ])->post('https://orchestly.zoho.com/blueprint/api/buroserv/job/'.$cardId, $formData);
-
-            if ($response->successful()) {
-                $updateStatus = json_decode($response, true);
-                $update_schedule = QntrlCard::where('qntrl_id', $updateStatus['id'])->first();
-    
-                if ($update_schedule != null) {
-                    $update_schedule->status_updated = 'updated';
-                    $update_schedule->save();
-                }
-            }
-        }
-
-        if ($request['due_date'] != null) {
-            $show_date = new DateTime($request['due_date']);
-            $formData['duedate'] = $show_date->format('Y-m-d\TH:i:sO');
-            $newDate = $request['due_date'];
-            $response = Http::asForm()->withHeaders([
-            'Authorization' => $accessToken
-            ])->post('https://orchestly.zoho.com/blueprint/api/buroserv/job/'.$cardId, $formData);
-
-            if ($response->successful()) {
-                $updateStatus = json_decode($response, true);
-                $update_schedule = QntrlCard::where('qntrl_id', $updateStatus['id'])->first();
-				$NbnOrder = NbnOrder::on('mysql')->where('card_id', $cardId)->first();
-
-                if ($update_schedule != null)
-                    {
-                        $update_schedule->scheduled_time = new Carbon($newDate);
-                        $update_schedule->user_id = Auth::id();
-                        $update_schedule->save();
-                    }
-            	if ($NbnOrder) {
-                    $NbnOrder->schedule_date = Carbon::parse($newDate); // ensures proper datetime format
-                    $NbnOrder->save();
-                } 
-            }
-
-        }
-
-		return back();
-    }
-    public function delete($cardId)
-    {
-        return $cardId;
-    }
-
-    public function QntrlScheduler($QntrlcardId)
-	{
     	$token = ZohoOauth::on('mysql')->latest()->first();
     	$accessToken = 'Zoho-oauthtoken ' . $token->access_token;
 
@@ -559,13 +346,15 @@ class QntrlControllerTest extends Controller
         	return response()->json(['error' => 'layout_id not found in raw data'], 400);
     	}
 
+    	// Step 4: Determine customfield_dropdown4 value
     	$dropdownMap = [
-        	'31914000001903207' => '31914000010021054', //New Order
-        	'31914000000046029' => '31914000000046148', //Transfer Order
+        	'31914000001903207' => '31914000014247706', //New Order
+        	'31914000000046029' => '31914000014247738', //Transfer Order
         	];
 
     	$dropdownValue = $dropdownMap[$layoutId];
 
+    	// Step 5: Send update to Orchestly
     	$response = Http::asForm()->withHeaders([
         	'Authorization' => $accessToken
     	])->post(
@@ -584,12 +373,4 @@ class QntrlControllerTest extends Controller
     	return view('api.auth.qntrltest.show', ['card' => $QntrlcardId]);
 	}
 
-	function checkStatusPPPOE($username){
-    // Filter rows where Username matches $username
-		$online = Radacct::where('username', $username)
-                     ->whereNull('acctstoptime')
-                     ->exists();
-
-    	return $online ? 'ONLINE' : 'OFFLINE';
-	}
 }

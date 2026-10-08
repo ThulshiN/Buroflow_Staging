@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Livewire\Superloop\NbnServicesList;
+use App\Http\Livewire\Superloop\ServiceHealthChecks;
+use App\Http\Livewire\Superloop\OrderDetail;
+use App\Http\Livewire\Superloop\ServiceDetail;
+use App\Http\Livewire\Superloop\OrdersList;
 use App\Http\Controllers\CarrierController;
 use App\Http\Controllers\SimCardController;
 use App\Http\Controllers\LoginController;
@@ -37,7 +42,9 @@ use App\Http\Livewire\Superloop\UpdateService;
 use App\Http\Livewire\Superloop\ServiceDetails;
 use App\Http\Livewire\Superloop\OrderDetails;
 use App\Http\Livewire\Superloop\RadiusIPList;
-
+use App\Http\Controllers\Api\Auth\NBNController;
+use App\Http\Livewire\Superloop\AddServices;
+use App\Http\Livewire\Superloop\UpdateServices;
 // use App\Http\Controllers\TraceLogsController;
 
 /*
@@ -92,33 +99,33 @@ Route::middleware([
         Route::get('index', 'index')->name('index');
         Route::get('create', 'create')->name('create');
         Route::post('store', 'store')->name('store');
-        Route::get('show/{id}', 'show')->name('show');
+        // Route::get('show/{id}', 'show')->name('show');
         Route::get('{id}/edit', 'edit')->name('edit');
         Route::post('{update', 'update')->name('update');
         Route::delete('delete/{id}', 'delete')->name('delete');
     });
 
     Route::prefix('qntrlservices')->as('qntrlservices.')->controller(NBNServicesController::class)->group(function() {
-        Route::get('index', 'index')->name('index');
-        Route::get('create', 'create')->name('create');
-        Route::post('store', 'store')->name('store');
-        Route::get('show/{id}', 'show')->name('show');
-        Route::get('{id}/edit', 'edit')->name('edit');
-        Route::post('{id}/update', 'update')->name('update');
+        // Route::get('index', 'index')->name('index');
+        // Route::get('create', 'create')->name('create');
+        // Route::post('store', 'store')->name('store');
+        // Route::get('show/{id}', 'show')->name('show');
+        // Route::get('{id}/edit', 'edit')->name('edit');
+        // Route::post('{id}/update', 'update')->name('update');
     	Route::get('auth/{username}', 'showAuth')->name('authentications');
     	Route::get('status/{username}', 'showStatus')->name('status');
         Route::post('delete-appointment', 'deleteAppointment')->name('deleteAppointment');
-    	Route::post('cancel', 'cancel')->name('cancel');
-		Route::post('suspend', 'suspend')->name('suspend');
-		Route::post('reactivate', 'reactivate')->name('reactivate');
-    	Route::post('aaptcancel', 'aaptCancel')->name('aaptcancel');
+    	// Route::post('cancel', 'cancel')->name('cancel');
+		// Route::post('suspend', 'suspend')->name('suspend');
+		// Route::post('reactivate', 'reactivate')->name('reactivate');
+    	// Route::post('aaptcancel', 'aaptCancel')->name('aaptcancel');
     });
 
     Route::prefix('transferorders')->as('qntrltest.')->controller(QntrlControllerTest::class)->group(function() {
         Route::get('index', 'index')->name('index');
         Route::get('create', 'create')->name('create');
         Route::post('store', 'store')->name('store');
-        Route::get('show/{id}', 'show')->name('show');
+        // Route::get('show/{id}', 'show')->name('show');
         Route::get('{id}/edit', 'edit')->name('edit');
         Route::post('{update', 'update')->name('update');
         Route::delete('delete/{id}', 'delete')->name('delete');
@@ -132,7 +139,7 @@ Route::middleware([
         return view('superloop.location.qualificationtest');
     })->name('sq.qualifytest');
 
-	Route::get('/nbn/orders/create', function () {
+	Route::get('/nbn/orders/create', function () { 
         return view('superloop.orders.createtest');
     })->name('nbn.order.createtest');
 
@@ -243,15 +250,19 @@ Route::middleware([
     Route::resource('services', ServicesController::class);
     Route::resource('supporttickets', SupportTicketController::class);
     // Route::get('trace-logs', TraceLogsController::class,'index')->name('tracelogs.index');
-    Route::get('/aapt', [AaptServicesController::class, 'index'])->name('reset');
-    Route::post('/aapt', [AaptServicesController::class, 'handleFirstApiCall']);
-    Route::post('/aapt/portreset', [AaptServicesController::class, 'handleSecondApiCall']);
-    Route::post('/aapt/device-reset', [AaptServicesController::class,'handleDeviceReset']);
-    Route::post('/aapt/poll', [AaptServicesController::class, 'pollLastEndpoint']);																	   
+    
+    // Start -Commented after AAPT Diagnostic Tools Implementation 2026-08-05 
+    // Route::get('/aapt', [AaptServicesController::class, 'index'])->name('reset');
+    // Route::post('/aapt', [AaptServicesController::class, 'handleFirstApiCall']);
+    // Route::post('/aapt/portreset', [AaptServicesController::class, 'handleSecondApiCall']);
+    // Route::post('/aapt/device-reset', [AaptServicesController::class,'handleDeviceReset']);
+    // Route::post('/aapt/poll', [AaptServicesController::class, 'pollLastEndpoint']);	
+    // End -Commented after AAPT Diagnostic Tools Implementation 2026-08-05  
+																   
     // Route::get('neworders', [QntrlNewController::class, 'index'])->name('neworders') ;
     Route::get('neworders', [QntrlNewControllerTest::class, 'index'])->name('neworderstest') ;
     // Route::get('neworders-details/{id}', [QntrlNewController::class, 'orderDetails'])->name('orderdetails');
-	Route::get('neworders-details/{id}', [QntrlNewControllerTest::class, 'orderDetails'])->name('orderdetailstest');
+	// Route::get('neworders-details/{id}', [QntrlNewControllerTest::class, 'orderDetails'])->name('orderdetailstest');
 
 	Route::get('/nbn/orders/{type}', ListOrders::class)
     	->name('orders.nbn')
@@ -278,4 +289,43 @@ Route::middleware([
    Route::get('/unit-types', function () {
         return view('mobileplans.unit_types');
     })->name('unit.types');
+
+    // Test NBN Routes - Start
+	Route::resource('sqlist', ServiceQualificationControllerTest::class);
+
+    Route::get('/nbn/locationsearch', function () { // Location Search
+        return view('superloop.location.search');
+    })->name('sq.search');
+    Route::get('/superloop/qualifylocation', function () { // Qualify Location
+        return view('superloop.location.qualification');
+    })->name('sq.qualify');
+
+    Route::get('/nbn/order/create', function () { //Create Order
+        return view('superloop.orders.create');
+    })->name('nbn.order.create');
+
+	Route::get('/nbn-orders/{type}', OrdersList::class)->name('nbn.orders')
+    ->whereIn('type', ['new', 'transfer']);
+
+	Route::get('/nbn-services', NbnServicesList::class)->name('nbn.services');
+
+    Route::get('services/show/{id}', ServiceDetail::class)
+	->name('show.nbn-service');
+	
+	Route::get('orders/show/{id}', OrderDetail::class)
+    	->name('show.nbn-order');
+
+	Route::get('/add/nbn-service', AddServices::class)
+    ->name('add.nbn-service');
+
+	Route::get('/update/nbn-service/{id}', UpdateServices::class)
+	->name('update.nbn-service');
+//     Route::post('qntrl/store', [QntrlController::class, 'store'])->name('qntrl.store'); //Save Order
+
+    Route::get('/service/status/{username}', [NBNController::class, 'showStatus'])->name('status');
+    Route::get('/service/auth/{username}', [NBNController::class, 'showAuth'])->name('authentications');
+    Route::post('/delete-appointment', [NBNController::class, 'deleteAppointment'])->name('deleteAppointment');
+	// Service Health Check
+    Route::get('/service/{id}/service-health', ServiceHealthChecks::class)->name('service-health-check');
+    // Test NBN Routes - End
 });

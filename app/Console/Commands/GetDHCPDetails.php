@@ -6,10 +6,10 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-class TestDhcpDeletion extends Command
+class GetDHCPDetails extends Command
 {
-    protected $signature = 'test:dhcpdelete';
-    protected $description = 'Fetch DHCP, VLAN, and filter records from routers without deleting them';
+    protected $signature = 'get:dhcpDetails';
+    protected $description = 'Fetch DHCP, VLAN, and filter records from routers';
 
     public function handle()
     {
@@ -23,9 +23,9 @@ class TestDhcpDeletion extends Command
             'gsmktipoe.buroserv.com.au',
         ];
 
-        $filterComment = '113.61.96.237';
-        $dhcpName = 'Vlan208.219';
-        $vlanName = 'Vlan208.219';
+        $filterComment = '103.232.199.188';
+        $dhcpName = 'Vlan207.355';
+        $vlanName = 'Vlan207.355';
 
         foreach ($routers as $router) {
             $this->info("Checking router: {$router}");

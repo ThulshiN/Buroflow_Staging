@@ -58,7 +58,41 @@
         <form wire:submit.prevent="submit">
             {{ $this->form }}
         </form>
+        
     </div>
+    @if(!empty($serviceLogList))
+    <div class="mt-10 bg-white p-4 shadow rounded-xl">
+    <h3 class="text-lg font-bold mb-4">Action History</h3>
+
+    <table class="w-full text-sm border">
+        <thead>
+        <tr class="bg-gray-100">
+            <th class="border p-2">Action</th>
+            <th class="border p-2">Status</th>
+            <th class="border p-2">Actioned By</th>
+            <th class="border p-2">Tenant</th>
+			<th class="border p-2">Created At</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach($serviceLogList as $servicelog)
+			@php
+        		$created_at = !empty($servicelog['created_at'])
+                            ? \Carbon\Carbon::parse($servicelog['created_at'])->format('Y-m-d H:i:s') : '';
+        	@endphp
+            <tr>
+                <td class="border p-2">{{ $servicelog['action'] }}</td>
+                <td class="border p-2">{{ $servicelog['status'] }}</td>
+                <td class="border p-2">{{ $servicelog['triggered_user'] }}</td>
+                <td class="border p-2">{{ $servicelog['tenant'] }}</td>
+        		<td class="border p-2">{{ $created_at }}</td>
+            </tr>
+        @endforeach
+        </tbody>
+    </table>
+</div>
+            @endif
+
     {{-- Termination / Suspension Panel --}}
     @if(isset($serviceLog) && $serviceLog)
 

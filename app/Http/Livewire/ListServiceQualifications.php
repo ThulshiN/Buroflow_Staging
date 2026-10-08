@@ -26,24 +26,18 @@ class ListServiceQualifications extends Component implements HasTable
         'tableSearchQuery' => ['except' => ''],
     ];
 
+	public $tenant;
+
     protected function getTableActions(): array
     {
        return [
                 Action::make('Create Order')
                     ->url(
                         fn (ServiceQualification $record): string => route(
-                            'nbn.order.createtest',
+                            'nbn.order.create',
                             ['locId' => $record->locId]
                         )
                     )
-                    // ->disabled(function (ServiceQualification $record) {
-					    // $enabledClasses = [3, 13, 24, 34];
-
-					    // $serviceClass = (int) data_get($record->raw, 'serviceClass');
-
-					    // return !in_array($serviceClass, $enabledClasses);
-					// })
-       				// ->disabled()
                     ->color('primary')
                     ->button()
                     ->icon('heroicon-s-plus')

@@ -22,5 +22,7 @@ class NBNServiceActionLog extends Model
     	'metadata',
         'triggered_user',
         'tenant',
+    	'old_values',
+        'new_values',
     ];
 }

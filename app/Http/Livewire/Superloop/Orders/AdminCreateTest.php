@@ -246,7 +246,7 @@ class AdminCreateTest extends Component implements HasForms
 						   		->columnSpan(5),
                                 // ->afterStateUpdated(fn (callable $set) => $set('customfield_dropdown6', null)),
                         Hidden::make('customfield_dropdown9')
-                            ->default('31914000000046195'),
+                            ->default('31914000014247822'),
                         Hidden::make('user') // Logged in User to Qntrl
                             ->default($this->user['name']),
                         Hidden::make('user_email') // Logged in User email to Qntrl
@@ -370,17 +370,26 @@ class AdminCreateTest extends Component implements HasForms
                 Wizard\Step::make('Order Details')
                     ->icon('heroicon-o-clipboard')
                     ->schema([
-                        Placeholder::make('nbnTransfer')
-                            ->label(new HtmlString('&nbsp;'))
-                            ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:red">NBN Transfers</h1>'))
-                            ->columnSpan(2),
+                        // Placeholder::make('nbnTransfer')
+                        //     ->label(new HtmlString('&nbsp;'))
+                        //     ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:red">NBN Transfers</h1>'))
+                        //     ->columnSpan(2),
                         // Choose between NBN Transfers or New Orders
-                        Toggle::make('ordersType')
-                        ->label(new HtmlString('&nbsp;'))
-                        ->inline(false)
-                        ->onColor('success')
-                        ->offColor('danger')
-                        ->reactive()
+                        Select::make('ordersType')
+     						->label(new HtmlString('<strong>Order Type</strong>'))
+    						->options([
+        						'1' => 'New Order',
+        						'0' => 'Transfer Order',
+    						])
+    						->default('0')
+    						->required()
+    						->reactive()
+							->inlineLabel()
+							->extraAttributes([
+        						'style' => 'font-size: 14px;'
+    						])
+							// Cast  when sending data to backend
+    					->dehydrateStateUsing(fn ($state) => (bool) $state)
                         ->afterStateUpdated(function ($state, callable $set, $get) {
                             // Check if selected_radius_ip is null and set it if needed ny reserving that ip
                             if($this->selected_radius_ip == null)
@@ -388,7 +397,7 @@ class AdminCreateTest extends Component implements HasForms
                                 $this->selected_radius_ip = $this->radiusIP($get('service_type'));
                             }
 
-                            $this->ordersType = $state;
+                            $this->ordersType = $state ==='1';
                             // Reset the 'infrastructureId' and 'portId' when toggle state changes
                             $set('infrastructureId', null);
                             $set('portId', null);
@@ -405,11 +414,11 @@ class AdminCreateTest extends Component implements HasForms
                             // Trigger the loading of filtered options for 'infrastructureId'
                             $this->loadFilteredOptions();
                         })
-                        ->columnSpan(1),
-                        Placeholder::make('nbnNewOrders')
-                            ->label(new HtmlString('&nbsp;'))
-                            ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:green">New Orders</h1>'))
-                            ->columnSpan(3),
+                        ->columnSpan(4),
+                        // Placeholder::make('nbnNewOrders')
+                        //     ->label(new HtmlString('&nbsp;'))
+                        //     ->content(new HtmlString('<h1 class="text-3xl font-semibold leading-tight" style="color:green">New Orders</h1>'))
+                        //     ->columnSpan(3),
                         Placeholder::make('typeOrder')
                             ->hidden(fn () => $this->ordersType)
                             ->label('')
@@ -437,7 +446,7 @@ class AdminCreateTest extends Component implements HasForms
 
                         // Qntrl Order Status
                         Hidden::make('customfield_dropdown20')
-                            ->default('1399000000201373') // Set to Error 31914000000046151 for testing. Production should be 31914000000046147 Order Submitted.
+                            ->default('31914000014247748') // Set to Error 31914000000046151 for testing. Production should be 31914000000046147 Order Submitted.
                             ->disabled(),
 
                         // Address Details
@@ -536,6 +545,7 @@ class AdminCreateTest extends Component implements HasForms
                             ->options(
                                 $this->getNewCPI()
                             )
+                    		->required(fn () => count($this->getNewCPI()) > 0)
                             ->reactive()
                             ->AfterStateUpdated(function ($state, callable $set) {
 								$this->populateInstallationOptions($state, $set);
@@ -733,7 +743,25 @@ class AdminCreateTest extends Component implements HasForms
                             ->label('Realm')
                             ->default('@nbn.buroserv.com.au')
                             ->required(fn (Closure $get) => $get('show_radius') && $get('service_type') !== 'IPOE')
-                            ->options(realm::on('mysql')->pluck('realm_name', 'realm_name'))
+                            ->options(function () {
+                                if (!$this->resellerId) {
+                                    return [];
+                                }
+
+                                $resellerModel = Reseller::on('tenant')
+                                    ->where('reseller_id', $this->resellerId)
+                                    ->first();
+
+                                if (!$resellerModel || empty($resellerModel->associated_realm)) {
+                                    return [];
+                                }
+
+                                $associatedRealms = explode('|', $resellerModel->associated_realm);
+
+                                return realm::on('mysql')
+                                    ->whereIn('realm_id', $associatedRealms)
+                                    ->pluck('realm_name', 'realm_name');
+                            })
                             ->searchable()
                             ->reactive()
                             ->afterStateUpdated(function ($state, callable $set) {
@@ -769,8 +797,7 @@ class AdminCreateTest extends Component implements HasForms
                             ->required(fn (Closure $get) => $get('show_radius'))
 		  					->default(fn() => $this->selected_radius_ip?->ip_address)
                             ->hidden(fn (Closure $get): bool => $get('show_radius') === false)
-		
-		  
+							->disabled()		  
                             ->columnSpan(2),
                         // Radius IP table id
                         Hidden::make('radiusIP_id')
@@ -995,13 +1022,13 @@ class AdminCreateTest extends Component implements HasForms
                             Select::make('customfield_dropdown14')
                                 ->label('Contract Term')
                                 ->options([
-                                    '31914000001197934' => '0 Months',
-                                    '31914000001197935' => '12 Months',
-                                    '31914000001197936' => '24 Months',
-                                    '31914000001197937' => '36 Months',
-                                    '31914000001197938' => '48 Months'
+                                    '0 Months' => '0 Months',
+                                    '12 Months' => '12 Months',
+                                    '24 Months' => '24 Months',
+                                    '36 Months' => '36 Months',
+                                    '48 Months' => '48 Months'
                                 ])
-                                ->default('31914000000046215')
+                                ->default('31914000014247832')
                                 ->columnSpan(2),
 
                             // Only show for AAPT
@@ -1377,7 +1404,15 @@ class AdminCreateTest extends Component implements HasForms
             $this->radiusIP_data->save();
         }
     
-        return $this->radiusIP_data;
+        if(!empty($this->radiusIP_data)){
+        	return $this->radiusIP_data;
+        }else{
+            \Filament\Notifications\Notification::make()
+            	->warning()
+                ->title('IP addresses are exhausted')
+                ->body('No available IP addresses for the selected service type.')
+                ->send();
+        }
     }
 
     protected function getPorts()
@@ -1464,8 +1499,8 @@ class AdminCreateTest extends Component implements HasForms
         	$options['order_additional_cpi'] = 'Order Additional NTD/CPI';
         	$this->additionalCpiFee = $fee;
     	}
-        if (empty($infrastructures) && !empty($infraInstallOptions)) {
-        	$options['order_new_NTD'] = 'Order New NTD/CPI';
+    	if (empty($infrastructures) && !empty($infraInstallOptions)) {
+    	$options['order_new_NTD'] = 'Order New NTD/CPI';
     	}
         return $options;
     }

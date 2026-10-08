@@ -129,11 +129,13 @@ class UpdateServiceAction extends Command
                                     $admin_buroflow_order = Order::where('order_id',$admin_mobile_service->mobile_service_id)->first();
                                     $completed_bu_selcomm_service_order = SelcommServiceOrder::where('status','completed')
                                         ->where('order_id',$admin_mobile_service->mobile_service_id)
+                                    	->where('action_type','assign-service-bu-user')
                                         ->where('is_bu',true)
                                         ->orderBy('id', 'asc')->first();
 
                                     $completed_bw_selcomm_service_order = SelcommServiceOrder::where('status','completed')
                                         ->where('order_id',$admin_mobile_service->mobile_service_id)
+                                    	->where('action_type','assign-service-bw-user')
                                         ->where('is_bu',false)
                                         ->orderBy('id', 'asc')->first();
 
@@ -375,7 +377,7 @@ class UpdateServiceAction extends Command
                                                     $new_simcard->save();
                                                 }
                                                 else{
-                                                    $last_batch_order_id = SimBatchOrder::latest()->first()->id;
+                                                    $last_batch_order_id = SimBatchOrder::latest()->value('id');
                                                     $simcard = new SimCard();
                                                     $simcard->puk_code = rand(100000, 999999);
                                                     $simcard->sim_card_code = $resourceValue;
@@ -383,7 +385,7 @@ class UpdateServiceAction extends Command
                                                     $simcard->mobile_number = $data['mobile_number'];
                                                     $simcard->status = 'Allocated';
                                                     $simcard->shipvia_id = 1;
-                                                    $simcard->reseller_id = $reseller->reseller_id;
+                                                    $simcard->reseller_id = $reseller->id;
                                                     $simcard->company_id = 1;
                                                     $simcard->save();
 
@@ -425,7 +427,7 @@ class UpdateServiceAction extends Command
                                                     $admin_buroflow_order->save();
                                                 }
                                                 else{
-                                                    $last_batch_order_id = SimBatchOrder::latest()->first()->id;
+                                                    $last_batch_order_id = SimBatchOrder::latest()->value('id');
                                                     $simcard = new SimCard();
                                                     $simcard->puk_code = rand(100000, 999999);
                                                     $simcard->sim_card_code = $resourceValue;
@@ -433,7 +435,7 @@ class UpdateServiceAction extends Command
                                                     $simcard->mobile_number = $data['mobile_number'];
                                                     $simcard->status = 'Allocated';
                                                     $simcard->shipvia_id = 1;
-                                                    $simcard->reseller_id = $reseller->reseller_id;
+                                                    $simcard->reseller_id = $reseller->id;
                                                     $simcard->company_id = 1;
                                                     $simcard->save();
 
@@ -919,129 +921,84 @@ class UpdateServiceAction extends Command
                             }
 
                             }
-                            elseif($order->action_type == "service-call-forwarding-change"){
-                            if(isset($order->metadata)){
-                                tenancy()->initialize("admin2");
-                                $admin_mobile_service = MobileService::where('mobile_service_id',$order->service_id)->first();
-                                $admin_buroflow_order = Order::where('order_id',$admin_mobile_service->mobile_service_id)->first();
-                                $reseller = Reseller::where('id',$admin_mobile_service->reseller_id)->first();
+                        elseif($order->action_type == "service-call-forwarding-change"){
+                        if(isset($order->metadata)){
+                            tenancy()->initialize("admin2");
+                            $admin_mobile_service = MobileService::where('mobile_service_id',$order->service_id)->first();
+                            $admin_buroflow_order = Order::where('order_id',$admin_mobile_service->mobile_service_id)->first();
+                            $reseller = Reseller::where('id',$admin_mobile_service->reseller_id)->first();
 
 
-                                $jsonString =  base64_decode($order->metadata);
-                                $data = json_decode($jsonString, true);
-                                if($data['call_forwarding'] == true){
-                                    if($reseller != null && $reseller->tenant_id != "admin2"){
-                                        tenancy()->initialize($reseller->tenant_id);
-                                        $tenant_service = MobileService::where('mobile_service_id',$order->service_id)->first();
-                                        
-                                        $tenant_service->call_forwarding = $data['call_forwarding'];
-                                        // $tenant_service->call_forward_number = $data['call_forwarding_number'];
-                                        // $tenant_service->update_access_sent = 0;
-                                        $tenant_service->save();
-                                        
-                                        tenancy()->initialize($reseller->tenant_id);
-                                        $service_log = ServicesLog::where('order_id',$order->service_id)->first();
-                                        $service_log->status = 'Completed';
-                                        tenancy()->end();
-                                    }
-        
-                                    tenancy()->initialize("admin2");
-                                    $admin_mobile_service->call_forwarding = $data['call_forwarding'];
-                                    // $admin_mobile_service->call_forward_number = $data['call_forwarding_number'];
-                                    // $admin_mobile_service->update_access_sent = 0;
-                                    $admin_mobile_service->save();
-                                    
-                                    tenancy()->initialize("admin2");
-                                    $service_log = ServicesLog::where('order_id',$order->service_id)->first();
-                                    $service_log->status = 'Completed';
-                                    tenancy()->end();
-        
-                                    tenancy()->initialize($tenant);
-                                    
-                                    $order->status = "completed";
-                                    $order->save();
-        
-                                    tenancy()->end();
-                                    
-                                    $msdn_res = $this->callforwarding_msdn($data['line_seq_no'],$data['call_forwarding_number'],$data['call_forwarding']);
-                                        if($msdn_res !== null){
-                                            $xml = new SimpleXMLElement($msdn_res);
-                                            $xpath = $xml->xpath('//return');
-                                            foreach ($xpath as $element) {
-                                                if((string) $element->errorCode === "0"){
-                        
-                                                    $metadata = [
-                                                        "call_forwarding" => $data['call_forwarding'],
-                                                        "call_forwarding_number" => $data['call_forwarding_number'],
-                                                        "line_seq_no" => $data['line_seq_no'],
-                                                    ];
-        
-                                                    $json = json_encode($metadata);
-                                                    tenancy()->initialize($tenant);
-                                                    $base64MetaData = base64_encode($json);
-                                                    $octane_order = new OctaneOrders();
-                                                    $octane_order->service_id = $order->service_id;
-                                                    $octane_order->octane_order_id = $element->orderId;
-                                                    $octane_order->action_type = 'service-call-forwarding-change-msdn';
-                                                    $octane_order->status = 'pending';
-                                                    $octane_order->attempt = 0;
-                                                    $octane_order->metadata = $base64MetaData;
-                                                    $octane_order->save();
-                                                }
-                                            }
-                                        }
-                                }
-                                else{
-                                    if($reseller != null && $reseller->tenant_id != "admin2"){
-                                        tenancy()->initialize($reseller->tenant_id);
-                                        $tenant_service = MobileService::where('mobile_service_id',$order->service_id)->first();
-                                        
-                                        $tenant_service->call_forwarding = $data['call_forwarding'];
-                                        $tenant_service->call_forward_number = $data['call_forwarding_number'];
-                                        $tenant_service->update_access_sent = 0;
-                                        $tenant_service->save();
-                                        
-                                        tenancy()->initialize($reseller->tenant_id);
-                                        $service_log = ServicesLog::where('order_id',$order->service_id)->first();
-                                        $service_log->status = 'Completed';
-                                        tenancy()->end();
-                                    }
-        
-                                    tenancy()->initialize("admin2");
-                                    $admin_mobile_service->call_forwarding = $data['call_forwarding'];
-                                    $admin_mobile_service->call_forward_number = $data['call_forwarding_number'];
-                                    $admin_mobile_service->update_access_sent = 0;
-                                    $admin_mobile_service->save();
-                                    
-                                    tenancy()->initialize("admin2");
-                                    $service_log = ServicesLog::where('order_id',$order->service_id)->first();
-                                    $service_log->status = 'Completed';
-                                    tenancy()->end();
-        
-                                    tenancy()->initialize($tenant);
-                                    
-                                    $order->status = "completed";
-                                    $order->save();
-        
-                                    tenancy()->end();
-                                }
-                                
-                            }
-                            }elseif($order->action_type == "service-call-forwarding-change-msdn"){
-                                if(isset($order->metadata)){
-                                tenancy()->initialize("admin2");
-                                $admin_mobile_service = MobileService::where('mobile_service_id',$order->service_id)->first();
-                                $admin_buroflow_order = Order::where('order_id',$admin_mobile_service->mobile_service_id)->first();
-                                $reseller = Reseller::where('id',$admin_mobile_service->reseller_id)->first();
-
-
-                                $jsonString =  base64_decode($order->metadata);
-                                $data = json_decode($jsonString, true);
+                            $jsonString =  base64_decode($order->metadata);
+                            $data = json_decode($jsonString, true);
+                            if($data['call_forwarding'] == true){
                                 if($reseller != null && $reseller->tenant_id != "admin2"){
                                     tenancy()->initialize($reseller->tenant_id);
                                     $tenant_service = MobileService::where('mobile_service_id',$order->service_id)->first();
                                     
-                                    // $tenant_service->call_forwarding = $data['call_forwarding'];
+                                    $tenant_service->call_forwarding = $data['call_forwarding'];
+                                    // $tenant_service->call_forward_number = $data['call_forwarding_number'];
+                                    // $tenant_service->update_access_sent = 0;
+                                    $tenant_service->save();
+                                    
+                                    tenancy()->initialize($reseller->tenant_id);
+                                    $service_log = ServicesLog::where('order_id',$order->service_id)->first();
+                                    $service_log->status = 'Completed';
+                                    tenancy()->end();
+                                }
+    
+                                tenancy()->initialize("admin2");
+                                $admin_mobile_service->call_forwarding = $data['call_forwarding'];
+                                // $admin_mobile_service->call_forward_number = $data['call_forwarding_number'];
+                                // $admin_mobile_service->update_access_sent = 0;
+                                $admin_mobile_service->save();
+                                
+                                tenancy()->initialize("admin2");
+                                $service_log = ServicesLog::where('order_id',$order->service_id)->first();
+                                $service_log->status = 'Completed';
+                                tenancy()->end();
+    
+                                tenancy()->initialize($tenant);
+                                
+                                $order->status = "completed";
+                                $order->save();
+    
+                                tenancy()->end();
+                                
+                                $msdn_res = $this->callforwarding_msdn($data['line_seq_no'],$data['call_forwarding_number'],$data['call_forwarding']);
+                                    if($msdn_res !== null){
+                                        $xml = new SimpleXMLElement($msdn_res);
+                                        $xpath = $xml->xpath('//return');
+                                        foreach ($xpath as $element) {
+                                            if((string) $element->errorCode === "0"){
+                    
+                                                $metadata = [
+                                                    "call_forwarding" => $data['call_forwarding'],
+                                                    "call_forwarding_number" => $data['call_forwarding_number'],
+                                                    "line_seq_no" => $data['line_seq_no'],
+                                                ];
+    
+                                                $json = json_encode($metadata);
+                                                tenancy()->initialize($tenant);
+                                                $base64MetaData = base64_encode($json);
+                                                $octane_order = new OctaneOrders();
+                                                $octane_order->service_id = $order->service_id;
+                                                $octane_order->octane_order_id = $element->orderId;
+                                                $octane_order->action_type = 'service-call-forwarding-change-msdn';
+                                                $octane_order->status = 'pending';
+                                                $octane_order->attempt = 0;
+                                                $octane_order->metadata = $base64MetaData;
+                                                $octane_order->save();
+                                            }
+                                        }
+                                    }
+                            }
+                            else{
+                                if($reseller != null && $reseller->tenant_id != "admin2"){
+                                    tenancy()->initialize($reseller->tenant_id);
+                                    $tenant_service = MobileService::where('mobile_service_id',$order->service_id)->first();
+                                    
+                                    $tenant_service->call_forwarding = $data['call_forwarding'];
                                     $tenant_service->call_forward_number = $data['call_forwarding_number'];
                                     $tenant_service->update_access_sent = 0;
                                     $tenant_service->save();
@@ -1051,9 +1008,9 @@ class UpdateServiceAction extends Command
                                     $service_log->status = 'Completed';
                                     tenancy()->end();
                                 }
-
+    
                                 tenancy()->initialize("admin2");
-                                // $admin_mobile_service->call_forwarding = $data['call_forwarding'];
+                                $admin_mobile_service->call_forwarding = $data['call_forwarding'];
                                 $admin_mobile_service->call_forward_number = $data['call_forwarding_number'];
                                 $admin_mobile_service->update_access_sent = 0;
                                 $admin_mobile_service->save();
@@ -1062,15 +1019,60 @@ class UpdateServiceAction extends Command
                                 $service_log = ServicesLog::where('order_id',$order->service_id)->first();
                                 $service_log->status = 'Completed';
                                 tenancy()->end();
-
+    
                                 tenancy()->initialize($tenant);
                                 
                                 $order->status = "completed";
                                 $order->save();
-
+    
                                 tenancy()->end();
                             }
+                            
+                        }
+                        }elseif($order->action_type == "service-call-forwarding-change-msdn"){
+                            if(isset($order->metadata)){
+                            tenancy()->initialize("admin2");
+                            $admin_mobile_service = MobileService::where('mobile_service_id',$order->service_id)->first();
+                            $admin_buroflow_order = Order::where('order_id',$admin_mobile_service->mobile_service_id)->first();
+                            $reseller = Reseller::where('id',$admin_mobile_service->reseller_id)->first();
+
+
+                            $jsonString =  base64_decode($order->metadata);
+                            $data = json_decode($jsonString, true);
+                            if($reseller != null && $reseller->tenant_id != "admin2"){
+                                tenancy()->initialize($reseller->tenant_id);
+                                $tenant_service = MobileService::where('mobile_service_id',$order->service_id)->first();
+                                
+                                // $tenant_service->call_forwarding = $data['call_forwarding'];
+                                $tenant_service->call_forward_number = $data['call_forwarding_number'];
+                                $tenant_service->update_access_sent = 0;
+                                $tenant_service->save();
+                            	
+                            	tenancy()->initialize($reseller->tenant_id);
+                            	$service_log = ServicesLog::where('order_id',$order->service_id)->first();
+                            	$service_log->status = 'Completed';
+                                tenancy()->end();
                             }
+
+                            tenancy()->initialize("admin2");
+                            // $admin_mobile_service->call_forwarding = $data['call_forwarding'];
+                            $admin_mobile_service->call_forward_number = $data['call_forwarding_number'];
+                            $admin_mobile_service->update_access_sent = 0;
+                            $admin_mobile_service->save();
+                            
+                            tenancy()->initialize("admin2");
+                            $service_log = ServicesLog::where('order_id',$order->service_id)->first();
+                            $service_log->status = 'Completed';
+                            tenancy()->end();
+
+                            tenancy()->initialize($tenant);
+                            
+                            $order->status = "completed";
+                            $order->save();
+
+                            tenancy()->end();
+                        }
+                        }
 
                         }elseif($value === "FAIL" || $value === "REJECTED"){
                             $trace_log = new OctaneTraceLog();
@@ -1090,7 +1092,6 @@ class UpdateServiceAction extends Command
                             $order->status = $value;
                             $order->save();
                         }elseif($value === "IN_PROG" || $value === "COMMITTED"){
-                            //Do nothing, just wait
                         	$order->attempt = $order->attempt+1;
                             $order->save();
                         }else{
