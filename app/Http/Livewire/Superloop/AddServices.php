@@ -832,7 +832,7 @@ class AddServices extends Component implements HasForms
                         DateTimePicker::make('duedate')
                             ->format('Y-m-d\\TH:i:sO')
                             ->label('Activated Date')
-                            // ->minDate(now())
+                            ->maxDate(now()->endOfDay())
                             ->default(now())
                             ->columnSpan(3),
                     ])

@@ -941,6 +941,8 @@ $this->info('BU Override Body: '.$body);
             //Choose ServiceTypeId for pool compatible/non-pool compatible packages
             $vendorProduct = $wholesale_package_option->getVendor($wholesale_package_option->vendor_inventory_id);
 
+            $label = $order->end_user_name ?? $order->city ?? '';
+        
             if($vendorProduct !== null)
             {
                 if ($vendorProduct->datapool === 1)
@@ -1013,6 +1015,7 @@ $this->info('BU Override Body: '.$body);
                                     "OptionId": '.$retail_package_option->retail_package_option_code.'
                                 }
                             ],
+                			"UserLabel": "' . $res_mobile_no . ' - ' . $label . '",
                             "ConnectDatetime": "'.$now->format('Y-m-d\TH:i:s.v\Z').'",
                             "ContactCode": "'.$order->customer_id.'",
                             "ServiceTypeId":"'.$service_type_id.'",
@@ -1437,6 +1440,8 @@ $this->error($e);
 
         //Choose ServiceTypeId for pool compatible/non-pool compatible packages
         $vendorProduct = $wholesale_package_option->getVendor($wholesale_package_option->vendor_inventory_id);
+        
+		$label = $order->end_user_name ?? $order->city ?? '';
 
         if($vendorProduct !== null)
         {
@@ -1526,6 +1531,7 @@ $this->error($e);
                       "OptionId": '.$wholesale_package_option->wholesale_package_option_code.'
                     }
                   ],
+                "UserLabel": "' . $res_mobile_no . ' - ' . $label . '",
                 "ConnectDatetime": "'.$now->format('Y-m-d\TH:i:s.v\Z').'",
                 "ContactCode": "'.$reseller->reseller_billing_account_no.'",
                 "ServiceTypeId":"'.$service_type_id.'",

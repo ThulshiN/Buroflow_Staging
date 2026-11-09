@@ -352,7 +352,19 @@ class ListDataPools extends Component implements HasTable
         	TextColumn::make('service_no')
     			->label('Data Pool MSN')
     			->extraAttributes(['class' => 'p-px text-sm'])
-    			->searchable(isGlobal: true)
+    			->searchable(query: function ($query, $search) {
+                    $searchWithoutZero = ltrim($search, '0');
+
+                    $query->where(function ($query) use ($search, $searchWithoutZero) {
+                        $query->where('service_no', 'like', "%{$search}%");
+
+                        if ($searchWithoutZero !== $search) {
+                            $query->orWhere('service_no', 'like', "%{$searchWithoutZero}%");
+                        } else {
+                            $query->orWhere('service_no', 'like', "%0{$search}%");
+                        }
+                    });
+                })
     			->sortable()
     			->formatStateUsing(fn ($state) => $state && !str_starts_with($state, '0') ? '0' . $state : $state),
             TextColumn::make('reseller.reseller_short_name')->label('Reseller')

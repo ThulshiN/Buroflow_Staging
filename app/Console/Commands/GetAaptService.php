@@ -9,6 +9,8 @@ use App\Models\ServiceDetail;
 use App\Models\EmailDetail;
 use Log;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Reseller;
+use App\Models\NbnSelcommServiceOrder;
 
 class GetAaptService extends Command
 {
@@ -71,7 +73,75 @@ class GetAaptService extends Command
                 $order->order_stage = 'Completed';
                 $order->avc_id = $response['avc_id'] ?? null;
                 $order->save();
+            
+            	Log::warning("Skip Billing Status: $order->skip_billing");
 
+            	if($order->skip_billing === 0){
+                    // NBN Billing Record Start
+                    tenancy()->initialize('admin2');
+
+                    $reseller = Reseller::where('reseller_id', $order->reseller_id)->first();
+
+                    if ($reseller) {
+                        $isResellerBU = $reseller->retail_billing ?? 'no';
+
+                        tenancy()->end();
+
+                        // Create BU billing record only if retail billing is enabled
+                        if ( $isResellerBU === 'yes' && !empty($order->retail_package_id) && !empty($order->retail_package_option_id) && !empty($order->retail_account)) {
+                            $existingBURecord = NbnSelcommServiceOrder::on('mysql')
+                                ->where('service_id', $newService->service_id)
+                                ->where('action_type', 'nbn_assign-service-bu-user')
+                                ->first();
+
+                            if (!$existingBURecord) {
+                                $buServiceOrder = new NbnSelcommServiceOrder();
+                                $buServiceOrder->service_id = $newService->service_id;
+                                $buServiceOrder->order_id = $newService->order_id;
+                                $buServiceOrder->action_type = 'nbn_assign-service-bu-user';
+                                $buServiceOrder->status = 'pending';
+                                $buServiceOrder->attempt = 0;
+                                $buServiceOrder->response = '';
+                                $buServiceOrder->metadata = '';
+                                $buServiceOrder->contact_code = $order->retail_account;
+                                $buServiceOrder->is_bu = true;
+                                $buServiceOrder->save();
+
+                                Log::info(
+                                    "BU Selcomm billing record created for service {$newService->service_id}."
+                                );
+                            }
+                        }
+
+                        // Create BW billing record only if a wholesale package is selected.
+                        if (!empty($order->wholesale_package_id) && !empty($order->wholesale_package_option_id)) {
+                            $existingBWRecord = NbnSelcommServiceOrder::on('mysql')
+                                ->where('service_id', $newService->service_id)
+                                ->where('action_type', 'nbn_assign-service-bw-user')
+                                ->first();
+
+                            if (!$existingBWRecord) {
+                                $bwServiceOrder = new NbnSelcommServiceOrder();
+                                $bwServiceOrder->service_id = $newService->service_id;
+                                $bwServiceOrder->order_id = $newService->order_id;
+                                $bwServiceOrder->action_type = 'nbn_assign-service-bw-user';
+                                $bwServiceOrder->status = 'pending';
+                                $bwServiceOrder->attempt = 0;
+                                $bwServiceOrder->response = '';
+                                $bwServiceOrder->metadata = '';
+                                $bwServiceOrder->contact_code = $reseller->reseller_billing_account_no;
+                                $bwServiceOrder->is_bu = false;
+                                $bwServiceOrder->save();
+
+                                Log::info(
+                                    "BW Selcomm billing record created for service {$newService->service_id}."
+                                );
+                            }
+                        }
+                    }
+                    // NBN Billing Record End            	
+                }
+                
                 $maildata = [
                         "email" => $order->reseller_email,
                         "title" => 'NBN '. $order->order_type. ' Activated '. $order->reference.' - '. $order->end_user

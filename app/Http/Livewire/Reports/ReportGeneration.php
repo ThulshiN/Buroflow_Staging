@@ -59,6 +59,10 @@ use Njoguamos\LaravelZohoOauth\Models\ZohoOauth;
 use Illuminate\Support\Facades\Http;
 use App\Models\ServiceDetail;
 use App\Models\NBNServiceActionLog;
+use App\Models\NbnSelcommServiceOrder;
+use App\Models\NbnSelcommTraceLog;
+use App\Models\NbnRetailPackageOption;
+use App\Models\NbnWholesalePackageOption;
 
 class reportgeneration extends Component implements HasForms
 {
@@ -1739,31 +1743,84 @@ BLADE
         // dd($service['service_id']);
             $order = OrderDetails::on('mysql')->where('service_id',$service->service_id)->first();
             $reseller = Reseller::where('reseller_id',$service->reseller_id)->first();
-            // build record for Excel report
+        	$selcommRecords = NbnSelcommServiceOrder::where('service_id', $service->service_id)
+                ->get();
+        	$wholesalePackageOption = NbnWholesalePackageOption::on('mysql')->find(
+    			$order->wholesale_package_option_id ?? null
+			);
+
+			$retailPackageOption = NbnRetailPackageOption::on('mysql')->find(
+    			$order->retail_package_option_id ?? null
+			);       
+        
+
+            $bwBilling = 'No';
+            $buBilling = 'No';
+            $bwError = '';
+            $buError = '';
+
+            foreach ($selcommRecords as $selcommRecord) {
+                if ($selcommRecord->action_type === 'nbn_assign-service-bw-user' && $selcommRecord->status === 'completed') {
+                    $bwBilling = 'Yes';
+                }
+
+                if ($selcommRecord->action_type === 'nbn_assign-service-bu-user' && $selcommRecord->status === 'completed') {
+                    $buBilling = 'Yes';
+                }
+            }
+
+            if ($bwBilling !== 'Yes' || $buBilling !== 'Yes') {
+                $traceLogs = NbnSelcommTraceLog::where('order_id', $service->order_id)->latest('id')->get();
+
+                foreach ($traceLogs as $traceLog) {
+                    $response = $traceLog->getRawOriginal('response');
+                    $response = json_decode(trim($response ?? '', '"'), true);
+                    $errorMessage = $response['ErrorMessage'] ?? $response['ErrorCode'] ?? '';
+
+                    if ($traceLog->action_type === 'nbn_assign-service-bw-user' && $bwBilling !== 'Yes' && $bwError === '') {
+                        $bwError = $errorMessage;
+                    	$bwBilling = 'Error';
+                    }
+
+                    if ($traceLog->action_type === 'nbn_assign-service-bu-user' && $buBilling !== 'Yes' && $buError === '') {
+                        $buError = $errorMessage;
+                    	$buBilling = 'Error';
+                    }
+                }
+            }
+
+            // Build record for Excel report
             $record = [
-                'Status'             => $order->order_status ?? '',
-                'Site Name'          => $order->site_name ?? '',
-                'Reseller'           => $reseller->reseller_name ?? '',
-                'Speed'              => $service->plan_speed ?? '',
-                'Service ID'         => $service->service_id ?? '',
-                'AVC ID'             => $order->avc_id ?? '',
-                'Service Type'       => $order->service_type ?? '',
-                'Technology Type'    => $order->technology_type ?? '',           	
-                'Service Activated Date'    => $service->service_activation_date ?? '',           	
-                'Order Created Date'    => $order->created_at ?? '',
-                'Buroflow Reference' => $service->reference ?? '',
-                'Retail Account No'  => $order->retail_account ?? '',
-                'Customer Reference' => $service->customer_reference ?? '',
-                'Buroserv User Name' => $order->user_name ?? '',
-                'Customer Name'      => $order->end_user ?? '',
-                'Customer Term'      => $order->customer_term." "."Months" ?? null,
-                'Installation Fee'   => $order->install_fee ?? 0,
-                'Mrc' 				 => $order->mrc ?? 0,
-                'Subsequent Installation Fee' => $order->subsequent_installation_fee ?? 0,
-                'New Development Fee'         => $order->new_development_fee ?? 0,
-                'Technician Fee'              => $order->technician_fee ?? 0,
-                'NTD Installation Fee'        => $order->ntd_installation_fee ?? 0,
-                'Wholesale Billing Account No' => $reseller->reseller_billing_account_no,
+                'Status'                       => $order->order_status ?? '',
+                'Site Name'                    => $order->site_name ?? '',
+                'Reseller'                     => $reseller->reseller_name ?? '',
+                'Speed'                        => $service->plan_speed ?? '',
+                'Service ID'                   => $service->service_id ?? '',
+                'AVC ID'                       => $order->avc_id ?? '',
+                'Service Type'                 => $order->service_type ?? '',
+                'Technology Type'              => $order->technology_type ?? '',
+                'Service Activated Date'       => $service->service_activation_date ?? '',
+                'Order Created Date'           => $order->created_at ?? '',
+                'Buroflow Reference'           => $service->reference ?? '',
+                'Retail Account No'            => $order->retail_account ?? '',
+                'Customer Reference'           => $service->customer_reference ?? '',
+                'Buroserv User Name'           => $order->user_name ?? '',
+                'Customer Name'                => $order->end_user ?? '',
+                'Customer Term'                => $order->customer_term !== null ? trim(str_ireplace('Months', '', $order->customer_term)) . ' Months' : '',
+                'Subsequent Installation Fee'  => $order->subsequent_installation_fee ?? 0,
+                'New Development Fee'          => $order->new_development_fee ?? 0,
+                'Technician Fee'               => $order->technician_fee ?? 0,
+                'NTD Installation Fee'         => $order->ntd_installation_fee ?? 0,
+                'Wholesale Billing Account No' => $reseller->reseller_billing_account_no ?? '',
+            	'Billing Skipped'              => (($order->skip_billing ?? 0) == 1 || (!$wholesalePackageOption && !$retailPackageOption)) ? 'Yes' : 'No',
+                'BW Billed'                    => $bwBilling,
+                'BU Billed'                    => $buBilling,
+                'BW Error'                     => $bwError,
+                'BU Error'                     => $buError,
+                'BW Installation Fee'          => $wholesalePackageOption->installation_fee ?? 0,
+            	'Wholesale Price'              => $wholesalePackageOption->price ?? 0,
+                'BU Installation Fee'          => $order->install_fee ?? $retailPackageOption->install_fee ?? 0,
+				'Retail Price'                 => $order->mrc ?? $retailPackageOption->price ?? 0,
             ];
 
             $cards [] = $record;

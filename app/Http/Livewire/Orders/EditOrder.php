@@ -367,36 +367,53 @@ class EditOrder extends Component implements HasForms
 
 
     public function onResellerWholesaleOptionSelectChange($state)
-    {
-        if($state != null){
-            $wholesale_package_option = WholesalePackageOption::find($state);
-																				  
-            $vendor_product = VendorProduct::find($wholesale_package_option->vendor_inventory_id);
+{
+    if ($state != null) {
+        $wholesale_package_option = WholesalePackageOption::find($state);
+
+        if (!$wholesale_package_option) {
+            $this->mobile_plan_name = null;
+            $this->mobile_plan_id = null;
+            $this->wholesale_mrc = null;
+            $this->show_data_pool_id = false;
+            $this->show_vendor_plan_text_input = false;
+            return;
+        }
+
+        $vendor_product = VendorProduct::find(
+            $wholesale_package_option->vendor_inventory_id
+        );
+
+        if ($vendor_product) {
             $this->mobile_plan_name = $vendor_product->vendor_product_name;
             $this->mobile_plan_id = $vendor_product->id;
-        	$this->wholesale_mrc=$wholesale_package_option->price;
-            if($vendor_product->datapool){
-                $this->show_data_pool_id=true;
-            }else{
-                $this->show_data_pool_id=false;
-            }
-			if($vendor_product->datapool){
-                $this->show_data_pool_id=true;
-            }else{
-                $this->show_data_pool_id=false;
-            }
-            if(auth()->user()->tenant_role == "admin"){
-                $this->show_vendor_plan_text_input = true;
-            }
-            else{
-                    $this->show_vendor_plan_text_input = false;
-            }
-            $this->show_vendor_plan_text_input = ! $this->show_vendor_plan_text_input;
-        }else{
-            $this->show_vendor_plan_text_input = false;
-            $this->show_data_pool_id=false;
+            $this->wholesale_mrc = $wholesale_package_option->price;
+
+            $this->show_data_pool_id = (bool) $vendor_product->datapool;
+        } else {
+            // Handle missing vendor product
+            $this->mobile_plan_name = null;
+            $this->mobile_plan_id = null;
+            $this->wholesale_mrc = $wholesale_package_option->price;
+            $this->show_data_pool_id = false;
         }
+
+        if (auth()->user()->tenant_role == "admin") {
+            $this->show_vendor_plan_text_input = true;
+        } else {
+            $this->show_vendor_plan_text_input = false;
+        }
+
+        $this->show_vendor_plan_text_input = !$this->show_vendor_plan_text_input;
+
+    } else {
+        $this->mobile_plan_name = null;
+        $this->mobile_plan_id = null;
+        $this->wholesale_mrc = null;
+        $this->show_vendor_plan_text_input = false;
+        $this->show_data_pool_id = false;
     }
+}
 
     public function selcommBWRefreshToken(){
         $headers = [

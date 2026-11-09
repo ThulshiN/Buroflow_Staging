@@ -93,10 +93,11 @@
     @php    
         use App\Models\Appointment;
 
-			$appointment = Appointment::on('mysql')
-    			->where('order_id', $order_details->order_id)
-    			->latest('id')
-    			->first();
+		$appointment = Appointment::on('mysql')
+    		->where('order_id', $order_details->order_id)
+    		->orderByDesc('updated_at')
+    		->orderByDesc('id')
+    		->first();
     @endphp
 
     {{-- Appointment Details --}}

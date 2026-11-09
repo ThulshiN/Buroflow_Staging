@@ -258,6 +258,7 @@ class ServiceDetail extends Component implements HasForms
                         TextInput::make('service_type')->label('Service Type')->disabled(),
                         TextInput::make('service_activation_date')->label('Service Activation Date')->disabled(),
                         TextInput::make('plan')->disabled(),
+                        TextInput::make('contract_term')->label('Contract Term')->disabled(),
                         TextInput::make('aggregation_method')->label('Aggregation Method')->disabled(),
                         TextInput::make('avc_id')->label('New AVC ID')->disabled(),
                         TextInput::make('old_avc_id')->label('Old AVC ID')->disabled()->visible(fn () => $this->order_type == 'Transfer Order'),
@@ -361,6 +362,7 @@ class ServiceDetail extends Component implements HasForms
 	    	'product_id' => $service->product_id,
             'download_speed' => $downloadSpeed,
             'upload_speed' => $uploadSpeed,
+            'contract_term' => $order->customer_term,
 
 	    // From order_details
             'plan' => $order->plan_name,

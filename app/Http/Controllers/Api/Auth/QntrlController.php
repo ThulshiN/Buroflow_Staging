@@ -165,13 +165,21 @@ class QntrlController extends Controller
         $order->service_speed = $plan['speed_mbps'] ?? null;
         $order->radius1_created = $radius1_created;
         $order->radius2_created = $radius2_created;
-        $order->retail_account = $data['retail_account'];        
-        $order->mrc = $data['mrc'];        
-        $order->install_fee = $data['install_fee'];  
+        $order->retail_account = isset($data['customer_id']) ? $data['customer_id'] : null;    
+        $order->retail_account_name = isset($data['retail_account_name']) ? $data['retail_account_name'] : null;
+        $order->retail_account_address_details = isset($data['retail_account_address_details']) ? $data['retail_account_address_details'] : null;       
+        $order->mrc = isset($data['mrc']) ? $data['mrc'] : null;        
+        $order->install_fee = isset($data['install_fee']) ? $data['install_fee'] : null;  
         $order->service_class = $sq->raw['serviceClass'] ?? null;  
         $order->new_installation_fee  = $fee;
         $order->technology_type = $sq->raw['technologyType'] ?? null;
         $order->radius_update_required = $data['show_radius'] ?? null;
+        //Billing plan details - Store in Order
+        $order->wholesale_package_id = $data['wholesale_package_id'] ?? null;
+        $order->wholesale_package_option_id = $data['wholesale_package_option_id'] ?? null;
+        $order->retail_package_id = $data['retail_package_id'] ?? null;
+        $order->retail_package_option_id = $data['retail_package_option_id'] ?? null;
+        $order->skip_billing = $data['skip_billing'] ?? 0;
         $order->save();
 
     	if(isset($data['rad_ip'])){

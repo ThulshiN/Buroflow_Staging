@@ -166,6 +166,7 @@ class UpdateProductAccess extends Component implements HasForms
 
             'sim_no'=>$simcard_code,
         	'data_pool'=>$service_no,
+            'data_pool_id'=>isset($dataPool) ? $dataPool->datapool_id : "",
            // 'mobile_number'=> $service->mobile_number,
         	'mobile_number' => (substr($service->mobile_number, 0, 1) !== '0') ? '0' . $service->mobile_number : $service->mobile_number,
             'reseller'=> isset($this->order->reseller) ? $this->order->reseller->reseller_name : "Buroserv",
@@ -235,6 +236,13 @@ class UpdateProductAccess extends Component implements HasForms
                 	Forms\Components\TextInput::make('data_pool')
                         ->label("Data Pool")
                         ->disabled()
+    					->hidden(fn ($get) => blank($get('data_pool')))
+                        ->extraAttributes(['class' => 'bg-gray-200 text-black-500 font-bold'])
+                        ->columnSpan(1),
+                	Forms\Components\TextInput::make('data_pool_id')
+                        ->label("Data Pool ID")
+                        ->disabled()
+    					->hidden(fn ($get) => blank($get('data_pool_id')))
                         ->extraAttributes(['class' => 'bg-gray-200 text-black-500 font-bold'])
                         ->columnSpan(1),
 

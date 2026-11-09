@@ -74,7 +74,7 @@ class UpdateServices extends Component implements HasForms
 	public ?array $realm_data = [];
 	public $oldData = [];
 	public $realmId;
-	public $updateDHCP = false;
+	public $updateDHCP = true;
 	public $updateRadius = true;
 	public $loadError;
 	public $mapped;
@@ -887,7 +887,10 @@ class UpdateServices extends Component implements HasForms
 							->columnSpan(12),
 
 						Checkbox::make('updateDHCP')
-							->label('Update DHCP')   
+							->label('Update DHCP')
+                    		->default(true)
+                    		->disabled(!in_array(Auth::id(), [75, 138, 79]))
+                    		->dehydrated(true)   
                             ->visible(fn (callable $get) => $get('service_type') === 'IPOE')                 		
                             ->hidden(fn (\Closure $get): bool =>  $get('service_type') !== 'IPOE')
                     		// ->hidden()

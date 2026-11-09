@@ -94,8 +94,15 @@ class OrderDetails extends Model
         'service_class',
         'new_installation_fee',
         'technology_type',
-	'radius_update_required',
-	'product_order_id'
+		'radius_update_required',
+		'product_order_id',
+        'wholesale_package_id',
+        'wholesale_package_option_id',	
+        'retail_package_id',
+        'retail_package_option_id',
+        'retail_account_name',
+        'retail_account_address_details',
+        'skip_billing',
     ];
 
     protected $casts = [

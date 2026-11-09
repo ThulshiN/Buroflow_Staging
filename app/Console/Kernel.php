@@ -63,6 +63,9 @@ class Kernel extends ConsoleKernel
     
     	$schedule->command('aapt:get-service')
         ->everyFifteenMinutes();
+    
+    	$schedule->command('nbn:process-billing')
+    	->everyFifteenMinutes();
 
         $schedule->command('orders:complete admin2')
         ->everyTenMinutes();
@@ -273,6 +276,8 @@ class Kernel extends ConsoleKernel
     	$schedule->command('orders:complete soundwave-retail')
         ->everyTenMinutes();   
     	$schedule->command('orders:complete telequip')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete itlinks')
         ->everyTenMinutes();
     
     
@@ -492,6 +497,8 @@ class Kernel extends ConsoleKernel
             ->everyFifteenMinutes();
     	$schedule->command('services:completeactions telequip')
             ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions itlinks')
+            ->everyFifteenMinutes();
     
 		//update 27th
 		$schedule->command('services:completeactions_month_end admin2')
@@ -704,6 +711,8 @@ class Kernel extends ConsoleKernel
             ->monthlyOn(27, '23:45');
     	$schedule->command('services:completeactions_month_end telequip')
             ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end itlinks')
+            ->monthlyOn(27, '23:45');
     
     
        $schedule->command('assign:selcommservices admin2')
@@ -866,6 +875,7 @@ class Kernel extends ConsoleKernel
     	 $schedule->command('service:terminate pvccabling')->dailyAt('23:55');
     	 $schedule->command('service:terminate soundwave-retail')->dailyAt('23:55');
     	 $schedule->command('service:terminate telequip')->dailyAt('23:55');
+    	 $schedule->command('service:terminate itlinks')->dailyAt('23:55');
     
          $schedule->command('mobileService:completePendingMobileServiceJobs admin2')
                   ->everyFiveMinutes();
@@ -1083,6 +1093,8 @@ class Kernel extends ConsoleKernel
                  ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs telequip')
                  ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs itlinks')
+                 ->everyFifteenMinutes();
     
     	
     
@@ -1191,6 +1203,7 @@ class Kernel extends ConsoleKernel
     	$schedule->command('send:esim-emails pvccabling')->everyMinute();
     	$schedule->command('send:esim-emails soundwave-retail')->everyMinute();
     	$schedule->command('send:esim-emails telequip')->everyMinute();
+    	$schedule->command('send:esim-emails itlinks')->everyMinute();
     }
 
     /**

@@ -376,6 +376,9 @@ class AAPTService
 
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
             return $response;
 
         } catch (SoapFault $fault) {
@@ -456,6 +459,9 @@ class AAPTService
 
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
             return $response;
 
         } catch (SoapFault $fault) {
@@ -524,6 +530,9 @@ class AAPTService
 
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
             return $response;
 
         } catch (SoapFault $fault) {
@@ -602,6 +611,9 @@ class AAPTService
 
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
             return $response;
 
         } catch (SoapFault $fault) {
@@ -702,6 +714,9 @@ class AAPTService
 
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
             return $response;
 
         } catch (SoapFault $fault) {
@@ -711,32 +726,6 @@ class AAPTService
             Log::error("Unexpected error: " . $e->getMessage());
             return $e;
         }
-    }
-
-    public function ncasTransferWithAVC(
-        $orderName,
-        $orderPhone,
-        $orderEmail,
-        $customerReference,
-        $accountNumber,
-        $qualificationID,
-        $locid,
-        $accessMethod,
-        $accessType,
-        $serviceSpeed,
-        $networkConnectionServiceId,
-        $term,
-        $copperPairId,
-        $voiceBandContinuity,
-        $splitterInstallation,
-        $ntdId,
-        $portId,
-        $porting,
-        $customerAuthorityDateTime,
-        $parallelCutover,
-        $crossPort,
-        $avcId
-    ) {
     }
 
 
@@ -798,6 +787,9 @@ class AAPTService
 
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
             return $response;
 
         } catch (SoapFault $fault) {
@@ -869,6 +861,9 @@ class AAPTService
         $soapVar = new SoapVar($var, XSD_ANYXML);
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
 // dd($response);
             return $response;
 
@@ -926,6 +921,9 @@ class AAPTService
 
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
             return $response;
 
         } catch (SoapFault $fault) {
@@ -982,6 +980,9 @@ class AAPTService
 
         try {
             $response = $client->__soapCall("newService", [$soapVar]);
+            Log::info('AAPT SOAP Response', [
+                'response' => $response,
+            ]);
             return $response;
 
         } catch (SoapFault $fault) {

@@ -47,5 +47,9 @@ class ServiceDetail extends Model
         'manually_updated_by_user',
     	'old_values',
         'new_values',
+        'wholesale_package_id',
+        'wholesale_package_option_id',	
+        'retail_package_id',
+        'retail_package_option_id'
     ];
 }

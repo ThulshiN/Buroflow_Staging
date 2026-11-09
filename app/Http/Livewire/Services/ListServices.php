@@ -1501,7 +1501,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                 // ->afterStateUpdated(fn ($state) => $this->onResellerWholesaleOptionSelectChange($state))
                                 ->afterStateUpdated(fn (MobileService $record,$state) => $this->onResellerWholesaleOptionSelectChange($record,$state))
                                         ->options(function () {
-                                            return  WholesalePackageOption::where('wholesale_package_id',$this->select_wholesale_package_id)->get()->mapWithKeys(function ($wholesale_package_option) {
+                                            return  WholesalePackageOption::where('wholesale_package_id',$this->select_wholesale_package_id)->whereNotNull('vendor_inventory_id')->where('vendor_inventory_id', '>', 0)->where('vendor_inventory_id', '!=', '')->orderBy('data_allownce', 'asc')->get()->mapWithKeys(function ($wholesale_package_option) {
                                                 if($wholesale_package_option !== null ){
 
                                                     return [$wholesale_package_option->id => $wholesale_package_option->wholesale_package_option_code . ' - ' . $wholesale_package_option->wholesale_package_option_name];
@@ -1566,7 +1566,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                 })
                                 // ->afterStateUpdated(fn ($state) => $this->onResellerRetailOptionSelectChange($state))
                                 ->options(function () {
-                                    return  RetailPackageOption::where('retail_package_id',$this->select_retail_package_id)->where('vendor_inventory_id',$this->mobile_plan_id)->get()->mapWithKeys(function ($retail_package_option) {
+                                    return  RetailPackageOption::where('retail_package_id',$this->select_retail_package_id)->whereNotNull('vendor_inventory_id')->where('vendor_inventory_id', '>', 0)->where('vendor_inventory_id', '!=', '')->orderBy('data_allownce', 'asc')->where('vendor_inventory_id',$this->mobile_plan_id)->get()->mapWithKeys(function ($retail_package_option) {
                                         if($retail_package_option !== null ){
                                             return [$retail_package_option->id => $retail_package_option->retail_package_option_code . ' - ' . $retail_package_option->retail_package_option_name];
 
@@ -2514,7 +2514,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                 // ->afterStateUpdated(fn ($state) => $this->onResellerWholesaleOptionSelectChange($state))
                                 ->afterStateUpdated(fn (MobileService $record,$state) => $this->onResellerWholesaleOptionSelectChange($record,$state))
                                         ->options(function () {
-                                            return  WholesalePackageOption::where('wholesale_package_id',$this->select_wholesale_package_id)->get()->mapWithKeys(function ($wholesale_package_option) {
+                                            return  WholesalePackageOption::where('wholesale_package_id',$this->select_wholesale_package_id)->whereNotNull('vendor_inventory_id')->where('vendor_inventory_id', '>', 0)->where('vendor_inventory_id', '!=', '')->orderBy('data_allownce', 'asc')->get()->mapWithKeys(function ($wholesale_package_option) {
                                                 if($wholesale_package_option !== null ){
 
                                                     return [$wholesale_package_option->id => $wholesale_package_option->wholesale_package_option_code . ' - ' . $wholesale_package_option->wholesale_package_option_name];
@@ -2566,7 +2566,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                 ->disablePlaceholderSelection()
                                 // ->afterStateUpdated(fn ($state) => $this->onResellerRetailOptionSelectChange($state))
                                 ->options(function () {
-                                    return  RetailPackageOption::where('retail_package_id',$this->select_retail_package_id)->where('vendor_inventory_id',$this->mobile_plan_id)->get()->mapWithKeys(function ($retail_package_option) {
+                                    return  RetailPackageOption::where('retail_package_id',$this->select_retail_package_id)->whereNotNull('vendor_inventory_id')->where('vendor_inventory_id', '>', 0)->where('vendor_inventory_id', '!=', '')->orderBy('data_allownce', 'asc')->where('vendor_inventory_id',$this->mobile_plan_id)->get()->mapWithKeys(function ($retail_package_option) {
                                         if($retail_package_option !== null ){
                                             return [$retail_package_option->id => $retail_package_option->retail_package_option_code . ' - ' . $retail_package_option->retail_package_option_name];
 

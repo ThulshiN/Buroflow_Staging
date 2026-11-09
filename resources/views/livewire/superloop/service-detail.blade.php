@@ -5,12 +5,28 @@
             <a href="{{ url()->previous() }}" class="btn px-4 py-2 bg-blue-600 rounded hover:bg-blue-700 transition">← Go Back</a>
         </div>
     </x-slot>
-    {{-- Important Notice --}}
-    @if(isset($manuallyUpdated) && $manuallyUpdated === 'Yes')
-        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded mt-4 mx-6">
-            ⚠️ <strong>Important Notice:</strong> This service was added manually.
-        </div>
-    @endif
+	{{-- Manually Added Service Information --}}
+	@if(isset($service_details->manually_added_service) && $service_details->manually_added_service === 'Yes')
+    	<div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-lg mt-4 mx-6 flex items-center">
+        	<svg class="w-5 h-5 mr-3 flex-shrink-0 text-blue-600"
+             	fill="none"
+             	stroke="currentColor"
+             	viewBox="0 0 24 24">
+            	<path stroke-linecap="round"
+                  	stroke-linejoin="round"
+                  	stroke-width="2"
+                  	d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 110-20 10 10 0 010 20z">
+            	</path>
+        	</svg>
+
+        	<div>
+            	<strong class="font-semibold">Information</strong>
+            	<p class="text-sm mt-1">
+                	This service was added manually.
+            	</p>
+        	</div>
+    	</div>
+	@endif
 
     {{-- Service Status Bar --}}
     @php

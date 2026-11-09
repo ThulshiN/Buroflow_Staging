@@ -1369,6 +1369,11 @@ class Assign extends Component implements HasForms
                                     
                                                     return [];
                                                 });
+                                        
+                                        	// Sort options by data allowance from lowest to highest
+                                            $options = $options->sortBy(function ($label, $id) {
+                                                return WholesalePackageOption::find($id)?->data_allownce;
+                                            });
                                     
                                             // Automatically set the default value if only one option is available
                                             if ($options->count() === 1) {
@@ -1465,13 +1470,18 @@ class Assign extends Component implements HasForms
             								->where('vendor_inventory_id', $this->mobile_plan_id)
             								->get()
             								->mapWithKeys(function ($retail_package_option) {
-                							if ($retail_package_option !== null) {
-                    							return [
-                        							$retail_package_option->id => $retail_package_option->retail_package_option_code . ' - ' . $retail_package_option->retail_package_option_name
-                    							];
-                							}
-            							});
+                								if ($retail_package_option !== null) {
+                    								return [
+                        								$retail_package_option->id => $retail_package_option->retail_package_option_code . ' - ' . $retail_package_option->retail_package_option_name
+                    								];
+                								}
+            								});
 
+                                        	// Sort options by data allowance from lowest to highest
+                                            $options = $options->sortBy(function ($label, $id) {
+                                                return RetailPackageOption::find($id)?->data_allownce;
+                                            });
+                                        
         									// Check if there is only one option and set it as the default value
         									if ($options->count() === 1) {
            										 $this->form->fill([

@@ -114,13 +114,17 @@ class NBNController extends Controller
             return back();
         }
     }
+	
 	public function showAuth($username)
 	{
-	    $authRecords = VAuth::where('user', $username)
-                        ->orderBy('date', 'desc')
-                        ->get();
+    	$authRecords = VAuth::where('user', $username)
+        	->orderBy('date', 'desc')
+        	->paginate(25);
 
-	    return view('api.auth.nbnservices.auth', compact('authRecords', 'username'));
+    	return view(
+        	'api.auth.nbnservices.auth',
+        	compact('authRecords', 'username')
+    	);
 	}
 
 	public function showStatus($username)

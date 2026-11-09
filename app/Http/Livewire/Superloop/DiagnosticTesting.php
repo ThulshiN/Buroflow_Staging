@@ -76,7 +76,7 @@ class DiagnosticTesting extends Component implements HasForms
         return DiagnosticTest::on('mysql')
             ->where('service_id', $this->service_id)
             ->where('status', 'pending')
-	    ->where('carrier','Superloop')
+	    	->where('carrier','Superloop')
             ->exists();
     }
 
@@ -122,7 +122,10 @@ class DiagnosticTesting extends Component implements HasForms
                     ->send();
                 return;
             }elseif($response['error_code'] === 2){
-                Notification::make()
+            	$test->status = 'Failed';
+                $test->result_json = $response['data'] ?? $response;
+    			$test->save();
+            	Notification::make()
                     ->title($response['message'].": {$test->request_id}")
                     ->danger()
                     ->send();
@@ -157,9 +160,13 @@ class DiagnosticTesting extends Component implements HasForms
                 return ['error_code' => 0, 'data' => $data];
             } elseif($statusCode == 202){
                 return ['error_code' => 1, 'message' => 'Diagnostic test is still in progress'];
-            } elseif($statusCode == 422){
-                return ['error_code' => 2, 'message' => 'Failed to fetch diagnostic test status'];
-            }
+            } elseif ($statusCode == 422) {
+			    return [
+        			'error_code' => 2,
+        			'message' => 'Failed to fetch diagnostic test status',
+        			'data' => $response->json(),
+    			];
+			}
             
         } else {
             return ['error_code' => 3, 'message' => 'Failed to obtain access token'];

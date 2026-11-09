@@ -574,32 +574,41 @@ class DataConsumption extends Component implements HasTable
 
     }
 
-	function formatBytes($bytes, $precision = 2) {
-        //$units = ['GB', 'TB'];
+// 	function formatBytes($bytes, $precision = 2) {
+//         //$units = ['GB', 'TB'];
 
-        //$bytes = max($bytes, 0);
-       // $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
-        //$pow = min($pow, count($units) - 1);
+//         //$bytes = max($bytes, 0);
+//        // $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
+//         //$pow = min($pow, count($units) - 1);
 
-        //$bytes /= (1 << (10 * $pow));
+//         //$bytes /= (1 << (10 * $pow));
 
-        //return round($bytes, $precision) . ' ' . $units[$pow];
+//         //return round($bytes, $precision) . ' ' . $units[$pow];
 
-        //$scientificNotation = "1.1906048E8"; //credit value
-        if($bytes != null && $bytes != 0.0 )
-        {
-            $remainingData = $bytes;
-            $i = floor(log($remainingData) / log(1024));
-            $sizes = array('B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB');
-            $j=sprintf('%.02F', $remainingData / pow(1024, $i)) * 1 .' '. $sizes[$i];
-            //echo $j;
-            //return round($bytes, $precision) . ' ' . $sizes[$j];
+//         //$scientificNotation = "1.1906048E8"; //credit value
+//         if($bytes != null && $bytes != 0.0 )
+//         {
+//             $remainingData = $bytes;
+//             $i = floor(log($remainingData) / log(1024));
+//             $sizes = array('B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB');
+//             $j=sprintf('%.02F', $remainingData / pow(1024, $i)) * 1 .' '. $sizes[$i];
+//             //echo $j;
+//             //return round($bytes, $precision) . ' ' . $sizes[$j];
 
+//         }
+//         else {
+//             $j = 0;
+//         }
+//         return $j;
+
+//     }
+
+    function formatBytes($bytes, $precision = 2)
+    {
+        if ($bytes !== null && $bytes != 0) {
+            return round($bytes / pow(1024, 3), $precision) . ' GB';
         }
-        else {
-            $j = 0;
-        }
-        return $j;
 
+        return '0 GB';
     }
 }

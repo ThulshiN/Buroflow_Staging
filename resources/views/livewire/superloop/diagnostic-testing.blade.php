@@ -45,8 +45,12 @@
                 $resultPayload = data_get($json, 'result', $json);
                 $rawResult = data_get($resultPayload, 'result', $resultPayload);
 
-                $status = data_get($resultPayload, 'status.0.name', 'Pending');
-                $displayStatus = ($status === 'completed') ? 'Completed' : $status;
+                $status = data_get($resultPayload, 'status.0.name');
+                if (empty($status)) {
+			        $status = data_get($json, 'apiSubErrors.0.rejectedValue', 'Pending');
+    			}
+
+    			$displayStatus = ($status === 'completed') ? 'Completed' : $status;
 
             @endphp
 
