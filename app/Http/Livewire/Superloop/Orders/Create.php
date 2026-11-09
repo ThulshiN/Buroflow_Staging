@@ -435,7 +435,7 @@ class Create extends Component implements HasForms
 
                                             Forms\Components\TextInput::make('abn')
                                             ->label("ABN")
-                                            ->required()
+                                            ->required(fn (Closure $get): bool => $this->show_abn)
                                             ->autofocus()
                                             ->hidden(fn (Closure $get): bool => !$this->show_abn)
                                             ->columnSpan(1),
@@ -463,7 +463,7 @@ class Create extends Component implements HasForms
                                             }),
                                         Forms\Components\TextInput::make('select_reseller_to_costcentre')
                                             ->label("Credit Control Plan Name")
-                                            ->required()
+                                            ->required(fn (Closure $get): bool => $get('show_create_costcentre_area') == true)
                                             ->autofocus()
                                             ->hidden(fn (Closure $get): bool => $get('show_create_costcentre_area') == false)
                                             ->columnSpan(1),
@@ -1222,7 +1222,7 @@ class Create extends Component implements HasForms
                         // Infrastructure
                         Select::make('infrastructureId') // NBN Transfers
                             ->hidden(fn () => $this->ordersType)
-                            ->required()
+                            ->required(fn () => !$this->ordersType)
                             ->label('Infrastructure Id')
                             ->options(
                                 // data_get($this->sq->raw, 'infrastructures.*.infrastructureId')
@@ -1321,7 +1321,7 @@ class Create extends Component implements HasForms
 						Select::make('installationType')
 							->label('NTD Installation Type')
 							->options(fn (Closure $get) => $get('installationTypeOptions') ?? [])
-							->required()
+							->required(fn (Closure $get) => !empty($get('installationTypeOptions')) || $this->ordersType === true)
 							->searchable()
 							->reactive()
                             ->helperText(fn (Closure $get) => 
@@ -1374,7 +1374,7 @@ class Create extends Component implements HasForms
                     		->visible(fn (Closure $get) => $get('installationType') === 'nbn-tech' && $get('technicianFee') > 0),
                     	
                         ViewField::make('portId')
-                    		->required() // NBN Transfers
+                    		->required(fn () => !$this->ordersType) // NBN Transfers
                             ->label('portId')
                             ->view('superloop.orders.components.port-select')
                             ->hidden(fn () => $this->ordersType)
@@ -1392,6 +1392,9 @@ class Create extends Component implements HasForms
                             ->columnSpan(12),
                         ViewField::make('portId') // NBN New Orders
                     		->required(function ($get){
+                                if (!$this->ordersType) {
+                                    return false;
+                                }
 								$index = $get('infrastructureId');
 				        		$label = data_get($this->sq->raw, "infrastructures.{$index}.infrastructureId");
 					 			return Str::startsWith($label, 'NTD');
@@ -1999,7 +2002,7 @@ class Create extends Component implements HasForms
                                                 wire:loading.remove
                                                 wire:target="validateAvcFromButton"
                                             >
-                                                ✓ Validate AVC
+                                                Validate AVC
                                             </span>
 
                                             <span
@@ -2048,6 +2051,9 @@ class Create extends Component implements HasForms
 
     public function submit()
     {
+    
+        $formState = $this->form->getState();
+    
         if (!$this->ordersType) {
             $state = $this->form->getState();
 
@@ -2071,7 +2077,6 @@ class Create extends Component implements HasForms
         }
 
         try {
-            $formState = $this->form->getState();
 
             // Selcomm customer create
             if (isset($formState['existing_or_new_customer'])) {
