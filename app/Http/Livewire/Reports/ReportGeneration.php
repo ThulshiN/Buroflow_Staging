@@ -1817,10 +1817,10 @@ BLADE
                 'BU Billed'                    => $buBilling,
                 'BW Error'                     => $bwError,
                 'BU Error'                     => $buError,
-                'BW Installation Fee'          => $wholesalePackageOption->installation_fee ?? 0,
-            	'Wholesale Price'              => $wholesalePackageOption->price ?? 0,
-                'BU Installation Fee'          => $order->install_fee ?? $retailPackageOption->install_fee ?? 0,
-				'Retail Price'                 => $order->mrc ?? $retailPackageOption->price ?? 0,
+                'BW Installation Fee'   	   => (($order->skip_billing ?? 0) == 1) ? 0 : ($wholesalePackageOption->installation_fee ?? 0),
+				'Wholesale Price'       	   => (($order->skip_billing ?? 0) == 1) ? 0 : ($wholesalePackageOption->price ?? 0),
+				'BU Installation Fee' 		   => (($order->skip_billing ?? 0) == 0) ? ($order->install_fee ?? $retailPackageOption->install_fee ?? 0) : 0,
+				'Retail Price'                 => (($order->skip_billing ?? 0) == 0) ? ($order->mrc ?? $retailPackageOption->price ?? 0) : 0,
             ];
 
             $cards [] = $record;

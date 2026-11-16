@@ -30,6 +30,8 @@ use App\Models\Reseller;
 use App\Models\NBNTraceLog;
 use Filament\Forms\Components\Textarea;
 use Illuminate\Support\Facades\DB;
+use App\Models\NbnRetailPackageOption;
+use App\Models\NbnWholesalePackageOption;
 
 class OrderDetail extends Component implements HasForms
 {
@@ -210,6 +212,10 @@ class OrderDetail extends Component implements HasForms
                         TextInput::make('carrier')->label('Carrier')->disabled(),
                         TextInput::make('created_by')->label('Order Created User')->disabled(),
                     	Textarea::make('nbn_error')->label('Order Failed Error')->disabled()->visible(fn () => $this->order_status == 'Failed' || $this->order_status == 'Order Submission Failed'),
+                        TextInput::make('wholesale_price')->label('Wholesale Price')->disabled()->visible(fn () => tenancy()->tenant?->id === 'admin2'),
+						TextInput::make('bw_installation_fee')->label('Wholesale Installation Fee')->disabled()->visible(fn () => tenancy()->tenant?->id === 'admin2'),
+                    	TextInput::make('retail_price')->label('Retail Price')->disabled()->visible(fn ($get) => tenancy()->tenant?->id === 'admin2' && $get('is_bu') === 'yes'),
+                        TextInput::make('bu_installation_fee')->label('Retail Installation Fee')->disabled()->visible(fn ($get) => tenancy()->tenant?->id === 'admin2' && $get('is_bu') === 'yes'),
 
                     ]),
                 ])
@@ -276,10 +282,16 @@ class OrderDetail extends Component implements HasForms
         	$service = ServiceDetail::on('mysql')->where('service_id',$order->service_id)->first();
         }
     
-    	if($order->service_id != null || $order->service_id != 0){
-        	$service = ServiceDetail::on('mysql')->where('service_id',$order->service_id)->first();
-        }
+        $wholesalePackageOption = NbnWholesalePackageOption::on('mysql')->find(
+            $order->wholesale_package_option_id ?? null
+        );
 
+        $retailPackageOption = NbnRetailPackageOption::on('mysql')->find(
+            $order->retail_package_option_id ?? null
+        );  
+
+    	$reseller = Reseller::where('reseller_id',$order->reseller_id)->first();
+    
         return [
             'reference' => $order->reference,
             'order_status' => $order->order_status,
@@ -314,6 +326,11 @@ class OrderDetail extends Component implements HasForms
         	'carrier' => $order->carrier ?? '',
         	'nbn_error' => $this->getNbnErrorMessage($order->reference) ?? '',
         	'reseller_name' => $order->reseller ?? '',
+        	'is_bu' => $reseller->retail_billing ?? 'no',
+        	'bw_installation_fee' => $wholesalePackageOption->installation_fee ?? 0,
+            'wholesale_price' => $wholesalePackageOption->price ?? 0,
+            'bu_installation_fee' => $order->install_fee ?? $retailPackageOption->install_fee ?? 0,
+			'retail_price' => $order->mrc ?? $retailPackageOption->price ?? 0,
 
         ];
     }

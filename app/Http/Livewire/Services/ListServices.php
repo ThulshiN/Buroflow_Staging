@@ -2586,7 +2586,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                 $current = $record->orders;
                                 if($current != null)
                                 {
-                                    if($current->sim_type == "Physical" && $data['sim_type_sim_swap']=="Physical")
+                                    if(strtolower($current->sim_type) == "physical" && $data['sim_type_sim_swap']=="Physical")
                                     {
                                         if($data['simcard_id'] != null){
                                             // $newSimCard = SimCard::find($data['simcard_id']);
@@ -2699,7 +2699,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
 
                                     }
 
-                                    if($current->sim_type == "Physical" && $data['sim_type_sim_swap']=="eSIM")
+                                    if(strtolower($current->sim_type) == "physical" && $data['sim_type_sim_swap']=="eSIM")
                                     {
                                         // $email = $data['email'];
 

@@ -160,7 +160,8 @@ class Bulkporting extends Component implements HasForms
             	} elseif ($data['bulk_actions'] == 'bulk_activation') {                
                 	$bulkActivationImport  = new BulkActivationImport();
                 	Excel::import($bulkActivationImport , $filePath);
-            		$this->bulkactivation();
+            		// $this->bulkactivation();
+
             	}
 
             	unlink($filePath);
@@ -342,7 +343,7 @@ class Bulkporting extends Component implements HasForms
                                     $porting_details = new PortingDetails();
                                     $porting_details->mobile_number = $mobile_number;
                                     $porting_details->order_id = $order_id;
-                                    $porting_details->port_payment_type = isset($record->payment_type) ? $record->payment_type : '';
+                                    $porting_details->port_payment_type = isset($record->order_type) ? $record->order_type : '';
                                     $porting_details->loosing_carrier = isset($record->loosing_carrier) ? $record->loosing_carrier : '';
                                     $porting_details->loosing_carrier_address = "";
                                     $porting_details->loosing_carrier_account = isset($record->losing_carrier_retail_account) ? $record->losing_carrier_retail_account : null;
@@ -405,7 +406,7 @@ class Bulkporting extends Component implements HasForms
                                     $porting_details = new PortingDetails();
                                     $porting_details->mobile_number = $mobile_number;
                                     $porting_details->order_id = $order_id;
-                                    $porting_details->port_payment_type = isset($record->payment_type) ? $record->payment_type : '';
+                                    $porting_details->port_payment_type = isset($record->order_type) ? $record->order_type : '';
                                     $porting_details->loosing_carrier = isset($record->loosing_carrier) ? $record->loosing_carrier : '';
                                     $porting_details->loosing_carrier_address = "";
                                     $porting_details->loosing_carrier_account = isset($record->losing_carrier_retail_account) ? $record->losing_carrier_retail_account : null;
@@ -473,7 +474,7 @@ class Bulkporting extends Component implements HasForms
                                     $porting_details = new PortingDetails();
                                     $porting_details->mobile_number = $mobile_number;
                                     $porting_details->order_id = $order_id;
-                                    $porting_details->port_payment_type = isset($record->payment_type) ? $record->payment_type : '';
+                                    $porting_details->port_payment_type = isset($record->order_type) ? $record->order_type : '';
                                     $porting_details->loosing_carrier = isset($record->loosing_carrier) ? $record->loosing_carrier : '';
                                     $porting_details->loosing_carrier_address = "";
                                     $porting_details->loosing_carrier_account = isset($record->losing_carrier_retail_account) ? $record->losing_carrier_retail_account : null;
@@ -630,7 +631,7 @@ class Bulkporting extends Component implements HasForms
             ];
         }
         } catch (\Exception $e) {
-    		dd($e->getMessage());
+    		
             Log::error("An error occurred during order creation: " . $e->getMessage());
             return [
                 'order_id' => 0,
@@ -1055,7 +1056,11 @@ class Bulkporting extends Component implements HasForms
     public function bulkactivation()
     {
 		$records = Order::where('sim_activation', 'Pending')->get();
-
+		
+    	if ($records->isEmpty()) {
+    		return;
+		}
+    
         $successCount = 0;
         $activationRecords = [];
 
@@ -1074,14 +1079,25 @@ class Bulkporting extends Component implements HasForms
                         $res = $this->activateService($record->order_id,$record->sim_number,null,null,$record->retail_account_id,$reseller->tenant_id,$record->end_user_email);
                         if ($res['success'])
                         {
-                        		$record->sim_activation = 'Completed';
-                        		$record->save();
-                                $successCount++;
-                                $activationRecords[] = [
-                                    'order_id' => $record->order_id ?? 'N/A',
-                                    'error' => 'No Errors',
-                                ];
-                        }                        
+                            $record->sim_activation = 'Completed';
+                            $record->save();
+                            $successCount++;
+                            $activationRecords[] = [
+                                'order_id' => $record->order_id ?? 'N/A',
+                                'error' => 'No Errors',
+                            ];
+
+                        } else {
+                            $record->sim_activation = 'Failed';
+                            $record->save();
+
+                            $activationRecords[] = [
+                                'order_id' => $record->order_id ?? 'N/A',
+                                'error' => 'Activation failed',
+                            ];
+
+                            continue; // Move to the next order
+                        }                       
 
                     }
                     catch (\Exception $e) {
@@ -1126,13 +1142,24 @@ class Bulkporting extends Component implements HasForms
 
                                 if ($res['success'])
                                 {
-                        				$record->sim_activation = 'Completed';
-                        				$record->save();
-                                        $successCount++;
-                                        $activationRecords[] = [
-                                            'order_id' => $record->order_id ?? 'N/A',
-                                            'error' => 'No Errors',
-                                        ];
+                                    $record->sim_activation = 'Completed';
+                                    $record->save();
+                                    $successCount++;
+                                    $activationRecords[] = [
+                                        'order_id' => $record->order_id ?? 'N/A',
+                                        'error' => 'No Errors',
+                                    ];
+
+                                } else {
+                                    $record->sim_activation = 'Failed';
+                                    $record->save();
+
+                                    $activationRecords[] = [
+                                        'order_id' => $record->order_id ?? 'N/A',
+                                        'error' => 'Activation failed',
+                                    ];
+
+                                    continue; // Move to the next order
                                 }
                             }
                             else
@@ -1213,14 +1240,25 @@ class Bulkporting extends Component implements HasForms
 
                         if ($res['success'])
                         {
-                        		$record->sim_activation = 'Completed';
-                        		$record->save();
-                        		
-                                $successCount++;
-                                $activationRecords[] = [
-                                    'order_id' => $record->order_id ?? 'N/A',
-                                    'error' => 'No Errors',
-                                ];
+                            $record->sim_activation = 'Completed';
+                            $record->save();
+                            
+                            $successCount++;
+                            $activationRecords[] = [
+                                'order_id' => $record->order_id ?? 'N/A',
+                                'error' => 'No Errors',
+                            ];
+
+                        } else {
+                            $record->sim_activation = 'Failed';
+                            $record->save();
+
+                            $activationRecords[] = [
+                                'order_id' => $record->order_id ?? 'N/A',
+                                'error' => 'Activation failed',
+                            ];
+
+                            continue; // Move to the next order
                         }
                     }
                     catch (\Exception $e) {
@@ -1271,7 +1309,17 @@ class Bulkporting extends Component implements HasForms
                                     'order_id' => $record->order_id ?? 'N/A',
                                     'error' => 'No Errors',
                                 ];
-                            	// dd($successCount);
+                            	
+                            } else {
+                                $record->sim_activation = 'Failed';
+                                $record->save();
+
+                                $activationRecords[] = [
+                                    'order_id' => $record->order_id ?? 'N/A',
+                                    'error' => 'Activation failed',
+                                ];
+
+                                continue; // Move to the next order
                             }
                         }
                         else
@@ -1293,12 +1341,14 @@ class Bulkporting extends Component implements HasForms
 
                     }
                     catch (\Exception $e) {
-                        	$record->sim_activation = 'Failed';
-                        	$record->save();
-                            $activationRecords[] = [
-                                    'order_id' => $record->order_id ?? 'N/A',
-                                    'error' => $e->getMessage()."    on line".$e->getLine(),
-                                ];
+
+                        $record->sim_activation = 'Failed';
+                        $record->save();
+                        $activationRecords[] = [
+                                'order_id' => $record->order_id ?? 'N/A',
+                                'error' => $e->getMessage()."    on line".$e->getLine(),
+                            ];
+
                         $trace_log = new OctaneTraceLog();
                         $trace_log->order_id = $record->order_id;
                         $trace_log->octane_order_id = 0;

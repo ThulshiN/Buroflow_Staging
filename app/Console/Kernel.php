@@ -54,6 +54,9 @@ class Kernel extends ConsoleKernel
 
 
     // $schedule->job(new FetchNewQntrlRecords)->everyFiveMinutes(); // daily limit is 1000 calls per 24hours
+    
+    	$schedule->command('sim:activation admin2')
+        ->everyTenMinutes();
     	
     	$schedule->command('superloop:createOrders')
         ->everyMinute();

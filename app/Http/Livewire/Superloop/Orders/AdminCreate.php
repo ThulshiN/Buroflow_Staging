@@ -1932,7 +1932,7 @@ class AdminCreate extends Component implements HasForms
                                     ->columnSpan(2),
 
                                 TextInput::make('wholesale_price')
-                                    ->label('Wholesale Price')
+                                    ->label('Wholesale Price (Excl. GST)')
                                     ->disabled()
                                     ->dehydrated()
                                     ->visible(fn (callable $get) =>
@@ -1963,10 +1963,10 @@ class AdminCreate extends Component implements HasForms
                             		->required(fn (callable $get) =>
         								$get('retail_billing') === 'yes'
     								)
-                                    ->columnSpan(2),
+                                    ->columnSpan(3),
 
                                 TextInput::make('retail_price')
-                                    ->label('Retail Price')
+                                    ->label('Retail Price (Excl. GST)')
                                     ->disabled()
                                     ->dehydrated()
                                     ->visible(fn (callable $get) =>
@@ -1977,10 +1977,10 @@ class AdminCreate extends Component implements HasForms
                             		->required(fn (callable $get) =>
         								$get('retail_billing') === 'yes'
     								)
-                                    ->columnSpan(2),
+                                    ->columnSpan(3),
 
                                 TextInput::make('mrc')
-                                    ->label('MRC (Ex GST)')
+                                    ->label('MRC (Excl. GST)')
                                     ->placeholder('0.00')
                                     ->maxLength(40)
                                     ->reactive()
@@ -1990,10 +1990,10 @@ class AdminCreate extends Component implements HasForms
                                         $get('retail_billing') === 'yes' &&
                                         filled($get('contract_term'))
                                     )
-                                    ->columnSpan(2),
+                                    ->columnSpan(3),
 
                                 TextInput::make('install_fee')
-                                    ->label('Install Fee $')
+                                    ->label('Install Fee (Excl. GST)')
                                     ->placeholder('0.00')
                                     ->maxLength(40)
                                     ->reactive()
@@ -2004,14 +2004,14 @@ class AdminCreate extends Component implements HasForms
                                         filled($get('contract_term')) &&
                                         $get('retail_install_fee') != 0
                                     )
-                                    ->columnSpan(2),
+                                    ->columnSpan(3),
                             ])
                     		->visible(fn (callable $get) =>
                                         filled($get('nbn_speed')) &&
                                         $get('retail_billing') === 'yes' &&
                                         filled($get('contract_term'))
                                     )
-                            ->columns(4)
+                            ->columns(12)
                             ->columnSpanFull(),
 
                        Checkbox::make('skip_billing')
@@ -2170,7 +2170,7 @@ class AdminCreate extends Component implements HasForms
             }
         }
     	
-		try {
+		try {           
 
             // Selcomm customer create
             if (isset($formState['existing_or_new_customer'])) {

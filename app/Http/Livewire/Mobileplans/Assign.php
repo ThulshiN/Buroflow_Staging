@@ -3212,7 +3212,7 @@ class Assign extends Component implements HasForms
                                     'Physical' => 'Physical',
                                     'eSIM' => 'eSIM'
                                 ])
-                                ->default('physical')
+                                ->default('Physical')
                                 ->inline(),
                             Forms\Components\Radio::make('port_or_new_number')
                                 ->label('Port or New Number')
