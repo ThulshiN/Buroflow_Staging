@@ -1342,15 +1342,13 @@ class UpdateServices extends Component implements HasForms
 
     }
 
-    protected function updateRadius(array $oldData, array $newData){
-        try{
-            DB::transaction(function () use ($oldData, $newData) {
+    protected function updateRadius(array $oldData, array $newData)
+    {
+        try {
 
-                // Get correct IP from ID
-                $oldIp = RadiusIP::on('mysql')
-                    ->where('id', $oldData['rad_ip'] ?? null)
-                    ->value('ip_address');
+            $result = DB::transaction(function () use ($oldData, $newData) {
 
+                // Get new IP from ID
                 $newIp = RadiusIP::on('mysql')
                     ->where('id', $newData['rad_ip'] ?? null)
                     ->value('ip_address');
@@ -1371,171 +1369,197 @@ class UpdateServices extends Component implements HasForms
                     ? $pppoeNewUsername
                     : $ipoeNewUsername;
 
-                // If new username is already exist return error
+                // Check whether new username already exists
                 if ($oldUsername !== $newUsername && $newUsername) {
+
                     if ($this->radiusUsernameExists($newUsername)) {
+
                         Notification::make()
                             ->danger()
                             ->title("Radius record already exists for username: {$newUsername}. Please Contact Support")
                             ->send();
-                        return false; 
+
+                        return false;
                     }
                 }
 
-                // Get old records
-                $radCheckId = null;
-                $radReplyId = null;
-                $radUserGroupId = null;
-                $ipoeRadCheckId = null;
-                $ipoeRadReplyId = null;
-                $ipoeRadUserGroupId = null;
+                // Get existing common RADIUS records
+                $radCheck = $oldUsername
+                    ? Radcheck::where('username', $oldUsername)->first()
+                    : null;
 
-                if ($oldUsername) {
+                $radReply = $oldUsername
+                    ? Radreply::where('username', $oldUsername)
+                        ->where('attribute', 'Framed-IP-Address')
+                        ->first()
+                    : null;
 
-                    // Common tables
-                    $radCheckId = Radcheck::where('username', $oldUsername)->first();
+                $radUserGroup = $oldUsername
+                    ? Radusergroup::where('username', $oldUsername)->first()
+                    : null;
 
-                    $radReplyId = Radreply::where('username', $oldUsername)
-                        ->where('value', $oldIp)
-                        ->first();
 
-                    $radUserGroupId = Radusergroup::where('username', $oldUsername)->first();
-                    
-					if (!$radCheckId || !$radReplyId || !$radUserGroupId) {
-    					throw new \Exception('Old Radius record not found.');
-					}
-                
-                    // IPOE tables
-                    if ($this->service_type === 'IPOE') {
-                        $ipoeRadCheckId = IPOERadcheck::where('username', $oldUsername)->first();
+                // Get existing IPOE RADIUS records
+                $ipoeRadCheck = null;
+                $ipoeRadReply = null;
+                $ipoeRadUserGroup = null;
 
-                        $ipoeRadReplyId = IPOERadreply::where('username', $oldUsername)
-                            ->where('value', $oldIp)
-                            ->first();
+                if ($this->service_type === 'IPOE') {
 
-                        $ipoeRadUserGroupId = IPOERadusergroup::where('username', $oldUsername)->first();
-                    
-                    	if (!$ipoeRadCheckId || !$ipoeRadReplyId || !$ipoeRadUserGroupId) {
-    						throw new \Exception('Old Radius record not found.');
-						}
+                    $ipoeRadCheck = $oldUsername
+                        ? IPOERadcheck::where('username', $oldUsername)->first()
+                        : null;
+
+                    $ipoeRadReply = $oldUsername
+                        ? IPOERadreply::where('username', $oldUsername)
+                            ->where('attribute', 'Framed-IP-Address')
+                            ->first()
+                        : null;
+
+                    $ipoeRadUserGroup = $oldUsername
+                        ? IPOERadusergroup::where('username', $oldUsername)->first()
+                        : null;
+                }
+
+
+                // Continue only if new username exists
+                if (!$newUsername) {
+                    return true;
+                }
+
+
+                // COMMON RADIUS TABLES
+
+                // Radcheck - Update or Create
+                $radCheckData = [
+                    'username'  => $newUsername,
+                    'attribute' => $this->service_type === 'PPPOE'
+                        ? 'Cleartext-Password'
+                        : 'Auth-Type',
+                    'op'        => ':=',
+                    'value'     => $this->service_type === 'PPPOE'
+                        ? ($newData['rad_pass'] ?? '')
+                        : 'Accept',
+                ];
+
+                if ($radCheck) {
+                    Radcheck::where('id', $radCheck->id)
+                        ->update($radCheckData);
+                } else {
+                    Radcheck::create($radCheckData);
+                }
+
+
+                // Radreply - Update or Create
+                $radReplyData = [
+                    'username'  => $newUsername,
+                    'attribute' => 'Framed-IP-Address',
+                    'op'        => ':=',
+                    'value'     => $newIp ?? '',
+                ];
+
+                if ($radReply) {
+                    Radreply::where('id', $radReply->id)
+                        ->update($radReplyData);
+                } else {
+                    Radreply::create($radReplyData);
+                }
+
+
+                // Radusergroup - Update or Create
+                $radUserGroupData = [
+                    'username'  => $newUsername,
+                    'groupname' => $this->service_type === 'PPPOE'
+                        ? 'NBN-UNLIMITED'
+                        : 'IPOE',
+                    'priority'  => 0,
+                ];
+
+                if ($radUserGroup) {
+                    Radusergroup::where('username', $oldUsername)
+                        ->update($radUserGroupData);
+                } else {
+                    Radusergroup::create($radUserGroupData);
+                }
+
+
+                // IPOE RADIUS TABLES
+
+                if ($this->service_type === 'IPOE') {
+
+                    // IPOE Radcheck - Update or Create
+                    $ipoeRadCheckData = [
+                        'username'  => $newUsername,
+                        'attribute' => 'Auth-Type',
+                        'op'        => ':=',
+                        'value'     => 'Accept',
+                    ];
+
+                    if ($ipoeRadCheck) {
+                        IPOERadcheck::where('id', $ipoeRadCheck->id)
+                            ->update($ipoeRadCheckData);
+                    } else {
+                        IPOERadcheck::create($ipoeRadCheckData);
+                    }
+
+
+                    // IPOE Radreply - Update or Create
+                    $ipoeRadReplyData = [
+                        'username'  => $newUsername,
+                        'attribute' => 'Framed-IP-Address',
+                        'op'        => ':=',
+                        'value'     => $newIp ?? '',
+                    ];
+
+                    if ($ipoeRadReply) {
+                        IPOERadreply::where('id', $ipoeRadReply->id)
+                            ->update($ipoeRadReplyData);
+                    } else {
+                        IPOERadreply::create($ipoeRadReplyData);
+                    }
+
+
+                    // IPOE Radusergroup - Update or Create
+                    $ipoeRadUserGroupData = [
+                        'username'  => $newUsername,
+                        'groupname' => 'IPOE',
+                        'priority'  => 0,
+                    ];
+
+                    if ($ipoeRadUserGroup) {
+                        IPOERadusergroup::where('username', $oldUsername)
+                            ->update($ipoeRadUserGroupData);
+                    } else {
+                        IPOERadusergroup::create($ipoeRadUserGroupData);
                     }
                 }
 
-                // Update or Create Username
-                if ($oldUsername !== $newUsername && $newUsername) {
+                return true;
 
-                    $radCheckId
-                        ? Radcheck::where('id', $radCheckId->id)
-                            ->update(['username' => $newUsername])
-                        : Radcheck::create([
-                            'username'  => $newUsername,
-                            'attribute' => $this->service_type === 'PPPOE'
-                                ? 'Cleartext-Password'
-                                : 'Auth-Type',
-                            'op'        => ':=',
-                            'value'     => $this->service_type === 'PPPOE'
-                                ? ($newData['rad_pass'] ?? '')
-                                : 'Accept',
-                        ]);
-
-                    $radReplyId
-                        ? Radreply::where('id', $radReplyId->id)
-                            ->update(['username' => $newUsername])
-                        : Radreply::create([
-                            'username'  => $newUsername,
-                            'attribute' => 'Framed-IP-Address',
-                            'op'        => ':=',
-                            'value'     => $newIp ?? '',
-                        ]);
-
-                    $radUserGroupId
-                        ? Radusergroup::where('username', $oldUsername)
-                            ->update(['username' => $newUsername])
-                        : Radusergroup::create([
-                            'username'  => $newUsername,
-                            'groupname' => $this->service_type === 'PPPOE'
-                                ? 'NBN-UNLIMITED'
-                                : 'IPOE',
-                            'priority'  => 0,
-                        ]);
-
-                    // IPOE Tables
-                    if ($this->service_type === 'IPOE') {
-
-                        $ipoeRadCheckId
-                            ? IPOERadcheck::where('id', $ipoeRadCheckId->id)
-                                ->update(['username' => $newUsername])
-                            : IPOERadcheck::create([
-                                'username'  => $newUsername,
-                                'attribute' => 'Auth-Type',
-                                'op'        => ':=',
-                                'value'     => 'Accept',
-                            ]);
-
-                        $ipoeRadReplyId
-                            ? IPOERadreply::where('id', $ipoeRadReplyId->id)
-                                ->update(['username' => $newUsername])
-                            : IPOERadreply::create([
-                                'username'  => $newUsername,
-                                'attribute' => 'Framed-IP-Address',
-                                'op'        => ':=',
-                                'value'     => $newIp ?? '',
-                            ]);
-
-                        $ipoeRadUserGroupId
-                            ? IPOERadusergroup::where('username', $oldUsername)
-                                ->update(['username' => $newUsername])
-                            : IPOERadusergroup::create([
-                                'username'  => $newUsername,
-                                'groupname' => 'IPOE',
-                                'priority'  => 0,
-                            ]);
-                    }
-                }
-
-                // Update IP
-                if ($oldIp !== $newIp) {
-
-                    if ($radReplyId) {
-                        Radreply::where('id', $radReplyId->id)
-                            ->update(['value' => $newIp]);
-                    }
-
-                    if ($this->service_type === 'IPOE' && $ipoeRadReplyId) {
-                        IPOERadreply::where('id', $ipoeRadReplyId->id)
-                            ->update(['value' => $newIp]);
-                    }
-                }
-
-                // Update Password
-                if (($oldData['rad_pass'] ?? null) !== ($newData['rad_pass'] ?? null)) {
-
-                    if ($radCheckId) {
-                        Radcheck::where('id', $radCheckId->id)
-                            ->update(['value' => $newData['rad_pass']]);
-                    }
-
-                    if ($this->service_type === 'IPOE' && $ipoeRadCheckId) {
-                        IPOERadcheck::where('id', $ipoeRadCheckId->id)
-                            ->update(['value' => $newData['rad_pass']]);
-                    }
-                }
             });
-        
-        	Notification::make()
+
+
+            // Check transaction result
+            if ($result === false) {
+                return false;
+            }
+
+
+            Notification::make()
                 ->success()
                 ->title('Radius updated successfully')
                 ->send();
-            
+
             return true;
-        }catch (\Exception $e) {
+
+        } catch (\Exception $e) {
 
             Notification::make()
                 ->danger()
                 ->title($e->getMessage())
                 ->send();
 
-            return true;
+            return false;
         }
     }
 

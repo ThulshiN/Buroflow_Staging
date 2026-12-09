@@ -29,6 +29,9 @@ use App\Services\SoapClients\AAPTService;
 use Njoguamos\LaravelZohoOauth\Models\ZohoOauth;
 use Filament\Tables\Filters\SelectFilter;
 use App\Models\OrderDetails;
+use App\Models\Radacct;
+use Symfony\Component\Process\Process;
+use Throwable;
 
 class NbnServicesList extends Component implements Tables\Contracts\HasTable
 {
@@ -215,7 +218,7 @@ class NbnServicesList extends Component implements Tables\Contracts\HasTable
 
                 // REACTIVATE
                 Action::make('reactivate')
-                    ->label('Reactivate Service')
+                    ->label('Unsuspend Service')
                     ->icon('grommet-connect')
                     ->color('success')
                     ->requiresConfirmation()
@@ -227,13 +230,20 @@ class NbnServicesList extends Component implements Tables\Contracts\HasTable
 
     public function suspend(ServiceDetail $record)
     {
-	$serviceId   = $record->service_id;
+	    $serviceId   = $record->service_id;
     	// $username    = $record->username;
     	$serviceType = $record->service_type;
     	$password    = $record->password;
     	$ipAddress   = $record->ip_address;
     	$username = ($record->service_type === 'IPOE') ? $record->avc_id : $record->username;
-//dd($serviceId.$serviceType.$password.$ipAddress.$username);
+        //dd($serviceId.$serviceType.$password.$ipAddress.$username);
+        
+        $radiusDisconnected = false;
+        $radiusResponse = [];
+
+        $dhcpLeaseDeleted = false;
+        $dhcpResponse = [];
+
         try {
             if ($serviceType == 'PPPOE') {
             	Radcheck::create([
@@ -245,14 +255,80 @@ class NbnServicesList extends Component implements Tables\Contracts\HasTable
             }
         	if($serviceType == 'IPOE'){
             	Radcheck::where('username', trim($username))->update(['value' => 'Reject']);
+            	IPOERadcheck::where('username', trim($username))->update(['value' => 'Reject']);
             }
+
+
+            try {
+
+                $radiusResponse = $this->dropCurrentRadiusSession($username);
+
+                $radiusDisconnected = $radiusResponse['status'] ?? false;
+
+                if (!$radiusDisconnected) {
+                    Log::warning('RADIUS session disconnect failed during suspension', [
+                        'service_id' => $serviceId,
+                        'username'   => $username,
+                        'response'   => $radiusResponse,
+                    ]);
+                }
+
+            } catch (Throwable $e) {
+
+                Log::error('RADIUS disconnect exception during suspension', [
+                    'service_id' => $serviceId,
+                    'username'   => $username,
+                    'message'    => $e->getMessage(),
+                ]);
+
+                $radiusDisconnected = false;
+            }
+
+            // Delete DHCP lease only for IPOE services
+            if ($serviceType === 'IPOE' && !empty($ipAddress)) {
+
+                try {
+
+                    $dhcpResponse = $this->deleteDhcpLease($ipAddress);
+
+                    $dhcpLeaseDeleted = $dhcpResponse['status'] ?? false;
+
+                    if (!$dhcpLeaseDeleted) {
+
+                        Log::warning(
+                            'DHCP lease deletion failed during suspension',
+                            [
+                                'service_id' => $serviceId,
+                                'username'   => $username,
+                                'ip_address' => $ipAddress,
+                                'response'   => $dhcpResponse,
+                            ]
+                        );
+                    }
+
+                } catch (Throwable $e) {
+
+                    Log::error('DHCP lease deletion exception during suspension', [
+                        'service_id' => $serviceId,
+                        'username'   => $username,
+                        'ip_address' => $ipAddress,
+                        'message'    => $e->getMessage(),
+                    ]);
+                }
+            }
+
             $metadata = [
-                'service_id'    => $serviceId,
-                'username'      => $username,
-                'service_type'  => $serviceType,
-                'password'      => $password,
-                'ipAddress'     => $ipAddress,
+                'service_id'          => $serviceId,
+                'username'            => $username,
+                'service_type'        => $serviceType,
+                'password'            => $password,
+                'ipAddress'           => $ipAddress,
+                'radius_disconnected' => $radiusDisconnected,
+                'radius_response'     => $radiusResponse,
+                'dhcp_lease_deleted'  => $dhcpLeaseDeleted,
+                'dhcp_response'       => $dhcpResponse,
             ];
+
             $this->logServiceAction('Suspended', $serviceId, $username, $password, $ipAddress, $serviceType,"Completed", $metadata);
     		
         	$ServiceDetail = ServiceDetail::on('mysql')->where('service_id', '=' ,$serviceId)->first();
@@ -261,12 +337,25 @@ class NbnServicesList extends Component implements Tables\Contracts\HasTable
             	$ServiceDetail->service_status = 'Suspended';
             	$ServiceDetail->save();
             }
-        
-            Notification::make()
-                ->title("Service Suspended")
-                ->body("Service ID {$serviceId} has been Suspended.")
-                ->success()
-                ->send();
+
+
+            if ($radiusDisconnected) {
+
+                Notification::make()
+                    ->title('Service Suspended')
+                    ->body("Service ID {$serviceId} has been suspended and the active RADIUS session disconnected.")
+                    ->success()
+                    ->send();
+
+            } else {
+
+                Notification::make()
+                    ->title('Service Suspended')
+                    ->body("Service ID {$serviceId} has been suspended. However, the RADIUS session could not be disconnected.")
+                    ->warning()
+                    ->send();
+            }        
+
         } catch (\Exception $e) {
             Log::error('Exception during suspension', [
                 'serviceId' => $serviceId,
@@ -279,8 +368,231 @@ class NbnServicesList extends Component implements Tables\Contracts\HasTable
                 ->danger()
                 ->send();
         }
-    
-        // return redirect()->route('superloop.nbn-services');
+    }
+
+    //Disconnect active RADIUS session
+    public function dropCurrentRadiusSession($username)
+    {
+        try {
+
+            // Get latest active session
+            $session = Radacct::leftJoin(
+                    'nas',
+                    'nas.nasname',
+                    '=',
+                    'radacct.nasipaddress'
+                )
+                ->where('radacct.username', trim($username))
+                ->whereNull('radacct.acctstoptime')
+                ->orderByDesc('radacct.acctupdatetime')
+                ->select(
+                    'radacct.username',
+                    'radacct.radacctid',
+                    'radacct.acctsessionid',
+                    'radacct.nasipaddress',
+                    'nas.secret'
+                )
+                ->first();
+
+            if (!$session) {
+                return [
+                    'status' => false,
+                    'message' => 'No active RADIUS session found.',
+                ];
+            }
+
+            // Validate session details
+            if (!$session->username || !$session->nasipaddress || !$session->secret) {
+                return [
+                    'status' => false,
+                    'message' => 'RADIUS session details are incomplete.',
+                ];
+            }
+
+            // Prepare disconnect request
+            $request = 'User-Name = "' . $session->username . '"' . PHP_EOL;
+
+            // Execute radclient
+            $process = new Process([
+                'radclient',
+                '-c', '1',
+                '-n', '3',
+                '-r', '3',
+                '-t', '3',
+                '-x',
+                $session->nasipaddress . ':3799',
+                'disconnect',
+                $session->secret,
+            ]);
+
+            $process->setInput($request);
+            $process->setTimeout(15);
+            $process->run();
+
+            $response = trim(
+                $process->getOutput() . "\n" . $process->getErrorOutput()
+            );
+
+            Log::info('RADIUS Disconnect Response', [
+                'username' => $session->username,
+                'radacctid' => $session->radacctid,
+                'nasipaddress' => $session->nasipaddress,
+                'response' => $response,
+            ]);
+
+            // Check Disconnect ACK
+            if ($process->isSuccessful() && str_contains($response, 'Disconnect-ACK') ) {
+                return [
+                    'status' => true,
+                    'message' => 'Session successfully dropped!',
+                    'radacctid' => $session->radacctid,
+                    'username' => $session->username,
+                    'nasipaddress' => $session->nasipaddress,
+                    'details' => $response,
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => str_contains($response, 'Disconnect-NAK')
+                    ? 'NAS rejected the disconnect request.'
+                    : 'Failed to drop the RADIUS session.',
+                'details' => $response,
+            ];
+
+        } catch (Throwable $e) {
+
+            Log::error('Unexpected error while dropping RADIUS session', [
+                'username' => $username,
+                'message' => $e->getMessage(),
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Unexpected error while dropping the RADIUS session.',
+                'details' => $e->getMessage(),
+            ];
+        }
+    }
+
+
+    // Delete DHCP lease from MikroTik routers
+    public function deleteDhcpLease($ipAddress)
+    {
+        $routers = [
+            'eqxmktipoe.buroserv.com.au',
+            'gsmktipoe.buroserv.com.au',
+        ];
+
+        $results = [];
+
+        foreach ($routers as $router) {
+
+            try {
+
+                $username = 'buroflow';
+
+                $password = $router === 'gsmktipoe.buroserv.com.au'
+                    ? 'fhu37hfjyu7erh*tU'
+                    : 'qehf73j2*fdsh712jhkasdu7GHyt62jH';
+
+                // Get DHCP lease by IP address
+                $response = Http::withBasicAuth($username, $password)
+                    ->get("https://{$router}/rest/ip/dhcp-server/lease", [
+                        'address' => $ipAddress,
+                    ]);
+
+                if (!$response->successful()) {
+
+                    $results[$router] = [
+                        'status'  => false,
+                        'message' => 'Failed to retrieve DHCP lease.',
+                        'response' => $response->body(),
+                    ];
+
+                    continue;
+                }
+
+                $leases = $response->json();
+
+                if (empty($leases)) {
+
+                    $results[$router] = [
+                        'status'  => false,
+                        'message' => 'No DHCP lease found.',
+                    ];
+
+                    continue;
+                }
+
+                foreach ($leases as $lease) {
+
+                    $leaseId = $lease['.id'] ?? null;
+
+                    // Validate matching IP and lease ID
+                    if ( !$leaseId || ($lease['address'] ?? null) !== $ipAddress ) {
+                        continue;
+                    }
+
+                    Log::info('MikroTik DHCP lease found', [
+                        'router'      => $router,
+                        'ip_address'  => $ipAddress,
+                        'lease_id'    => $leaseId,
+                        'mac_address' => $lease['mac-address'] ?? null,
+                        'server'      => $lease['server'] ?? null,
+                    ]);
+
+                    // Delete matching DHCP lease
+                    $deleteResponse = Http::withBasicAuth( $username, $password )->delete(
+                        "https://{$router}/rest/ip/dhcp-server/lease/{$leaseId}"
+                    );
+
+                    $results[$router] = [
+                        'status' => $deleteResponse->successful(),
+                        'message' => $deleteResponse->successful()
+                            ? 'DHCP lease successfully deleted.'
+                            : 'Failed to delete DHCP lease.',
+                        'lease_id' => $leaseId,
+                        'response' => $deleteResponse->body(),
+                    ];
+                }
+
+                // No matching lease ID
+                if (!isset($results[$router])) {
+
+                    $results[$router] = [
+                        'status'  => false,
+                        'message' => 'No matching DHCP lease found.',
+                    ];
+                }
+
+            } catch (Throwable $e) {
+
+                Log::error('MikroTik DHCP lease operation failed', [
+                    'router'     => $router,
+                    'ip_address' => $ipAddress,
+                    'message'    => $e->getMessage(),
+                ]);
+
+                $results[$router] = [
+                    'status'  => false,
+                    'message' => $e->getMessage(),
+                ];
+            }
+        }
+
+        // True if at least one router successfully deleted the lease
+        $successful = collect($results)->contains(function ($result) {
+            return $result['status'] === true;
+        });
+
+        return [
+            'status' => $successful,
+            'message' => $successful
+                ? 'DHCP lease deleted successfully on at least one router.'
+                : 'DHCP lease deletion failed on all routers.',
+            'results' => $results,
+        ];
     }
 
     public function reactivate(ServiceDetail $record)
@@ -297,6 +609,7 @@ class NbnServicesList extends Component implements Tables\Contracts\HasTable
             }
         	if($serviceType == 'IPOE'){
             	Radcheck::where('username', trim($username))->update(['value' => 'Accept']);
+                IPOERadcheck::where('username', trim($username))->update(['value' => 'Accept']);
             }
             $metadata = [
                 'service_id'    => $serviceId,
@@ -493,7 +806,7 @@ class NbnServicesList extends Component implements Tables\Contracts\HasTable
                 ->success()
                 ->send();
 
-        } catch (SoapFault $e) {
+        } catch (\SoapFault $e) {
             Notification::make()
                 ->title('SOAP Fault')
                 ->body("SOAP Fault: " . $e->getMessage())

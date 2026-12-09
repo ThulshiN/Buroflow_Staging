@@ -1810,6 +1810,7 @@ BLADE
                 'Subsequent Installation Fee'  => $order->subsequent_installation_fee ?? 0,
                 'New Development Fee'          => $order->new_development_fee ?? 0,
                 'Technician Fee'               => $order->technician_fee ?? 0,
+            	'Manually Created'			   => $service->manually_added_service ?? '',
                 'NTD Installation Fee'         => $order->ntd_installation_fee ?? 0,
                 'Wholesale Billing Account No' => $reseller->reseller_billing_account_no ?? '',
             	'Billing Skipped'              => (($order->skip_billing ?? 0) == 1 || (!$wholesalePackageOption && !$retailPackageOption)) ? 'Yes' : 'No',

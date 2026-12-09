@@ -536,7 +536,7 @@ class ProcessNbnBilling extends Command
 
             "EnquiryPassword": "12345",
             "UserLabel": "' . $order->avc_id . ' - ' . $nbnService . '",
-            "ConnectDatetime": "' . $now->utc()->format('Y-m-d\TH:i:s.v\Z') . '",
+            "ConnectDatetime": "' . $now->format('Y-m-d\TH:i:s.v\Z') . '",
             "ContactCode": "' . $billService->contact_code . '",
             "ServiceTypeId": "' . $serviceTypeId . '",
             "ServiceId": "' . $order->avc_id . '",
@@ -704,7 +704,7 @@ class ProcessNbnBilling extends Command
 
             "EnquiryPassword": "12345",
             "UserLabel": "' . $order->avc_id . ' - ' . $nbnService . '",
-            "ConnectDatetime": "' . $now->utc()->format('Y-m-d\TH:i:s.v\Z') . '",
+            "ConnectDatetime": "' . $now->format('Y-m-d\TH:i:s.v\Z') . '",
             "ContactCode": "' . $billService->contact_code . '",
             "ServiceTypeId": "' . $serviceTypeId . '",
             "ServiceId": "' . $order->avc_id . '",

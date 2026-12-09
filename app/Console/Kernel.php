@@ -281,6 +281,10 @@ class Kernel extends ConsoleKernel
     	$schedule->command('orders:complete telequip')
         ->everyTenMinutes();   
     	$schedule->command('orders:complete itlinks')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete quadnet')
+        ->everyTenMinutes();   
+    	$schedule->command('orders:complete nationalphone')
         ->everyTenMinutes();
     
     
@@ -502,6 +506,10 @@ class Kernel extends ConsoleKernel
             ->everyFifteenMinutes();
     	$schedule->command('services:completeactions itlinks')
             ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions quadnet')
+            ->everyFifteenMinutes();
+    	$schedule->command('services:completeactions nationalphone')
+            ->everyFifteenMinutes();
     
 		//update 27th
 		$schedule->command('services:completeactions_month_end admin2')
@@ -716,6 +724,10 @@ class Kernel extends ConsoleKernel
             ->monthlyOn(27, '23:45');
     	$schedule->command('services:completeactions_month_end itlinks')
             ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end quadnet')
+            ->monthlyOn(27, '23:45');
+    	$schedule->command('services:completeactions_month_end nationalphone')
+            ->monthlyOn(27, '23:45');
     
     
        $schedule->command('assign:selcommservices admin2')
@@ -773,112 +785,114 @@ class Kernel extends ConsoleKernel
         // $schedule->command('emails:send-daily admin2')->daily();
         // $schedule->command('emails:send-daily aussiecom')->daily();
 
-         $schedule->command('service:terminate admin2')->dailyAt('23:55');
-         $schedule->command('service:terminate aussiecom')->dailyAt('23:55');
-    	 $schedule->command('service:terminate utelecom')->dailyAt('23:55');
-         $schedule->command('service:terminate tridigital')->dailyAt('23:55');
-     	 $schedule->command('service:terminate bigtel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate nacdigital')->dailyAt('23:55');
-		 $schedule->command('service:terminate soundwave')->dailyAt('23:55');
-    	 $schedule->command('service:terminate vosip')->dailyAt('23:55');
-    	 $schedule->command('service:terminate muletech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate coveragesolutionsaustralia')->dailyAt('23:55');
-    	 $schedule->command('service:terminate plexuscomputing')->dailyAt('23:55');
-    	 $schedule->command('service:terminate socloudy')->dailyAt('23:55');
-    	 $schedule->command('service:terminate digitalconsulting')->dailyAt('23:55');
-    	 $schedule->command('service:terminate ormond')->dailyAt('23:55');
-    	 $schedule->command('service:terminate inspired')->dailyAt('23:55');
-    	 $schedule->command('service:terminate simply5')->dailyAt('23:55');
-    	 $schedule->command('service:terminate lpsolutions')->dailyAt('23:55');
-    	 $schedule->command('service:terminate testreseller')->dailyAt('23:55');
-    	 $schedule->command('service:terminate rbwifi')->dailyAt('23:55');
-    	 $schedule->command('service:terminate bunnji')->dailyAt('23:55');
-    	 $schedule->command('service:terminate ehwtech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate voicetelecom')->dailyAt('23:55');
-    	 $schedule->command('service:terminate pritech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate itsoft')->dailyAt('23:55');
-    	 $schedule->command('service:terminate telelinkbiz')->dailyAt('23:55');
-    	 $schedule->command('service:terminate keyintegration')->dailyAt('23:55');
-    	 $schedule->command('service:terminate d-ma')->dailyAt('23:55');
-    	 $schedule->command('service:terminate divinetel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate intechmackay')->dailyAt('23:55');
-    	 $schedule->command('service:terminate qbit')->dailyAt('23:55');
-    	 $schedule->command('service:terminate mcit')->dailyAt('23:55');
-    	 $schedule->command('service:terminate sqsolutions')->dailyAt('23:55');
-    	 $schedule->command('service:terminate byteway')->dailyAt('23:55');
-    	 $schedule->command('service:terminate smartel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate vmvault')->dailyAt('23:55');
-    	 $schedule->command('service:terminate voicecoms')->dailyAt('23:55');
-    	 $schedule->command('service:terminate bellmax')->dailyAt('23:55');
-    	 $schedule->command('service:terminate linktel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate o2')->dailyAt('23:55');    	
-    	 $schedule->command('service:terminate quatrix')->dailyAt('23:55');
-    	 $schedule->command('service:terminate en-linc')->dailyAt('23:55');
-    	 $schedule->command('service:terminate remotenetworks')->dailyAt('23:55');
-    	 $schedule->command('service:terminate pibxcommunications')->dailyAt('23:55');
-    	 $schedule->command('service:terminate 365itconsulting')->dailyAt('23:55');
-    	 $schedule->command('service:terminate cbg')->dailyAt('23:55');
-    	 $schedule->command('service:terminate citadel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate digitalworld')->dailyAt('23:55');
-    	 $schedule->command('service:terminate eltel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate ultimatebroadband')->dailyAt('23:55');
-    	 $schedule->command('service:terminate asv')->dailyAt('23:55');
-    	 $schedule->command('service:terminate kentechnologies')->dailyAt('23:55');
-    	 $schedule->command('service:terminate zahezone')->dailyAt('23:55');
-    	 $schedule->command('service:terminate r-techit')->dailyAt('23:55');
-    	 $schedule->command('service:terminate goldlineit')->dailyAt('23:55');
-    	 $schedule->command('service:terminate venttech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate hubify')->dailyAt('23:55');
-    	 $schedule->command('service:terminate ippartners')->dailyAt('23:55');
-    	 $schedule->command('service:terminate digione')->dailyAt('23:55');
-    	 $schedule->command('service:terminate globalip')->dailyAt('23:55');
-    	 $schedule->command('service:terminate mqdigital')->dailyAt('23:55');
-    	 $schedule->command('service:terminate onestop')->dailyAt('23:55');
-    	 $schedule->command('service:terminate tdpcomms')->dailyAt('23:55');
-    	 $schedule->command('service:terminate sss-tech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate vire')->dailyAt('23:55');
-    	 $schedule->command('service:terminate xtremeonline')->dailyAt('23:55');
-    	 $schedule->command('service:terminate uc8')->dailyAt('23:55');
-    	 $schedule->command('service:terminate eztel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate telex')->dailyAt('23:55');
-    	 $schedule->command('service:terminate nuvatel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate chasetelco')->dailyAt('23:55');
-    	 $schedule->command('service:terminate frenchtech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate quantumblox')->dailyAt('23:55');
-    	 $schedule->command('service:terminate sbitsolutions')->dailyAt('23:55');
-    	 $schedule->command('service:terminate 1nexus')->dailyAt('23:55');
-    	 $schedule->command('service:terminate smartcombusiness')->dailyAt('23:55');
-    	 $schedule->command('service:terminate asaptg')->dailyAt('23:55');
-    	 $schedule->command('service:terminate pbit')->dailyAt('23:55');
-    	 $schedule->command('service:terminate robust')->dailyAt('23:55');
-    	 $schedule->command('service:terminate resolvergroup')->dailyAt('23:55');
-    	 $schedule->command('service:terminate cnmtechnologysolutions')->dailyAt('23:55');
-    	 $schedule->command('service:terminate purecomm')->dailyAt('23:55');
-    	 $schedule->command('service:terminate estyla')->dailyAt('23:55');
-    	 $schedule->command('service:terminate siptel')->dailyAt('23:55');
-    	 $schedule->command('service:terminate amdinnovations')->dailyAt('23:55');
-    	 $schedule->command('service:terminate ozitc')->dailyAt('23:55');
-    	 $schedule->command('service:terminate enabla')->dailyAt('23:55');
-    	 $schedule->command('service:terminate digibean')->dailyAt('23:55');
-    	 $schedule->command('service:terminate essentialtech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate cybernova')->dailyAt('23:55');
-    	 $schedule->command('service:terminate buroservaustralia')->dailyAt('23:55');
-    	 $schedule->command('service:terminate commstogo')->dailyAt('23:55');
-    	 $schedule->command('service:terminate futuretechnologies')->dailyAt('23:55');
-    	 $schedule->command('service:terminate coastcomtech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate nbnservices')->dailyAt('23:55');
-    	 $schedule->command('service:terminate aussielocalservices')->dailyAt('23:55');
-    	 $schedule->command('service:terminate tektris')->dailyAt('23:55');
-    	 $schedule->command('service:terminate datrys-tech')->dailyAt('23:55');
-    	 $schedule->command('service:terminate icthub')->dailyAt('23:55');
-    	 $schedule->command('service:terminate weconnectyou')->dailyAt('23:55');
-    	 $schedule->command('service:terminate atstelecoms')->dailyAt('23:55');
-    	 $schedule->command('service:terminate austphone-services')->dailyAt('23:55');
-    	 $schedule->command('service:terminate madovergroup')->dailyAt('23:55');
-    	 $schedule->command('service:terminate pvccabling')->dailyAt('23:55');
-    	 $schedule->command('service:terminate soundwave-retail')->dailyAt('23:55');
-    	 $schedule->command('service:terminate telequip')->dailyAt('23:55');
-    	 $schedule->command('service:terminate itlinks')->dailyAt('23:55');
+		 $schedule->command('service:terminate admin2')->dailyAt('23:30');
+         $schedule->command('service:terminate aussiecom')->dailyAt('23:30');
+    	 $schedule->command('service:terminate utelecom')->dailyAt('23:30');
+         $schedule->command('service:terminate tridigital')->dailyAt('23:30');
+     	 $schedule->command('service:terminate bigtel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate nacdigital')->dailyAt('23:30');
+		 $schedule->command('service:terminate soundwave')->dailyAt('23:30');
+    	 $schedule->command('service:terminate vosip')->dailyAt('23:30');
+    	 $schedule->command('service:terminate muletech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate coveragesolutionsaustralia')->dailyAt('23:30');
+    	 $schedule->command('service:terminate plexuscomputing')->dailyAt('23:30');
+    	 $schedule->command('service:terminate socloudy')->dailyAt('23:30');
+    	 $schedule->command('service:terminate digitalconsulting')->dailyAt('23:30');
+    	 $schedule->command('service:terminate ormond')->dailyAt('23:30');
+    	 $schedule->command('service:terminate inspired')->dailyAt('23:30');
+    	 $schedule->command('service:terminate simply5')->dailyAt('23:30');
+    	 $schedule->command('service:terminate lpsolutions')->dailyAt('23:30');
+    	 $schedule->command('service:terminate testreseller')->dailyAt('23:30');
+    	 $schedule->command('service:terminate rbwifi')->dailyAt('23:30');
+    	 $schedule->command('service:terminate bunnji')->dailyAt('23:30');
+    	 $schedule->command('service:terminate ehwtech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate voicetelecom')->dailyAt('23:30');
+    	 $schedule->command('service:terminate pritech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate itsoft')->dailyAt('23:30');
+    	 $schedule->command('service:terminate telelinkbiz')->dailyAt('23:30');
+    	 $schedule->command('service:terminate keyintegration')->dailyAt('23:30');
+    	 $schedule->command('service:terminate d-ma')->dailyAt('23:30');
+    	 $schedule->command('service:terminate divinetel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate intechmackay')->dailyAt('23:30');
+    	 $schedule->command('service:terminate qbit')->dailyAt('23:30');
+    	 $schedule->command('service:terminate mcit')->dailyAt('23:30');
+    	 $schedule->command('service:terminate sqsolutions')->dailyAt('23:30');
+    	 $schedule->command('service:terminate byteway')->dailyAt('23:30');
+    	 $schedule->command('service:terminate smartel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate vmvault')->dailyAt('23:30');
+    	 $schedule->command('service:terminate voicecoms')->dailyAt('23:30');
+    	 $schedule->command('service:terminate bellmax')->dailyAt('23:30');
+    	 $schedule->command('service:terminate linktel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate o2')->dailyAt('23:30');    	
+    	 $schedule->command('service:terminate quatrix')->dailyAt('23:30');
+    	 $schedule->command('service:terminate en-linc')->dailyAt('23:30');
+    	 $schedule->command('service:terminate remotenetworks')->dailyAt('23:30');
+    	 $schedule->command('service:terminate pibxcommunications')->dailyAt('23:30');
+    	 $schedule->command('service:terminate 365itconsulting')->dailyAt('23:30');
+    	 $schedule->command('service:terminate cbg')->dailyAt('23:30');
+    	 $schedule->command('service:terminate citadel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate digitalworld')->dailyAt('23:30');
+    	 $schedule->command('service:terminate eltel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate ultimatebroadband')->dailyAt('23:30');
+    	 $schedule->command('service:terminate asv')->dailyAt('23:30');
+    	 $schedule->command('service:terminate kentechnologies')->dailyAt('23:30');
+    	 $schedule->command('service:terminate zahezone')->dailyAt('23:30');
+    	 $schedule->command('service:terminate r-techit')->dailyAt('23:30');
+    	 $schedule->command('service:terminate goldlineit')->dailyAt('23:30');
+    	 $schedule->command('service:terminate venttech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate hubify')->dailyAt('23:30');
+    	 $schedule->command('service:terminate ippartners')->dailyAt('23:30');
+    	 $schedule->command('service:terminate digione')->dailyAt('23:30');
+    	 $schedule->command('service:terminate globalip')->dailyAt('23:30');
+    	 $schedule->command('service:terminate mqdigital')->dailyAt('23:30');
+    	 $schedule->command('service:terminate onestop')->dailyAt('23:30');
+    	 $schedule->command('service:terminate tdpcomms')->dailyAt('23:30');
+    	 $schedule->command('service:terminate sss-tech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate vire')->dailyAt('23:30');
+    	 $schedule->command('service:terminate xtremeonline')->dailyAt('23:30');
+    	 $schedule->command('service:terminate uc8')->dailyAt('23:30');
+    	 $schedule->command('service:terminate eztel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate telex')->dailyAt('23:30');
+    	 $schedule->command('service:terminate nuvatel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate chasetelco')->dailyAt('23:30');
+    	 $schedule->command('service:terminate frenchtech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate quantumblox')->dailyAt('23:30');
+    	 $schedule->command('service:terminate sbitsolutions')->dailyAt('23:30');
+    	 $schedule->command('service:terminate 1nexus')->dailyAt('23:30');
+    	 $schedule->command('service:terminate smartcombusiness')->dailyAt('23:30');
+    	 $schedule->command('service:terminate asaptg')->dailyAt('23:30');
+    	 $schedule->command('service:terminate pbit')->dailyAt('23:30');
+    	 $schedule->command('service:terminate robust')->dailyAt('23:30');
+    	 $schedule->command('service:terminate resolvergroup')->dailyAt('23:30');
+    	 $schedule->command('service:terminate cnmtechnologysolutions')->dailyAt('23:30');
+    	 $schedule->command('service:terminate purecomm')->dailyAt('23:30');
+    	 $schedule->command('service:terminate estyla')->dailyAt('23:30');
+    	 $schedule->command('service:terminate siptel')->dailyAt('23:30');
+    	 $schedule->command('service:terminate amdinnovations')->dailyAt('23:30');
+    	 $schedule->command('service:terminate ozitc')->dailyAt('23:30');
+    	 $schedule->command('service:terminate enabla')->dailyAt('23:30');
+    	 $schedule->command('service:terminate digibean')->dailyAt('23:30');
+    	 $schedule->command('service:terminate essentialtech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate cybernova')->dailyAt('23:30');
+    	 $schedule->command('service:terminate buroservaustralia')->dailyAt('23:30');
+    	 $schedule->command('service:terminate commstogo')->dailyAt('23:30');
+    	 $schedule->command('service:terminate futuretechnologies')->dailyAt('23:30');
+    	 $schedule->command('service:terminate coastcomtech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate nbnservices')->dailyAt('23:30');
+    	 $schedule->command('service:terminate aussielocalservices')->dailyAt('23:30');
+    	 $schedule->command('service:terminate tektris')->dailyAt('23:30');
+    	 $schedule->command('service:terminate datrys-tech')->dailyAt('23:30');
+    	 $schedule->command('service:terminate icthub')->dailyAt('23:30');
+    	 $schedule->command('service:terminate weconnectyou')->dailyAt('23:30');
+    	 $schedule->command('service:terminate atstelecoms')->dailyAt('23:30');
+    	 $schedule->command('service:terminate austphone-services')->dailyAt('23:30');
+    	 $schedule->command('service:terminate madovergroup')->dailyAt('23:30');
+    	 $schedule->command('service:terminate pvccabling')->dailyAt('23:30');
+    	 $schedule->command('service:terminate soundwave-retail')->dailyAt('23:30');
+    	 $schedule->command('service:terminate telequip')->dailyAt('23:30');
+    	 $schedule->command('service:terminate itlinks')->dailyAt('23:30');
+    	 $schedule->command('service:terminate quadnet')->dailyAt('23:30');
+    	 $schedule->command('service:terminate nationalphone')->dailyAt('23:30');
     
          $schedule->command('mobileService:completePendingMobileServiceJobs admin2')
                   ->everyFiveMinutes();
@@ -1098,6 +1112,10 @@ class Kernel extends ConsoleKernel
                  ->everyFifteenMinutes();
     	$schedule->command('datapool:completePendingDatapoolJobs itlinks')
                  ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs quadnet')
+                 ->everyFifteenMinutes();
+    	$schedule->command('datapool:completePendingDatapoolJobs nationalphone')
+                 ->everyFifteenMinutes();
     
     	
     
@@ -1207,6 +1225,8 @@ class Kernel extends ConsoleKernel
     	$schedule->command('send:esim-emails soundwave-retail')->everyMinute();
     	$schedule->command('send:esim-emails telequip')->everyMinute();
     	$schedule->command('send:esim-emails itlinks')->everyMinute();
+    	$schedule->command('send:esim-emails quadnet')->everyMinute();
+    	$schedule->command('send:esim-emails nationalphone')->everyMinute();
     }
 
     /**

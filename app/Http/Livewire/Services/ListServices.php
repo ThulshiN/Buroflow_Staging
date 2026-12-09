@@ -2119,7 +2119,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                             }
                                             catch(\Throwable $e)
                                             {
-                                            dd($e);
+                                            // dd($e);
                                                 Notification::make()
                                                 ->title('Error: Exception error adding service to Data Pool')
                                                 ->danger()
@@ -2779,7 +2779,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                                 }
                                                 else
                                                 {
-                                                    dd($simSwap_responese);
+                                                    // dd($simSwap_responese);
                                                     Notification::make('Sim Swap Failed')
                                                     ->title('Error')
                                                     ->duration(5000)
@@ -2792,7 +2792,7 @@ class ListServices extends Component implements Tables\Contracts\HasTable,HasFor
                                         }
                                         else
                                         {
-                                            dd($simSwap_responese);
+                                            // dd($simSwap_responese);
                                             Notification::make('Sim Swap Failed')
                                             ->title('Error')
                                             ->duration(5000)

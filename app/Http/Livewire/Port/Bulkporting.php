@@ -157,20 +157,26 @@ class Bulkporting extends Component implements HasForms
     				]);
 
             		$this->createOrders();
+                
+                	Notification::make()
+        				->title('Bulk Orders Submitted')
+        				->body('Bulk orders have been successfully submitted.')
+        				->success()
+        				->send();
+                
             	} elseif ($data['bulk_actions'] == 'bulk_activation') {                
                 	$bulkActivationImport  = new BulkActivationImport();
                 	Excel::import($bulkActivationImport , $filePath);
             		// $this->bulkactivation();
-
+                
+					Notification::make()
+    					->title('Bulk Activation Submitted')
+    					->body('Bulk activation has been submitted successfully. Activation processing may take approximately 15–20 minutes.')
+    					->success()
+    					->send();         		
             	}
 
             	unlink($filePath);
-
-            	Notification::make()
-                	->title('Success')
-                	->body('Success: Report Submitted')
-            	    ->success()
-            	    ->send();
 
         	} catch (\Exception $e) {
             	Notification::make()

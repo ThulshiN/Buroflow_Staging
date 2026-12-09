@@ -1751,7 +1751,7 @@ class Create extends Component implements HasForms
                             // Only show for SUPERLOOP
                             TextInput::make('contact_phone')
                                 ->label('Site Phone')
-                        		->default(Reseller::on('tenant')->pluck('reseller_tel_no')[0])
+                        		->default(str_replace(' ', '', Reseller::on('tenant')->pluck('reseller_tel_no')[0]))
                                 ->columnSpan(2)
                         		->rules(['required','regex:/^\S*$/','not_regex:/^1300\d{6}$/','regex:/^\d{10}$/','not_regex:/^61/'])
                                 ->required(fn ($get) => $get('service_provider') === 'superloop')

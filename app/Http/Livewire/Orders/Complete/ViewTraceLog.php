@@ -102,7 +102,7 @@ class ViewTraceLog extends Component implements HasTable
         $currentStatus = strtolower(trim($record->status ?? ''));
 
         // Only check Pending or Queued statuses.
-        if (!in_array($currentStatus, ['pending', 'queued'])) {
+        if (!in_array($currentStatus, ['pending', 'queued', NULL,'committed'])) {
             return $record->status;
         }
 
