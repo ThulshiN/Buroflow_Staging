@@ -45,6 +45,8 @@ use App\Http\Livewire\Superloop\RadiusIPList;
 use App\Http\Controllers\Api\Auth\NBNController;
 use App\Http\Livewire\Superloop\AddServices;
 use App\Http\Livewire\Superloop\UpdateServices;
+use App\Http\Livewire\MfaEnrollment;
+use App\Http\Livewire\MfaChallenge;
 // use App\Http\Controllers\TraceLogsController;
 
 /*
@@ -62,7 +64,21 @@ use App\Http\Livewire\Superloop\UpdateServices;
 //     Auth::routes();
 // });
 
-Route::post('/user-login', [LoginController::class, 'loginUser']);
+Route::middleware([
+    'web',
+    InitializeTenancyByDomain::class,
+    PreventAccessFromCentralDomains::class,
+])->group(function () {
+
+    Route::post('/user-login', [LoginController::class, 'loginUser'])
+        ->name('user.login');
+
+    Route::get('/mfa/enroll', MfaEnrollment::class)
+        ->name('mfa.enroll');
+	Route::get('/mfa/challenge', MfaChallenge::class)
+    	->name('mfa.challenge');
+
+});
 
 Route::middleware([
     // 'auth',
